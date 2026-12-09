@@ -1,0 +1,6 @@
+node_modules/
+renders/.frames/
+# 71 raw TfL timetable boards (about 12 MB): a local cache, rebuilt by `npm run fetch`
+data/raw/timetable/
+# the soundtrack ships inside the MP4
+renders/*.wav
