@@ -1,0 +1,19 @@
+{
+  "name": "11-singapore-ccl",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KINETIC CITY: Singapore - the Circle Line, built as a C and closed by Stage 6, wound up an HDB slab block; SVG generated in Node, rendered with resvg + FFmpeg, sound written in Node",
+  "scripts": {
+    "fetch": "node scripts/fetch-data.mjs",
+    "fetch:offline": "node scripts/fetch-data.mjs --offline",
+    "render": "node scripts/render.mjs",
+    "poster": "node scripts/render.mjs --poster-only",
+    "stills": "node scripts/render.mjs --stills 20,60,140,330,440",
+    "audio": "node scripts/audio.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

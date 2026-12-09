@@ -1,0 +1,1314 @@
+{
+ "title": "KINETIC CITY: Singapore, Circle Line",
+ "retrieved": "2026-12-09",
+ "stage6": {
+  "status": "open",
+  "opened": "2026-07-12",
+  "announced": "2026-05-14",
+  "preview": "2026-07-04",
+  "stations": [
+   "CC30",
+   "CC31",
+   "CC32"
+  ],
+  "closes": [
+   "CC29",
+   "CC33"
+  ],
+  "sources": [
+   {
+    "name": "LTA news release, 14 May 2026: Circle Line Stage 6 to open for public preview on 4 July 2026",
+    "url": "https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/5/news-releases/circle-line-stage-6-to-open-for-public-preview-on-4-july-2026.html"
+   },
+   {
+    "name": "LTA news release, June 2026: Explore three new Circle Line Stage 6 stations on 4 July 2026 (train frequency from 12 July)",
+    "url": "https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/6/news-releases/explore-three-new-circle-line-stage-6-stations-on-4-july-2026.html"
+   },
+   {
+    "name": "SGTrains, July 2026: Singapore's Circle Line has finally gone full circle",
+    "url": "https://blog.sgtrains.com/2026/07/singapores-circle-line-has-finally-gone-full-circle-three-new-ccl6-stations-open-on-jul-12-2026/"
+   },
+   {
+    "name": "Wikipedia: Circle Line (Singapore), Stage 6 opened on 12 July 2026",
+    "url": "https://en.wikipedia.org/wiki/Circle_Line_(Singapore)"
+   }
+  ],
+  "verified": [
+   {
+    "url": "https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/5/news-releases/circle-line-stage-6-to-open-for-public-preview-on-4-july-2026.html",
+    "opensOn": "open for passenger service on 12 July 2026",
+    "preview": "Public Preview on 4 July 2026",
+    "loopPeak": null,
+    "spur": null,
+    "offPeak": null,
+    "depths": [
+     20,
+     28,
+     30
+    ],
+    "hdb": "equivalent to the height of a 6-storey HDB block"
+   },
+   {
+    "url": "https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/6/news-releases/explore-three-new-circle-line-stage-6-stations-on-4-july-2026.html",
+    "opensOn": "open for passenger service on 12 July 2026",
+    "preview": null,
+    "loopPeak": "about 2 minutes for the main loop during peak hours",
+    "spur": "about 4 minutes between Dhoby Ghaut to Promenade, Bayfront and Marina Bay",
+    "offPeak": "average frequencies of about 5 to 6 minutes",
+    "depths": [],
+    "hdb": null
+   }
+  ]
+ },
+ "stages": {
+  "S3": {
+   "opened": "2009-05-28",
+   "label": "Stage 3, Bartley to Marymount"
+  },
+  "S12": {
+   "opened": "2010-04-17",
+   "label": "Stages 1 and 2, Dhoby Ghaut to Bartley"
+  },
+  "S45": {
+   "opened": "2011-10-08",
+   "label": "Stages 4 and 5, Marymount to HarbourFront"
+  },
+  "CE": {
+   "opened": "2012-01-14",
+   "label": "Circle Line Extension, Promenade to Marina Bay"
+  },
+  "S6": {
+   "opened": "2026-07-12",
+   "label": "Stage 6, HarbourFront to Marina Bay"
+  }
+ },
+ "service": {
+  "loopPeak": 2,
+  "spurPeak": 4,
+  "offPeak": 5.5,
+  "peaks": [
+   [
+    420,
+    570
+   ],
+   [
+    1050,
+    1200
+   ]
+  ],
+  "ramp": 30,
+  "early": 7,
+  "late": 7,
+  "published": {
+   "loopPeak": "about 2 min",
+   "spur": "about 4 min",
+   "offPeak": "about 5 to 6 min"
+  },
+  "timetableAsAt": "09 Dec 2026, 4:36 PM"
+ },
+ "loop": [
+  "CC4",
+  "CC5",
+  "CC6",
+  "CC7",
+  "CC8",
+  "CC9",
+  "CC10",
+  "CC11",
+  "CC12",
+  "CC13",
+  "CC14",
+  "CC15",
+  "CC16",
+  "CC17",
+  "CC19",
+  "CC20",
+  "CC21",
+  "CC22",
+  "CC23",
+  "CC24",
+  "CC25",
+  "CC26",
+  "CC27",
+  "CC28",
+  "CC29",
+  "CC30",
+  "CC31",
+  "CC32",
+  "CC33",
+  "CC34"
+ ],
+ "spur": [
+  "CC1",
+  "CC2",
+  "CC3",
+  "CC4"
+ ],
+ "cOrder": [
+  "CC1",
+  "CC2",
+  "CC3",
+  "CC4",
+  "CC5",
+  "CC6",
+  "CC7",
+  "CC8",
+  "CC9",
+  "CC10",
+  "CC11",
+  "CC12",
+  "CC13",
+  "CC14",
+  "CC15",
+  "CC16",
+  "CC17",
+  "CC19",
+  "CC20",
+  "CC21",
+  "CC22",
+  "CC23",
+  "CC24",
+  "CC25",
+  "CC26",
+  "CC27",
+  "CC28",
+  "CC29"
+ ],
+ "link": [
+  {
+   "from": "CC4",
+   "to": "CC5",
+   "km": 0.858,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC5",
+   "to": "CC6",
+   "km": 1.347,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC6",
+   "to": "CC7",
+   "km": 0.89,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC7",
+   "to": "CC8",
+   "km": 0.713,
+   "acw": 2,
+   "cw": 1,
+   "min": 1.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC8",
+   "to": "CC9",
+   "km": 1.13,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC9",
+   "to": "CC10",
+   "km": 1.022,
+   "acw": 2,
+   "cw": 3,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC10",
+   "to": "CC11",
+   "km": 1.047,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC11",
+   "to": "CC12",
+   "km": 1.153,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC12",
+   "to": "CC13",
+   "km": 1.129,
+   "acw": 3,
+   "cw": 2,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC13",
+   "to": "CC14",
+   "km": 1.041,
+   "acw": 2,
+   "cw": 3,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC14",
+   "to": "CC15",
+   "km": 1.716,
+   "acw": 3,
+   "cw": 2,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC15",
+   "to": "CC16",
+   "km": 1.025,
+   "acw": 3,
+   "cw": 3,
+   "min": 3,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC16",
+   "to": "CC17",
+   "km": 1.258,
+   "acw": 2,
+   "cw": 3,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC17",
+   "to": "CC19",
+   "km": 3.165,
+   "acw": 5,
+   "cw": 4,
+   "min": 4.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC19",
+   "to": "CC20",
+   "km": 1.058,
+   "acw": 2,
+   "cw": 3,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC20",
+   "to": "CC21",
+   "km": 1.377,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC21",
+   "to": "CC22",
+   "km": 0.869,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC22",
+   "to": "CC23",
+   "km": 0.912,
+   "acw": 2,
+   "cw": 3,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC23",
+   "to": "CC24",
+   "km": 0.725,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC24",
+   "to": "CC25",
+   "km": 1.218,
+   "acw": 2,
+   "cw": 3,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC25",
+   "to": "CC26",
+   "km": 1.304,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC26",
+   "to": "CC27",
+   "km": 1.355,
+   "acw": 3,
+   "cw": 2,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC27",
+   "to": "CC28",
+   "km": 0.776,
+   "acw": 1,
+   "cw": 2,
+   "min": 1.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC28",
+   "to": "CC29",
+   "km": 1.514,
+   "acw": 4,
+   "cw": 2,
+   "min": 3,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC29",
+   "to": "CC30",
+   "km": 1.048,
+   "acw": 2,
+   "cw": 3,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC30",
+   "to": "CC31",
+   "km": 0.765,
+   "acw": 2,
+   "cw": 2,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC31",
+   "to": "CC32",
+   "km": 1.184,
+   "acw": 3,
+   "cw": 2,
+   "min": 2.5,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC32",
+   "to": "CC33",
+   "km": 0.855,
+   "acw": 5,
+   "cw": 3,
+   "min": 4,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC33",
+   "to": "CC34",
+   "km": 0.959,
+   "acw": 2,
+   "cw": 4,
+   "min": 3,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC34",
+   "to": "CC4",
+   "km": 1.123,
+   "acw": 3,
+   "cw": 3,
+   "min": 3,
+   "source": "last-train chain"
+  }
+ ],
+ "spurLinks": [
+  {
+   "from": "CC1",
+   "to": "CC2",
+   "km": 0.598,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC2",
+   "to": "CC3",
+   "km": 0.678,
+   "min": 2,
+   "source": "last-train chain"
+  },
+  {
+   "from": "CC3",
+   "to": "CC4",
+   "km": 0.594,
+   "min": 2,
+   "source": "last-train chain"
+  }
+ ],
+ "lapMin": 73,
+ "runFit": {
+  "a": 1.445,
+  "bPerKm": 0.858,
+  "n": 60
+ },
+ "summary": {
+  "firstMin": 316,
+  "lastMin": 1480
+ },
+ "stations": [
+  {
+   "code": "CC1",
+   "legacy": null,
+   "name": "Dhoby Ghaut",
+   "zh": "多美歌",
+   "zhSource": "data.gov.sg",
+   "stage": "S12",
+   "opened": "2010-04-17",
+   "depthM": null,
+   "lat": 1.299155555,
+   "lon": 103.845736111,
+   "qid": "Q3234475",
+   "riders": 30224,
+   "ridersPeriod": "June 2024",
+   "exits": 6,
+   "first": {
+    "acw": 337,
+    "cw": null
+   },
+   "last": {
+    "acw": 1436,
+    "cw": null
+   }
+  },
+  {
+   "code": "CC2",
+   "legacy": null,
+   "name": "Bras Basah",
+   "zh": "百胜",
+   "zhSource": "data.gov.sg",
+   "stage": "S12",
+   "opened": "2010-04-17",
+   "depthM": null,
+   "lat": 1.296931,
+   "lon": 103.850631,
+   "qid": "Q1089384",
+   "riders": 3978,
+   "ridersPeriod": "June 2024",
+   "exits": 5,
+   "first": {
+    "acw": 338,
+    "cw": 358
+   },
+   "last": {
+    "acw": 1438,
+    "cw": 1441
+   }
+  },
+  {
+   "code": "CC3",
+   "legacy": null,
+   "name": "Esplanade",
+   "zh": "滨海中心",
+   "zhSource": "data.gov.sg",
+   "stage": "S12",
+   "opened": "2010-04-17",
+   "depthM": null,
+   "lat": 1.293333333,
+   "lon": 103.855555555,
+   "qid": "Q1089392",
+   "riders": 8711,
+   "ridersPeriod": "June 2024",
+   "exits": 7,
+   "first": {
+    "acw": 340,
+    "cw": 357
+   },
+   "last": {
+    "acw": 1440,
+    "cw": 1439
+   }
+  },
+  {
+   "code": "CC4",
+   "legacy": null,
+   "name": "Promenade",
+   "zh": "宝门廊",
+   "zhSource": "data.gov.sg",
+   "stage": "S12",
+   "opened": "2010-04-17",
+   "depthM": null,
+   "lat": 1.2925,
+   "lon": 103.860833333,
+   "qid": "Q1089363",
+   "riders": 19478,
+   "ridersPeriod": "June 2024",
+   "exits": 3,
+   "first": {
+    "acw": 342,
+    "cw": 351
+   },
+   "last": {
+    "acw": 1454,
+    "cw": 1440
+   }
+  },
+  {
+   "code": "CC5",
+   "legacy": null,
+   "name": "Nicoll Highway",
+   "zh": "尼诰大道",
+   "zhSource": "data.gov.sg",
+   "stage": "S12",
+   "opened": "2010-04-17",
+   "depthM": null,
+   "lat": 1.299697222,
+   "lon": 103.863611111,
+   "qid": "Q4217206",
+   "riders": 4521,
+   "ridersPeriod": "June 2024",
+   "exits": 2,
+   "first": {
+    "acw": 344,
+    "cw": 348
+   },
+   "last": {
+    "acw": 1456,
+    "cw": 1438
+   }
+  },
+  {
+   "code": "CC6",
+   "legacy": null,
+   "name": "Stadium",
+   "zh": "体育场",
+   "zhSource": "data.gov.sg",
+   "stage": "S12",
+   "opened": "2010-04-17",
+   "depthM": null,
+   "lat": 1.302856,
+   "lon": 103.875306,
+   "qid": "Q1089469",
+   "riders": 10310,
+   "ridersPeriod": "June 2024",
+   "exits": 2,
+   "first": {
+    "acw": 347,
+    "cw": 346
+   },
+   "last": {
+    "acw": 1459,
+    "cw": 1435
+   }
+  },
+  {
+   "code": "CC7",
+   "legacy": null,
+   "name": "Mountbatten",
+   "zh": "蒙巴登",
+   "zhSource": "data.gov.sg",
+   "stage": "S12",
+   "opened": "2010-04-17",
+   "depthM": null,
+   "lat": 1.306306,
+   "lon": 103.882531,
+   "qid": "Q1089377",
+   "riders": 6316,
+   "ridersPeriod": "June 2024",
+   "exits": 2,
+   "first": {
+    "acw": 329,
+    "cw": 344
+   },
+   "last": {
+    "acw": 1461,
+    "cw": 1433
+   }
+  },
+  {
+   "code": "CC8",
+   "legacy": null,
+   "name": "Dakota",
+   "zh": "达科达",
+   "zhSource": "data.gov.sg",
+   "stage": "S12",
+   "opened": "2010-04-17",
+   "depthM": null,
+   "lat": 1.308333333,
+   "lon": 103.888611111,
+   "qid": "Q1089352",
+   "riders": 7870,
+   "ridersPeriod": "June 2024",
+   "exits": 2,
+   "first": {
+    "acw": 331,
+    "cw": 343
+   },
+   "last": {
+    "acw": 1463,
+    "cw": 1469
+   }
+  },
+  {
+   "code": "CC9",
+   "legacy": null,
+   "name": "Paya Lebar",
+   "zh": "巴耶利峇",
+   "zhSource": "data.gov.sg",
+   "stage": "S12",
+   "opened": "2010-04-17",
+   "depthM": null,
+   "lat": 1.317767,
+   "lon": 103.892381,
+   "qid": "Q3272113",
+   "riders": 46030,
+   "ridersPeriod": "June 2024",
+   "exits": 6,
+   "first": {
+    "acw": 333,
+    "cw": 340
+   },
+   "last": {
+    "acw": 1465,
+    "cw": 1467
+   }
+  },
+  {
+   "code": "CC10",
+   "legacy": null,
+   "name": "MacPherson",
+   "zh": "麦波申",
+   "zhSource": "data.gov.sg",
+   "stage": "S12",
+   "opened": "2010-04-17",
+   "depthM": null,
+   "lat": 1.32665,
+   "lon": 103.890019,
+   "qid": "Q1089389",
+   "riders": 15026,
+   "ridersPeriod": "June 2024",
+   "exits": 5,
+   "first": {
+    "acw": 336,
+    "cw": 338
+   },
+   "last": {
+    "acw": 1468,
+    "cw": 1464
+   }
+  },
+  {
+   "code": "CC11",
+   "legacy": null,
+   "name": "Tai Seng",
+   "zh": "大成",
+   "zhSource": "data.gov.sg",
+   "stage": "S3",
+   "opened": "2009-05-28",
+   "depthM": null,
+   "lat": 1.335833,
+   "lon": 103.887942,
+   "qid": "Q1089339",
+   "riders": 16998,
+   "ridersPeriod": "June 2024",
+   "exits": 3,
+   "first": {
+    "acw": 338,
+    "cw": 335
+   },
+   "last": {
+    "acw": 1464,
+    "cw": 1462
+   }
+  },
+  {
+   "code": "CC12",
+   "legacy": null,
+   "name": "Bartley",
+   "zh": "巴特礼",
+   "zhSource": "data.gov.sg",
+   "stage": "S3",
+   "opened": "2009-05-28",
+   "depthM": null,
+   "lat": 1.3425,
+   "lon": 103.88,
+   "qid": "Q1089462",
+   "riders": 5640,
+   "ridersPeriod": "June 2024",
+   "exits": 2,
+   "first": {
+    "acw": 316,
+    "cw": 347
+   },
+   "last": {
+    "acw": 1466,
+    "cw": 1460
+   }
+  },
+  {
+   "code": "CC13",
+   "legacy": null,
+   "name": "Serangoon",
+   "zh": "实龙岗",
+   "zhSource": "data.gov.sg",
+   "stage": "S3",
+   "opened": "2009-05-28",
+   "depthM": null,
+   "lat": 1.349944,
+   "lon": 103.873092,
+   "qid": "Q2295436",
+   "riders": 51738,
+   "ridersPeriod": "June 2024",
+   "exits": 8,
+   "first": {
+    "acw": 318,
+    "cw": 345
+   },
+   "last": {
+    "acw": 1469,
+    "cw": 1480
+   }
+  },
+  {
+   "code": "CC14",
+   "legacy": null,
+   "name": "Lorong Chuan",
+   "zh": "罗弄泉",
+   "zhSource": "data.gov.sg",
+   "stage": "S3",
+   "opened": "2009-05-28",
+   "depthM": null,
+   "lat": 1.351666666,
+   "lon": 103.863888888,
+   "qid": "Q1089345",
+   "riders": 5916,
+   "ridersPeriod": "June 2024",
+   "exits": 2,
+   "first": {
+    "acw": 320,
+    "cw": 342
+   },
+   "last": {
+    "acw": 1471,
+    "cw": 1477
+   }
+  },
+  {
+   "code": "CC15",
+   "legacy": null,
+   "name": "Bishan",
+   "zh": "碧山",
+   "zhSource": "data.gov.sg",
+   "stage": "S3",
+   "opened": "2009-05-28",
+   "depthM": null,
+   "lat": 1.351236,
+   "lon": 103.848456,
+   "qid": "Q3234658",
+   "riders": 37275,
+   "ridersPeriod": "June 2024",
+   "exits": 5,
+   "first": {
+    "acw": 323,
+    "cw": 340
+   },
+   "last": {
+    "acw": 1474,
+    "cw": 1475
+   }
+  },
+  {
+   "code": "CC16",
+   "legacy": null,
+   "name": "Marymount",
+   "zh": "玛丽蒙",
+   "zhSource": "data.gov.sg",
+   "stage": "S3",
+   "opened": "2009-05-28",
+   "depthM": null,
+   "lat": 1.349078,
+   "lon": 103.839492,
+   "qid": "Q1089474",
+   "riders": 6610,
+   "ridersPeriod": "June 2024",
+   "exits": 2,
+   "first": {
+    "acw": 326,
+    "cw": 336
+   },
+   "last": {
+    "acw": 1477,
+    "cw": 1472
+   }
+  },
+  {
+   "code": "CC17",
+   "legacy": null,
+   "name": "Caldecott",
+   "zh": "加利谷",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.337761,
+   "lon": 103.839447,
+   "qid": "Q3521474",
+   "riders": 5765,
+   "ridersPeriod": "June 2024",
+   "exits": 4,
+   "first": {
+    "acw": 329,
+    "cw": 334
+   },
+   "last": {
+    "acw": 1448,
+    "cw": 1470
+   }
+  },
+  {
+   "code": "CC19",
+   "legacy": null,
+   "name": "Botanic Gardens",
+   "zh": "植物园",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.322519,
+   "lon": 103.815406,
+   "qid": "Q11117393",
+   "riders": 6096,
+   "ridersPeriod": "June 2024",
+   "exits": 2,
+   "first": {
+    "acw": 334,
+    "cw": 346
+   },
+   "last": {
+    "acw": 1453,
+    "cw": 1465
+   }
+  },
+  {
+   "code": "CC20",
+   "legacy": null,
+   "name": "Farrer Road",
+   "zh": "花拉路",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.317319,
+   "lon": 103.807431,
+   "qid": "Q3524122",
+   "riders": 4576,
+   "ridersPeriod": "June 2024",
+   "exits": 2,
+   "first": {
+    "acw": 336,
+    "cw": 343
+   },
+   "last": {
+    "acw": 1455,
+    "cw": 1462
+   }
+  },
+  {
+   "code": "CC21",
+   "legacy": null,
+   "name": "Holland Village",
+   "zh": "荷兰村",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.312078,
+   "lon": 103.796208,
+   "qid": "Q1097460",
+   "riders": 8688,
+   "ridersPeriod": "June 2024",
+   "exits": 3,
+   "first": {
+    "acw": 338,
+    "cw": 341
+   },
+   "last": {
+    "acw": 1458,
+    "cw": 1460
+   }
+  },
+  {
+   "code": "CC22",
+   "legacy": null,
+   "name": "Buona Vista",
+   "zh": "波那维斯达",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.306817,
+   "lon": 103.790428,
+   "qid": "Q3272258",
+   "riders": 22877,
+   "ridersPeriod": "June 2024",
+   "exits": 4,
+   "first": {
+    "acw": 340,
+    "cw": 339
+   },
+   "last": {
+    "acw": 1460,
+    "cw": 1458
+   }
+  },
+  {
+   "code": "CC23",
+   "legacy": null,
+   "name": "one-north",
+   "zh": "纬壹",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.299331,
+   "lon": 103.787067,
+   "qid": "Q1097449",
+   "riders": 12332,
+   "ridersPeriod": "June 2024",
+   "exits": 4,
+   "first": {
+    "acw": 343,
+    "cw": 337
+   },
+   "last": {
+    "acw": 1444,
+    "cw": 1455
+   }
+  },
+  {
+   "code": "CC24",
+   "legacy": null,
+   "name": "Kent Ridge",
+   "zh": "肯特岗",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.293383,
+   "lon": 103.784394,
+   "qid": "Q6391878",
+   "riders": 15993,
+   "ridersPeriod": "June 2024",
+   "exits": 4,
+   "first": {
+    "acw": 335,
+    "cw": 335
+   },
+   "last": {
+    "acw": 1446,
+    "cw": 1454
+   }
+  },
+  {
+   "code": "CC25",
+   "legacy": null,
+   "name": "Haw Par Villa",
+   "zh": "虎豹别墅",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.282777777,
+   "lon": 103.781666666,
+   "qid": "Q3524310",
+   "riders": 6188,
+   "ridersPeriod": "June 2024",
+   "exits": 1,
+   "first": {
+    "acw": 338,
+    "cw": 332
+   },
+   "last": {
+    "acw": 1449,
+    "cw": 1451
+   }
+  },
+  {
+   "code": "CC26",
+   "legacy": null,
+   "name": "Pasir Panjang",
+   "zh": "巴西班让",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.276167,
+   "lon": 103.791358,
+   "qid": "Q7142160",
+   "riders": 4635,
+   "ridersPeriod": "June 2024",
+   "exits": 1,
+   "first": {
+    "acw": 340,
+    "cw": 330
+   },
+   "last": {
+    "acw": 1423,
+    "cw": 1449
+   }
+  },
+  {
+   "code": "CC27",
+   "legacy": null,
+   "name": "Labrador Park",
+   "zh": "拉柏多公园",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.272267,
+   "lon": 103.802908,
+   "qid": "Q3521325",
+   "riders": 5818,
+   "ridersPeriod": "June 2024",
+   "exits": 1,
+   "first": {
+    "acw": 342,
+    "cw": 334
+   },
+   "last": {
+    "acw": 1426,
+    "cw": 1446
+   }
+  },
+  {
+   "code": "CC28",
+   "legacy": null,
+   "name": "Telok Blangah",
+   "zh": "直落布兰雅",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.270572,
+   "lon": 103.809678,
+   "qid": "Q7697798",
+   "riders": 3463,
+   "ridersPeriod": "June 2024",
+   "exits": 1,
+   "first": {
+    "acw": 344,
+    "cw": 332
+   },
+   "last": {
+    "acw": 1427,
+    "cw": 1444
+   }
+  },
+  {
+   "code": "CC29",
+   "legacy": null,
+   "name": "HarbourFront",
+   "zh": "港湾",
+   "zhSource": "data.gov.sg",
+   "stage": "S45",
+   "opened": "2011-10-08",
+   "depthM": null,
+   "lat": 1.265277777,
+   "lon": 103.822222222,
+   "qid": "Q3272355",
+   "riders": 45982,
+   "ridersPeriod": "June 2024",
+   "exits": 6,
+   "first": {
+    "acw": 347,
+    "cw": 330
+   },
+   "last": {
+    "acw": 1431,
+    "cw": 1442
+   }
+  },
+  {
+   "code": "CC30",
+   "legacy": null,
+   "name": "Keppel",
+   "zh": "吉宝",
+   "zhSource": "wikidata",
+   "stage": "S6",
+   "opened": "2026-07-12",
+   "depthM": 20,
+   "lat": 1.269988,
+   "lon": 103.830385,
+   "qid": "Q20983869",
+   "riders": null,
+   "ridersPeriod": null,
+   "exits": 3,
+   "first": {
+    "acw": 349,
+    "cw": 365
+   },
+   "last": {
+    "acw": 1433,
+    "cw": 1439
+   }
+  },
+  {
+   "code": "CC31",
+   "legacy": null,
+   "name": "Cantonment",
+   "zh": "广东民",
+   "zhSource": "wikidata",
+   "stage": "S6",
+   "opened": "2026-07-12",
+   "depthM": 28,
+   "lat": 1.272814,
+   "lon": 103.836659,
+   "qid": "Q19580291",
+   "riders": null,
+   "ridersPeriod": null,
+   "exits": 4,
+   "first": {
+    "acw": 351,
+    "cw": 363
+   },
+   "last": {
+    "acw": 1435,
+    "cw": 1437
+   }
+  },
+  {
+   "code": "CC32",
+   "legacy": null,
+   "name": "Prince Edward Road",
+   "zh": "爱德华太子路",
+   "zhSource": "wikidata",
+   "stage": "S6",
+   "opened": "2026-07-12",
+   "depthM": 30,
+   "lat": 1.273254,
+   "lon": 103.847298,
+   "qid": "Q22082862",
+   "riders": null,
+   "ridersPeriod": null,
+   "exits": 2,
+   "first": {
+    "acw": 354,
+    "cw": 361
+   },
+   "last": {
+    "acw": 1438,
+    "cw": 1435
+   }
+  },
+  {
+   "code": "CC33",
+   "legacy": "CE2",
+   "name": "Marina Bay",
+   "zh": "滨海湾",
+   "zhSource": "data.gov.sg",
+   "stage": "CE",
+   "opened": "2012-01-14",
+   "depthM": null,
+   "lat": 1.275277777,
+   "lon": 103.854722222,
+   "qid": "Q2292422",
+   "riders": 5371,
+   "ridersPeriod": "June 2024",
+   "exits": 5,
+   "first": {
+    "acw": 358,
+    "cw": 359
+   },
+   "last": {
+    "acw": 1449,
+    "cw": 1432
+   }
+  },
+  {
+   "code": "CC34",
+   "legacy": "CE1",
+   "name": "Bayfront",
+   "zh": "海湾舫",
+   "zhSource": "data.gov.sg",
+   "stage": "CE",
+   "opened": "2012-01-14",
+   "depthM": null,
+   "lat": 1.2825,
+   "lon": 103.859444444,
+   "qid": "Q1106644",
+   "riders": 38076,
+   "ridersPeriod": "June 2024",
+   "exits": 5,
+   "first": {
+    "acw": 360,
+    "cw": 354
+   },
+   "last": {
+    "acw": 1452,
+    "cw": 1443
+   }
+  }
+ ],
+ "sources": [
+  {
+   "what": "Station labels, Chinese labels (fallback), coordinates",
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "what": "Daily passengers per station, June 2024",
+   "name": "English Wikipedia station infoboxes (figures cited to LTA DataMall)",
+   "url": "https://en.wikipedia.org/",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "what": "Chinese station names",
+   "name": "data.gov.sg, Train Station Chinese Names (LTA)",
+   "url": "https://data.gov.sg/datasets/d_d312a5b127e1ae74299b8ae664cedd4e/view",
+   "licence": "Singapore Open Data Licence v1.0"
+  },
+  {
+   "what": "Station exits",
+   "name": "data.gov.sg, LTA MRT Station Exit (GEOJSON)",
+   "url": "https://data.gov.sg/datasets/d_b39d3a0871985372d7e1637193335da5/view",
+   "licence": "Singapore Open Data Licence v1.0"
+  },
+  {
+   "what": "First and last trains per station and direction",
+   "name": "SGTrains First and Last Train Timings (from LTA and SMRT Trains)",
+   "url": "https://www.sgtrains.com/guide-traintiming",
+   "licence": "not open; facts cited, pages not redistributed"
+  },
+  {
+   "what": "Stage 6 opening date, frequencies, station depths",
+   "name": "LTA newsroom",
+   "url": "https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/5/news-releases/circle-line-stage-6-to-open-for-public-preview-on-4-july-2026.html",
+   "licence": "facts cited"
+  }
+ ]
+}

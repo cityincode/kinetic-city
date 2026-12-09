@@ -1,0 +1,10 @@
+node_modules/
+renders/.frames/
+renders/*.wav
+# SGTrains and LTA pages are a local cache only (not openly licensed);
+# the LTA sentences used are committed in data/raw/lta-stage6.json
+data/raw/html/
+# SGTrains' first/last train table is a third-party compilation (from LTA and SMRT), not openly
+# licensed: the full extraction stays local. data/ccl.json keeps only the derived facts used
+# (earliest first and latest last train per station and direction, run times per link).
+data/raw/sgtrains-timing.json

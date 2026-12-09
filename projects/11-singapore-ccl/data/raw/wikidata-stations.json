@@ -1,0 +1,204 @@
+{
+ "source": "Wikidata Query Service, https://query.wikidata.org/ (CC0)",
+ "retrieved": "2026-12-09",
+ "items": {
+  "Q1089339": {
+   "en": "Tai Seng MRT station",
+   "zh": "大成站",
+   "lon": 103.887942,
+   "lat": 1.335833
+  },
+  "Q1089345": {
+   "en": "Lorong Chuan MRT station",
+   "zh": "罗弄泉站",
+   "lon": 103.863888888,
+   "lat": 1.351666666
+  },
+  "Q1089352": {
+   "en": "Dakota MRT station",
+   "zh": "达科达站",
+   "lon": 103.888611111,
+   "lat": 1.308333333
+  },
+  "Q1089363": {
+   "en": "Promenade MRT station",
+   "zh": "宝门廊站",
+   "lon": 103.860833333,
+   "lat": 1.2925
+  },
+  "Q1089377": {
+   "en": "Mountbatten MRT station",
+   "zh": "蒙巴登站",
+   "lon": 103.882531,
+   "lat": 1.306306
+  },
+  "Q1089384": {
+   "en": "Bras Basah MRT station",
+   "zh": "百胜站",
+   "lon": 103.850631,
+   "lat": 1.296931
+  },
+  "Q1089389": {
+   "en": "MacPherson MRT station",
+   "zh": "麦波申站",
+   "lon": 103.890019,
+   "lat": 1.32665
+  },
+  "Q1089392": {
+   "en": "Esplanade MRT station",
+   "zh": "滨海中心站",
+   "lon": 103.855555555,
+   "lat": 1.293333333
+  },
+  "Q1089462": {
+   "en": "Bartley MRT station",
+   "zh": "巴特礼站",
+   "lon": 103.88,
+   "lat": 1.3425
+  },
+  "Q1089469": {
+   "en": "Stadium MRT station",
+   "zh": "体育场站",
+   "lon": 103.875306,
+   "lat": 1.302856
+  },
+  "Q1089474": {
+   "en": "Marymount MRT station",
+   "zh": "玛丽蒙站",
+   "lon": 103.839492,
+   "lat": 1.349078
+  },
+  "Q1097449": {
+   "en": "one-north MRT station",
+   "zh": "纬壹站",
+   "lon": 103.787067,
+   "lat": 1.299331
+  },
+  "Q1097460": {
+   "en": "Holland Village MRT station",
+   "zh": "荷兰村站",
+   "lon": 103.796208,
+   "lat": 1.312078
+  },
+  "Q1106644": {
+   "en": "Bayfront MRT station",
+   "zh": "海湾舫站",
+   "lon": 103.859444444,
+   "lat": 1.2825
+  },
+  "Q2292422": {
+   "en": "Marina Bay station",
+   "zh": "滨海湾站",
+   "lon": 103.854722222,
+   "lat": 1.275277777
+  },
+  "Q2295436": {
+   "en": "Serangoon MRT station",
+   "zh": "实龙岗站",
+   "lon": 103.873092,
+   "lat": 1.349944
+  },
+  "Q3234475": {
+   "en": "Dhoby Ghaut MRT station",
+   "zh": "多美歌站",
+   "lon": 103.845736111,
+   "lat": 1.299155555
+  },
+  "Q3234658": {
+   "en": "Bishan MRT station",
+   "zh": "碧山站",
+   "lon": 103.848456,
+   "lat": 1.351236
+  },
+  "Q3272113": {
+   "en": "Paya Lebar MRT station",
+   "zh": "巴耶利峇站",
+   "lon": 103.892381,
+   "lat": 1.317767
+  },
+  "Q3272258": {
+   "en": "Buona Vista MRT station",
+   "zh": "波那维斯达站",
+   "lon": 103.790428,
+   "lat": 1.306817
+  },
+  "Q3272355": {
+   "en": "HarbourFront station",
+   "zh": "港湾站",
+   "lon": 103.822222222,
+   "lat": 1.265277777
+  },
+  "Q3521325": {
+   "en": "Labrador Park MRT station",
+   "zh": "拉柏多公园站",
+   "lon": 103.802908,
+   "lat": 1.272267
+  },
+  "Q3521474": {
+   "en": "Caldecott MRT station",
+   "zh": "加利谷站",
+   "lon": 103.839447,
+   "lat": 1.337761
+  },
+  "Q3524122": {
+   "en": "Farrer Road MRT station",
+   "zh": "花拉路站",
+   "lon": 103.807431,
+   "lat": 1.317319
+  },
+  "Q19580291": {
+   "en": "Cantonment MRT station",
+   "zh": "广东民站",
+   "lon": 103.836659,
+   "lat": 1.272814
+  },
+  "Q20983869": {
+   "en": "Keppel MRT station",
+   "zh": "吉宝站",
+   "lon": 103.830385,
+   "lat": 1.269988
+  },
+  "Q22082862": {
+   "en": "Prince Edward Road MRT Station",
+   "zh": "爱德华太子路站",
+   "lon": 103.847298,
+   "lat": 1.273254
+  },
+  "Q3524310": {
+   "en": "Haw Par Villa MRT station",
+   "zh": "虎豹別墅站",
+   "lon": 103.781666666,
+   "lat": 1.282777777
+  },
+  "Q4217206": {
+   "en": "Nicoll Highway MRT station",
+   "zh": "尼诰大道站",
+   "lon": 103.863611111,
+   "lat": 1.299697222
+  },
+  "Q6391878": {
+   "en": "Kent Ridge MRT station",
+   "zh": "肯特岗站",
+   "lon": 103.784394,
+   "lat": 1.293383
+  },
+  "Q7142160": {
+   "en": "Pasir Panjang MRT station",
+   "zh": "巴西班让站",
+   "lon": 103.791358,
+   "lat": 1.276167
+  },
+  "Q7697798": {
+   "en": "Telok Blangah MRT station",
+   "zh": "直落布兰雅站",
+   "lon": 103.809678,
+   "lat": 1.270572
+  },
+  "Q11117393": {
+   "en": "Botanic Gardens MRT station",
+   "zh": "植物园站",
+   "lon": 103.815406,
+   "lat": 1.322519
+  }
+ }
+}

@@ -1,0 +1,270 @@
+{
+ "source": "English Wikipedia station articles, infobox \"passengers\" (CC BY-SA 4.0); figures cited there to LTA DataMall",
+ "retrieved": "2026-12-09",
+ "stations": {
+  "CC1": {
+   "title": "Dhoby Ghaut MRT station",
+   "revid": 1386353965,
+   "timestamp": "2026-11-18T02:32:11Z",
+   "perDay": 30224,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC29": {
+   "title": "HarbourFront MRT station",
+   "revid": 1386224320,
+   "timestamp": "2026-11-17T09:48:43Z",
+   "perDay": 45982,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC9": {
+   "title": "Paya Lebar MRT station",
+   "revid": 1386724681,
+   "timestamp": "2026-11-20T05:15:33Z",
+   "perDay": 46030,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC22": {
+   "title": "Buona Vista MRT station",
+   "revid": 1389922570,
+   "timestamp": "2026-12-06T14:04:31Z",
+   "perDay": 22877,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC15": {
+   "title": "Bishan MRT station",
+   "revid": 1387467993,
+   "timestamp": "2026-11-24T02:07:48Z",
+   "perDay": 37275,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC33": {
+   "title": "Marina Bay MRT station",
+   "revid": 1386353896,
+   "timestamp": "2026-11-18T02:31:44Z",
+   "perDay": 5371,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC13": {
+   "title": "Serangoon MRT station",
+   "revid": 1385981849,
+   "timestamp": "2026-11-16T06:39:36Z",
+   "perDay": 51738,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC10": {
+   "title": "MacPherson MRT station",
+   "revid": 1382490466,
+   "timestamp": "2026-10-28T23:34:07Z",
+   "perDay": 15026,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC19": {
+   "title": "Botanic Gardens MRT station",
+   "revid": 1382219536,
+   "timestamp": "2026-10-27T10:54:47Z",
+   "perDay": 6096,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC4": {
+   "title": "Promenade MRT station",
+   "revid": 1382219731,
+   "timestamp": "2026-10-27T10:56:08Z",
+   "perDay": 19478,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC5": {
+   "title": "Nicoll Highway MRT station",
+   "revid": 1386346782,
+   "timestamp": "2026-11-18T01:47:58Z",
+   "perDay": 4521,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC6": {
+   "title": "Stadium MRT station",
+   "revid": 1382219770,
+   "timestamp": "2026-10-27T10:56:24Z",
+   "perDay": 10310,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC7": {
+   "title": "Mountbatten MRT station",
+   "revid": 1390012917,
+   "timestamp": "2026-12-07T01:25:25Z",
+   "perDay": 6316,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC8": {
+   "title": "Dakota MRT station",
+   "revid": 1382219579,
+   "timestamp": "2026-10-27T10:55:09Z",
+   "perDay": 7870,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC11": {
+   "title": "Tai Seng MRT station",
+   "revid": 1382219777,
+   "timestamp": "2026-10-27T10:56:26Z",
+   "perDay": 16998,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC12": {
+   "title": "Bartley MRT station",
+   "revid": 1384466008,
+   "timestamp": "2026-11-08T10:18:21Z",
+   "perDay": 5640,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC14": {
+   "title": "Lorong Chuan MRT station",
+   "revid": 1387291874,
+   "timestamp": "2026-11-23T08:37:56Z",
+   "perDay": 5916,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC16": {
+   "title": "Marymount MRT station",
+   "revid": 1382219687,
+   "timestamp": "2026-10-27T10:55:52Z",
+   "perDay": 6610,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC2": {
+   "title": "Bras Basah MRT station",
+   "revid": 1382219539,
+   "timestamp": "2026-10-27T10:54:50Z",
+   "perDay": 3978,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC3": {
+   "title": "Esplanade MRT station",
+   "revid": 1382219588,
+   "timestamp": "2026-10-27T10:55:11Z",
+   "perDay": 8711,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC34": {
+   "title": "Bayfront MRT station",
+   "revid": 1386353952,
+   "timestamp": "2026-11-18T02:32:07Z",
+   "perDay": 38076,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC23": {
+   "title": "One-north MRT station",
+   "revid": 1386353919,
+   "timestamp": "2026-11-18T02:31:55Z",
+   "perDay": 12332,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC26": {
+   "title": "Pasir Panjang MRT station",
+   "revid": 1390304476,
+   "timestamp": "2026-12-08T18:27:02Z",
+   "perDay": 4635,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC25": {
+   "title": "Haw Par Villa MRT station",
+   "revid": 1386353883,
+   "timestamp": "2026-11-18T02:31:41Z",
+   "perDay": 6188,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC24": {
+   "title": "Kent Ridge MRT station",
+   "revid": 1387297642,
+   "timestamp": "2026-11-23T09:15:10Z",
+   "perDay": 15993,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC28": {
+   "title": "Telok Blangah MRT station",
+   "revid": 1382219803,
+   "timestamp": "2026-10-27T10:56:37Z",
+   "perDay": 3463,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC27": {
+   "title": "Labrador Park MRT station",
+   "revid": 1386353944,
+   "timestamp": "2026-11-18T02:32:03Z",
+   "perDay": 5818,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC21": {
+   "title": "Holland Village MRT station",
+   "revid": 1389920606,
+   "timestamp": "2026-12-06T13:42:45Z",
+   "perDay": 8688,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC20": {
+   "title": "Farrer Road MRT station",
+   "revid": 1390076171,
+   "timestamp": "2026-12-07T09:27:40Z",
+   "perDay": 4576,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC17": {
+   "title": "Caldecott MRT station",
+   "revid": 1382219566,
+   "timestamp": "2026-10-27T10:55:01Z",
+   "perDay": 5765,
+   "period": "June 2024",
+   "citesDataMall": true
+  },
+  "CC30": {
+   "title": "Keppel MRT station",
+   "revid": 1382219651,
+   "timestamp": "2026-10-27T10:55:37Z",
+   "perDay": null,
+   "period": null,
+   "citesDataMall": false
+  },
+  "CC31": {
+   "title": "Cantonment MRT station",
+   "revid": 1389711485,
+   "timestamp": "2026-12-05T06:08:22Z",
+   "perDay": null,
+   "period": null,
+   "citesDataMall": false
+  },
+  "CC32": {
+   "title": "Prince Edward Road MRT station",
+   "revid": 1385002519,
+   "timestamp": "2026-11-11T09:34:51Z",
+   "perDay": null,
+   "period": null,
+   "citesDataMall": false
+  }
+ }
+}

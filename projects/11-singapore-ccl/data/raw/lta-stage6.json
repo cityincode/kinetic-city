@@ -1,0 +1,30 @@
+{
+ "source": "Land Transport Authority newsroom",
+ "retrieved": "2026-12-09",
+ "checks": [
+  {
+   "url": "https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/5/news-releases/circle-line-stage-6-to-open-for-public-preview-on-4-july-2026.html",
+   "opensOn": "open for passenger service on 12 July 2026",
+   "preview": "Public Preview on 4 July 2026",
+   "loopPeak": null,
+   "spur": null,
+   "offPeak": null,
+   "depths": [
+    20,
+    28,
+    30
+   ],
+   "hdb": "equivalent to the height of a 6-storey HDB block"
+  },
+  {
+   "url": "https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/6/news-releases/explore-three-new-circle-line-stage-6-stations-on-4-july-2026.html",
+   "opensOn": "open for passenger service on 12 July 2026",
+   "preview": null,
+   "loopPeak": "about 2 minutes for the main loop during peak hours",
+   "spur": "about 4 minutes between Dhoby Ghaut to Promenade, Bayfront and Marina Bay",
+   "offPeak": "average frequencies of about 5 to 6 minutes",
+   "depths": [],
+   "hdb": null
+  }
+ ]
+}
