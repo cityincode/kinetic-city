@@ -1,0 +1,47 @@
+{
+  "fps": 30,
+  "dataset": "hk-records.json",
+  "rules": { "from": 0, "duration": 26 },
+  "header": {
+    "left": { "text": "CENTRAL → THE PEAK  中環至山頂  /  APPLICATIONS FOR PLANNING PERMISSION, S.16 TOWN PLANNING ORDINANCE", "from": 6, "cps": 3 },
+    "short": "CENTRAL → THE PEAK  中環至山頂  /  S.16 PLANNING APPLICATIONS",
+    "right": "SUPERSTRUCTURE · CH. 01 PLUG-IN"
+  },
+  "ledger": { "from": 26, "to": 270, "cps": 7 },
+  "climax": {
+    "from": 280,
+    "duration": 80,
+    "mode": "rise",
+    "title": "{count} APPLICATIONS",
+    "strike": "{rejected} REFUSED",
+    "lines": [
+      "{first}–{last} · {count} 宗規劃申請 · CENTRAL TO THE PEAK",
+      "EVERY ROW IS A REAL CASE FILE"
+    ]
+  },
+  "layouts": {
+    "landscape": {
+      "width": 1920,
+      "height": 1080,
+      "cols": 12,
+      "rows": 8,
+      "header": { "col": 0, "row": 0, "w": 12, "h": 0.5, "from": 0, "dir": "right" },
+      "ledger": { "col": 0, "row": 0.5, "w": 7, "h": 7.5, "from": 4, "dir": "down", "rowHeight": 46, "fontSize": 18, "columns": "full" },
+      "map": { "col": 7, "row": 0.5, "w": 5, "h": 4.5, "from": 10, "dir": "left" },
+      "years": { "col": 7, "row": 5, "w": 5, "h": 3, "from": 16, "dir": "up", "yearSize": 210 },
+      "band": { "col": 0, "row": 5, "w": 7, "h": 3, "titleSize": 150, "lineSize": 22 }
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1350,
+      "cols": 6,
+      "rows": 10,
+      "shortHeader": true,
+      "header": { "col": 0, "row": 0, "w": 6, "h": 0.5, "from": 0, "dir": "right" },
+      "map": { "col": 0, "row": 0.5, "w": 6, "h": 4, "from": 8, "dir": "down" },
+      "years": { "col": 0, "row": 4.5, "w": 6, "h": 2, "from": 14, "dir": "left", "yearSize": 150 },
+      "ledger": { "col": 0, "row": 6.5, "w": 6, "h": 3.5, "from": 4, "dir": "up", "rowHeight": 44, "fontSize": 17, "columns": "compact" },
+      "band": { "col": 0, "row": 7.5, "w": 6, "h": 2.5, "titleSize": 128, "lineSize": 21 }
+    }
+  }
+}

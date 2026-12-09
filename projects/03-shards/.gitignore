@@ -4,3 +4,5 @@ renders/layers/L*/
 renders/still_*.png
 __pycache__/
 .venv/
+# raw downloads (LandsD DTM zip 28 MB, WFS tables) -- re-create with: python -m shards.cli fetch
+data/raw/

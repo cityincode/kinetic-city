@@ -1,0 +1,8 @@
+{
+  "name": "Central to The Peak, Hong Kong Island",
+  "short": "CENTRAL / PEAK, HK",
+  "bbox": { "west": 114.140, "south": 22.265, "east": 114.170, "north": 22.290 },
+  "origin": { "lon": 114.155, "lat": 22.2775 },
+  "localProjection": "equirectangular metres from origin: x = (lon - lon0) * 111320 * cos(lat0), y = (lat - lat0) * 110540; z = metres above HK Principal Datum",
+  "notes": "Harbour waterfront (north) -> Central / Sheung Wan -> Mid-Levels -> Victoria Peak (~550 m, south). All chapters read this same ground."
+}
