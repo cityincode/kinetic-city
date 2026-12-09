@@ -1,19 +1,24 @@
-# SUPERSTRUCTURE — Cities That Never Were
+# KINETIC CITY: Hong Kong in real data
 
-An end-to-end motion project: a ~40 s promo for a fictional exhibition of speculative
-architecture. Art direction → four code-driven chapters → After Effects assembly → final cut.
+Four parallel readings of one real place, Central to The Peak in Hong Kong, each built from
+open government data and drawn in code, then assembled in After Effects into a ~40 s film.
+Two chapters also run live on today's data, refreshed every 10 minutes.
 
-Open `index.html` (served from this folder, e.g. `npx http-server`) for the showcase page.
+- Showcase: https://cityincode.github.io/kinetic-city/
+- Live: [CROWD](https://cityincode.github.io/kinetic-city/projects/02-crowd/live/) ·
+  [TRUSSWALL](https://cityincode.github.io/kinetic-city/projects/04-trusswall/live/)
+- Live data: `shared/live/collect.mjs`, run by `.github/workflows/live-data.yml`, published
+  to the `live-data` branch.
 
-| Ch. | Project | Stack | Output |
-|----|---------|-------|--------|
-| 01 | [PLUG-IN](projects/01-plug-in) — kinetic typography | Remotion · React · TS | 16:9 + 4:5 renders, reusable components, JSON-driven |
-| 02 | [CROWD](projects/02-crowd) — isometric megastructure | Three.js · Puppeteer · FFmpeg | data-driven crowd (24 h footfall CSV), depth layers |
-| 03 | [SHARDS](projects/03-shards) — exploded city | Python · NumPy · Pillow · FFmpeg | 2.5D parallax, RGBA depth layers, tests |
-| 04 | [TRUSSWALL](projects/04-trusswall) — parametric ribbons | SVG · Node · resvg | vector poster, live browser preview, tests |
-| 05 | [ASSEMBLY](projects/05-assembly) — AE pipeline | ExtendScript · expressions · FFmpeg | ScriptUI panel, expression presets, animatic |
+| Ch. | Project | Data | Stack | Output |
+|----|---------|------|-------|--------|
+| 01 | [PLUG-IN](projects/01-plug-in): kinetic typography | 544 Town Planning Board applications, 1976 to 2026 | Remotion · React · TS | 16:9, 4:5 and register cuts, JSON-driven |
+| 02 | [CROWD](projects/02-crowd): isometric walkways | OpenStreetMap footbridges, Lands Dept terrain, Transport Dept traffic detectors | Three.js · Puppeteer · FFmpeg | video, depth layers, [live page](https://cityincode.github.io/kinetic-city/projects/02-crowd/live/) |
+| 03 | [SHARDS](projects/03-shards): exploded city | 5,588 Lands Dept buildings with heights and occupation permits | Python · NumPy · Pillow · FFmpeg | 2.5D parallax, RGBA depth layers, tests |
+| 04 | [TRUSSWALL](projects/04-trusswall): ruled-surface ribbons | 15 HKO anemometers through Super Typhoon Saola | SVG · Node · resvg | video, vector poster, tests, [live page](https://cityincode.github.io/kinetic-city/projects/04-trusswall/live/) |
+| 05 | [ASSEMBLY](projects/05-assembly): After Effects pipeline | the four chapters' renders and layer manifests | ExtendScript · expressions · FFmpeg | ScriptUI panel, expression presets, animatic |
 
-One house style ("Neon and typhoon": night ground, magenta, cyan, amber; JetBrains Mono) runs through every chapter, see [shared/HOUSE_STYLE.md](shared/HOUSE_STYLE.md).
+One house style ("Neon and typhoon": night ground, magenta, cyan, violet; JetBrains Mono) runs through every chapter, see [shared/HOUSE_STYLE.md](shared/HOUSE_STYLE.md).
 See [ART_DIRECTION.md](ART_DIRECTION.md) for the brief and the layer-export
 contract that connects the code renders to After Effects.
 
@@ -25,7 +30,7 @@ size; regenerate them with each project's `--layers` command. Manifests are kept
 
 ## Still to do by hand
 
-- Run `projects/05-assembly/jsx/Superstructure_Assemble.jsx` in After Effects and fix
+- Run `projects/05-assembly/jsx/KineticCity_Assemble.jsx` in After Effects and fix
   anything AE rejects (the script is syntax-checked and simulated, never run in AE).
 - Hand-made AE work: motion-track chapter 02 and pin a title to it, keyframe polish,
   grade, sound design → `projects/05-assembly/renders/05-final.mp4`.

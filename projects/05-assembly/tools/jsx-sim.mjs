@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// jsx-sim.mjs -- dry-runs Superstructure_Assemble.jsx in Node against a STUBBED
+// jsx-sim.mjs -- dry-runs KineticCity_Assemble.jsx in Node against a STUBBED
 // After Effects object model (and the real file system), because AE is not
 // available on the build machine.
 //
@@ -21,7 +21,7 @@ import { PROJECT_DIR, REPO_ROOT, parseArgs } from "./edit-lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
 const ROOT = path.resolve(args.root || REPO_ROOT);
-const MAIN = path.join(PROJECT_DIR, "jsx", "Superstructure_Assemble.jsx");
+const MAIN = path.join(PROJECT_DIR, "jsx", "KineticCity_Assemble.jsx");
 
 // ---------------------------------------------------------------- includes
 function inline(file) {
@@ -206,7 +206,7 @@ let fail = 0;
 const check = (ok, msg) => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${msg}`); if (!ok) fail++; };
 
 console.log(`jsx-sim: ${path.relative(process.cwd(), MAIN)}\nroot:    ${ROOT}\n`);
-vm.runInContext(source, ctx, { filename: "Superstructure_Assemble.jsx (inlined)" });
+vm.runInContext(source, ctx, { filename: "KineticCity_Assemble.jsx (inlined)" });
 
 // SSJSON must agree with native JSON on the real edit.json
 const editTxt = fs.readFileSync(path.join(PROJECT_DIR, "data", "edit.json"), "utf8");

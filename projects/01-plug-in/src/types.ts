@@ -117,7 +117,7 @@ export interface RegisterProps {
   [key: string]: unknown;
   data: RegisterData;
   records: HkDataset;
-  /** Key into data.layouts — "landscape" or "portrait". */
+  /** Key into data.layouts, "landscape" or "portrait". */
   layout: string;
 }
 
@@ -126,7 +126,7 @@ export const registerDuration = (d: RegisterData): number =>
   Math.max(d.ledger.to, d.climax.from + d.climax.duration);
 
 // ---------------------------------------------------------------- collage (main PlugIn)
-// Mirrors data/sequence.json — the first-cut collage grid, now fed by the dataset.
+// Mirrors data/sequence.json, the first-cut collage grid, now fed by the dataset.
 
 export type PanelKind = "density" | "histogram" | "tally" | "lattice" | "floor" | "index";
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// fetch-data.mjs — 24 h of real Hong Kong Observatory observations during Super Typhoon
+// fetch-data.mjs: 24 h of real Hong Kong Observatory observations during Super Typhoon
 // Saola (12:00 HKT 1 Sep 2023 → 12:00 HKT 2 Sep 2023), recovered from the DATA.GOV.HK
 // Historical Archive (which keeps past snapshots of HKO's real-time open-data feeds).
 //
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, 'data', 'raw');
-const UA = 'superstructure-portfolio/1.0';
+const UA = 'kinetic-city-portfolio/1.0';
 const API = 'https://api.data.gov.hk/v1/historical-archive';
 const OFFLINE = process.argv.includes('--offline');
 
@@ -206,7 +206,7 @@ async function main() {
 
   const missing = Object.fromEntries(Object.entries(windOut).map(([k, v]) => [k, v.filter((x) => !x || x.gust === null).length]));
   const out = {
-    title: 'Super Typhoon Saola — 24 h at Victoria Harbour',
+    title: 'Super Typhoon Saola · 24 h at Victoria Harbour',
     window: { start: START, end: END, stepMin: STEP_MIN, tz: 'HKT (UTC+8)' },
     source: {
       provider: 'Hong Kong Observatory (HKO), via DATA.GOV.HK Historical Archive API',

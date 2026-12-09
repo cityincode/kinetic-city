@@ -59,7 +59,7 @@ test('ruled surface sampling: rulings join floor (z=0) to top (z=h), curve is cl
     assert.equal(r.a[2], 0);
     assert.equal(r.b[2], 6);
   }
-  // every point on a ruling is a straight-line blend — the defining property of a ruled surface
+  // every point on a ruling is a straight-line blend, the defining property of a ruled surface
   const r = rulings[17];
   const mid = G.vlerp(r.a, r.b, 0.5);
   const d1 = G.norm(G.sub(mid, r.a)), d2 = G.norm(G.sub(r.b, mid));

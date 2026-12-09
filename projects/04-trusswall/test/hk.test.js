@@ -1,4 +1,4 @@
-// node --test — the real-data dataset (data/cells-hk.json, built by scripts/make-hk.mjs)
+// node --test, the real-data dataset (data/cells-hk.json, built by scripts/make-hk.mjs)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

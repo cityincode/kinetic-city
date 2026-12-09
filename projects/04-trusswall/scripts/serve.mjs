@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// serve.mjs — zero-dependency static server for the live preview (ES modules need http://).
+// serve.mjs: zero-dependency static server for the live preview (ES modules need http://).
 //   node scripts/serve.mjs [port]   → http://localhost:5174/
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';

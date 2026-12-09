@@ -18,7 +18,7 @@ export interface StampProps {
 }
 
 /**
- * A rubber stamp: a boxed mono label that hits the page — oversize and transparent on
+ * A rubber stamp: a boxed mono label that hits the page, oversize and transparent on
  * frame 0, then a stiff spring settles it to scale 1 at a small seeded tilt.
  */
 export const Stamp: React.FC<StampProps> = ({

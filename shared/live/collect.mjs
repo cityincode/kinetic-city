@@ -19,7 +19,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const PREV = arg('--prev', null);
 const OUT = path.resolve(arg('--out', path.join(ROOT, 'live-out')));
-const UA = { 'User-Agent': 'superstructure-portfolio/1.0' };
+const UA = { 'User-Agent': 'kinetic-city-portfolio/1.0' };
 const WINDOW_STEPS = 145;            // 24 h of 10-min steps, inclusive of both ends
 const KEEP_MIN = 24 * 60;
 

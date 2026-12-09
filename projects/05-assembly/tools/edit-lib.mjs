@@ -1,5 +1,5 @@
 // Shared helpers for the node tools: paths, arg parsing, and the SAME timeline
-// rule the JSX uses (computeTimeline in Superstructure_Assemble.jsx):
+// rule the JSX uses (computeTimeline in KineticCity_Assemble.jsx):
 //   shot[0].start = 0
 //   shot[i].start = shot[i-1].end - shot[i].transition.duration
 import fs from "node:fs";

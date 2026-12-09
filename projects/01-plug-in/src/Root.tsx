@@ -35,7 +35,7 @@ const fromRegisterJson: CalculateMetadataFunction<RegisterProps> = ({ props }) =
 
 export const RemotionRoot: React.FC = () => (
   <>
-    {/* MAIN — collage grid fed by the planning-application records, 1920x1080 @ 30 fps */}
+    {/* MAIN: collage grid fed by the planning-application records, 1920x1080 @ 30 fps */}
     <Composition
       id="PlugIn"
       component={TitleSequence}
@@ -46,7 +46,7 @@ export const RemotionRoot: React.FC = () => (
       width={1920}
       height={1080}
     />
-    {/* 4:5 social cut — same components, different layout block in the JSON */}
+    {/* 4:5 social cut: same components, different layout block in the JSON */}
     <Composition
       id="PlugInSquare"
       component={TitleSequence}
@@ -57,7 +57,7 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1350}
     />
-    {/* Alternate cut — the self-printing register (data/register.json) */}
+    {/* Alternate cut: the self-printing register (data/register.json) */}
     <Composition
       id="PlugInRegister"
       component={RegisterSequence}

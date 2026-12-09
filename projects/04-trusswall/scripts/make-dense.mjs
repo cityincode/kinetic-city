@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// make-dense.mjs — generates data/cells-dense.json: a hex-packed field of ~30 smaller cells.
+// make-dense.mjs: generates data/cells-dense.json: a hex-packed field of ~30 smaller cells.
 // Deterministic (seeded). Spacing and flare are chosen so neighbouring walls never intersect,
 // which keeps the painter's algorithm artefact-free.
 //   node scripts/make-dense.mjs [seed]

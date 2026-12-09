@@ -7,7 +7,7 @@
  *
  * So the tempo of stamps is literally applications-per-year: 1995 (34 cases) rattles
  * through more than five stamps a frame, 2024 (2 cases) gives each one three frames
- * to breathe. Pure functions of the data — no randomness, no wall clock.
+ * to breathe. Pure functions of the data, no randomness, no wall clock.
  */
 import type { HkDataset, HkRecord } from "./types";
 

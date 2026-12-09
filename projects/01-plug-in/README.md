@@ -1,4 +1,4 @@
-# 01 — PLUG-IN · the paperwork of Central → The Peak
+# 01: PLUG-IN · the paperwork of Central → The Peak
 
 ![poster](renders/01-plug-in-poster.png)
 
@@ -6,16 +6,16 @@
 
 Chapter 01 reads the shared ground (`shared/place.json`: Central → Mid-Levels → The Peak)
 through its **paperwork**: every application for planning permission under s.16 of the
-Town Planning Ordinance whose site lies in the study area — 544 real case files, 1976–2026.
+Town Planning Ordinance whose site lies in the study area, 544 real case files, 1976–2026.
 
-**Main cut — `PlugIn` (collage).** The opening titles keep the first cut's xeroxed
-architecture-group poster language — a black grid of collage panels with hairline rules, coarse
-dot screens, outlined inline display lettering in a title band, a chapter index — but the
+**Main cut: `PlugIn` (collage).** The opening titles keep the first cut's xeroxed
+architecture-group poster language, a black grid of collage panels with hairline rules, coarse
+dot screens, outlined inline display lettering in a title band, a chapter index, but the
 collage is now *made of the data*:
 
 **Look: series house style "Neon and typhoon"** (`../../shared/HOUSE_STYLE.md`). Night `#0E1A2B`
 ground, paper linework and type, storm for structure (grid, halftone screens), cyan for data
-(approved sites, histogram, tally), amber for the extreme (refused applications), magenta only for
+(approved sites, histogram, tally), violet for the extreme (refused applications), magenta only for
 the lit title sign at the climax and the active chapter. `src/theme.ts` imports the hex values from
 `shared/house-style.json` (nothing is duplicated). All Latin type is JetBrains Mono (titles
 uppercase, 0.08em tracking), Chinese is Noto Sans TC. Composition, timing and data are unchanged
@@ -32,12 +32,12 @@ from the earlier paper/coral cut; only palette and type moved.
 
 The band captions are filled from the dataset summary (`{count}`, `{rejected}`, `{first}`…).
 Records "land" between frames 4 and 290 with an equal slot per year, so the busy early 1990s
-pour in and the 2020s trickle — that tempo drives fig. 01/03/04/05.
+pour in and the 2020s trickle; that tempo drives fig. 01/03/04/05.
 
-**Alternate cut — `PlugInRegister`** (`renders/01-plug-in-register.mp4`, timings in
+**Alternate cut: `PlugInRegister`** (`renders/01-plug-in-register.mp4`, timings in
 `data/register.json`). A register that prints itself: each record lands as a row of mono kinetic type
 (date, case number, address EN + 中文, rubber-stamped use and decision); refusals are struck through
-in amber, refusals overturned on s.17 review get a cyan `→AC` tag; a plan from the site centroids, a
+in violet, refusals overturned on s.17 review get a cyan `→AC` tag; a plan from the site centroids, a
 year odometer and stacked histogram keep time; it ends on **544 APPLICATIONS / ~~149 REFUSED~~**.
 
 Beat sheet of the main cut (30 fps, 360 frames = 12 s; numbers in `data/sequence.json`):
@@ -45,32 +45,32 @@ Beat sheet of the main cut (30 fps, 360 frames = 12 s; numbers in `data/sequence
 | Frames | Beat |
 |---|---|
 | 0–26 | Construction grid surveys itself; six panels + the band wipe in; captions type on; records start landing |
-| 28–150 | **SUPERSTRUCTURE** letters spring up, fall away; density screen, histogram and tally fill as records land |
+| 28–150 | **KINETIC CITY** letters spring up, fall away; density screen, histogram and tally fill as records land |
 | 148–224 | **CITIES THAT NEVER WERE** slides out of a slot |
 | 222–294 | Chapter index strobes PLUG-IN / CROWD / SHARDS / TRUSSWALL; last records land at 290 |
-| 294–360 | Band drops to deep night, title relights as a magenta sign, inversion hit, title slams back, tagline `544 CASE FILES — 149 REFUSED — CENTRAL TO THE PEAK` types |
+| 294–360 | Band drops to deep night, title relights as a magenta sign, inversion hit, title slams back, tagline `544 CASE FILES, 149 REFUSED, CENTRAL TO THE PEAK` types |
 
 ## Data
 
 | | |
 |---|---|
-| Dataset | **Planning Applications under s.12A, s.16, s.17 and s.17B of the Town Planning Ordinance** — Town Planning Board, HKSAR |
+| Dataset | **Planning Applications under s.12A, s.16, s.17 and s.17B of the Town Planning Ordinance**, Town Planning Board, HKSAR |
 | Catalogue | <https://data.gov.hk/en-data/dataset/tpd-tpb1-planning-applications-under-12a-16-17-17b> (CSDI dataset `7fc6e859-48a7-5a94-bb71-b1c08145d7fd`) |
 | Endpoint used | `https://www.ozp.tpb.gov.hk/arcgis2/rest/services/DATA/APP_AMEND_CSDI/FeatureServer/{2,3}/query` (layer 2 `APP_PAST` decided s.16 applications, layer 3 `APP_CRT` current) |
-| Licence / terms | DATA.GOV.HK Terms and Conditions of Use — free reuse including commercial, with attribution to the Government / Town Planning Board and DATA.GOV.HK; TPB's terms for digital planning data apply |
+| Licence / terms | DATA.GOV.HK Terms and Conditions of Use, free reuse including commercial, with attribution to the Government / Town Planning Board and DATA.GOV.HK; TPB's terms for digital planning data apply |
 | Retrieved | 2026-12-08 (stored in `data/hk-records.json → meta.retrieved`) |
 | On-screen credit | `DATA: TOWN PLANNING BOARD, HKSAR · DATA.GOV.HK / CSDI · RETRIEVED 2026-12-08` (bottom of fig. 04 in the collage; bottom of the year panel in the register) |
 
 **What it is:** record-level, real. Each row is one s.16 application polygon intersecting the
-`shared/place.json` bbox whose centroid lies inside it (564 intersect — 563 decided + 1 current — and 544 are kept). Nothing is
+`shared/place.json` bbox whose centroid lies inside it (564 intersect, 563 decided + 1 current, and 544 are kept). Nothing is
 invented. It is *not* Buildings Department building plans / occupation permits / demolition
-consents — those are not published record-level for this area; planning applications are the
+consents: those are not published record-level for this area; planning applications are the
 closest open "paperwork" dataset with addresses, dates, uses and decisions.
 
 **Fields used:** `CASE_NO`, `SCHM_CODE` (outline zoning plan), `APLY_USE` (applied use,
 English + Chinese), `LOCAT_ADDR` (address, English + Chinese), `S16_DECI` / `S16_D_DATE`
 (Board decision + date), `S17_DECI` (review), `APL_DECI` (appeal), `Shape__Area` (site area, m²;
-the service's aliases for `Shape__Area` / `Shape__Length` are swapped — we use the area field),
+the service's aliases for `Shape__Area` / `Shape__Length` are swapped; we use the area field),
 and the site polygon geometry (WGS84).
 
 **Transformations** (`scripts/fetch-data.mjs`):
@@ -78,7 +78,7 @@ and the site polygon geometry (WGS84).
 - centroid of each site polygon (shoelace) → local metres via the `place.json` projection;
 - bilingual fields split at the first Han character; the placeholder 「暫時只能提供英文版本」 ("Chinese version not yet available") is removed, so ~170 records have Chinese text, the rest English only;
 - address shortened: lot numbers (`IL 2304`, `ILs 577 sA …`) and trailing ", Hong Kong" dropped, ≤ 70 chars;
-- `category` is **our own keyword classification** of the free-text use (MASSAGE, EATING, HOTEL, UTILITY, RELAXATION of height/plot-ratio restrictions, INSTITUTION, COMMERCIAL, RESIDENTIAL, OTHER) — first matching rule wins;
+- `category` is **our own keyword classification** of the free-text use (MASSAGE, EATING, HOTEL, UTILITY, RELAXATION of height/plot-ratio restrictions, INSTITUTION, COMMERCIAL, RESIDENTIAL, OTHER), first matching rule wins;
 - `decision` = Board's s.16 decision code (A, AC, AX, AM, PAC = approved variants, R = rejected); `final` = s.17 review outcome if reviewed (16 refusals were overturned on review); appeals here were only dismissed (7) or abandoned (9), so they never change the outcome;
 - year counts, decision and category tallies written to `summary`.
 
@@ -148,7 +148,7 @@ src/components/
   RecordMap.tsx             plan from site centroids + density halftone + landing pulses
   YearCounter.tsx           odometer year, per-year count/refusals, stacked histogram, credit
   KineticWord.tsx           per-letter word, modes rise | mask | track; variants inline | solid
-  Halftone.tsx              dot screen of a tone field — procedural fields or a custom toneFn
+  Halftone.tsx              dot screen of a tone field, procedural fields or a custom toneFn
   TypeOn.tsx                typewriter text
   GridPanel.tsx             wipe-in panel
   Wipe.tsx                  solid / slatted colour transition
@@ -169,7 +169,7 @@ every machine and renders can be split across parallel browser tabs.
 
 Motion comes from two primitives: `interpolate(frame, [a, b], [from, to], {easing, clamp})`
 with custom beziers from `theme.ts` (`EASE.out = bezier(0.16, 1, 0.3, 1)` etc.), and
-`spring({frame, fps, config})` — `SPRINGS.stamp` (stiff, damping 14) is the stamp hit,
+`spring({frame, fps, config})`: `SPRINGS.stamp` (stiff, damping 14) is the stamp hit,
 `SPRINGS.letter` the rising tally letters, `SPRINGS.slam` the final camera punch.
 
 ### 2. The collage panels (`DataPanels.tsx`)
@@ -180,7 +180,7 @@ with custom beziers from `theme.ts` (`EASE.out = bezier(0.16, 1, 0.3, 1)` etc.),
 - **Histogram screen:** an angle-0 dot screen whose pitch equals one year's column; a dot is solid if it
   sits under that year's refused height, mid-tone under its total height. Bars grow during their year slot.
 - **Tally:** `floor(cursorAt(frame))` records landed so far, and how many of those were refused, rendered
-  with `KineticWord` (inline lettering) — the digits are just the text prop changing every frame.
+  with `KineticWord` (inline lettering): the digits are just the text prop changing every frame.
 - **Case-file captions:** a heading types once, then cases from a filter (`zh`, `R`, `category:HOTEL`…)
   sampled evenly through the list type on every `cycle.every` frames; refused cases are struck through.
 
@@ -200,15 +200,15 @@ fraction = progress toward the next landing. The register's scroll offset is
 
 With `t = frame − land[i]`: date and case number print at `t = 0`; the address types at
 `cps` characters/frame (`floor(t × cps)`), the Chinese address appears when it finishes; the
-use stamp hits at `t = 2`, the decision stamp at `t = 4` (an amber block for REJECTED); for
-refusals an amber strike-through draws across the row over `t = 5…13`; if the refusal was
+use stamp hits at `t = 2`, the decision stamp at `t = 4` (an violet block for REJECTED); for
+refusals an violet strike-through draws across the row over `t = 5…13`; if the refusal was
 overturned on review a cyan `→AC` tag hits at `t = 13`. Only the ~25 rows on screen are
 rendered. A CSS mask fades rows out toward the top like paper feeding out of a printer.
 
 ### 5. The plan (`RecordMap.tsx`, register cut)
 
 Site centroids (metres from the `place.json` origin) are scaled to fit the bbox in the panel,
-north up. Each landed record is a square with side ∝ √(site area), amber if refused (cyan outline if not), with a
+north up. Each landed record is a square with side ∝ √(site area), violet if refused (cyan outline if not), with a
 16-frame ring pulse when it lands; the newest one gets cyan crosshairs and its case number.
 Under the marks, a 56-cell grid accumulates a Gaussian splat (σ = 1.2 cells) per landed record;
 `Halftone` samples it bilinearly through its new `toneFn` prop
@@ -219,8 +219,8 @@ in over the 12 seconds rather than re-normalising every frame.
 ### 6. Year clock and tally (register cut)
 
 `YearCounter` rolls only the digits that changed (1999→2000 rolls all four, 2000→2001 just
-one) and prints the year in amber when more than 40 % of its applications were refused. The
-histogram has one bar per calendar year from 1976 — the 1977–1988 gap stays empty, because
+one) and prints the year in violet when more than 40 % of its applications were refused. The
+histogram has one bar per calendar year from 1976; the 1977–1988 gap stays empty, because
 the dataset has no decisions in those years. The climax strings in `sequence.json` are
 templates (`{count}`, `{rejected}`, `{first}`, `{last}`) filled from `summary`, so a refreshed
 dataset rewrites the tally.
@@ -235,7 +235,7 @@ frame-local. The `landscape` and `portrait` blocks in `sequence.json` feed the s
 ## Things to try
 
 1. Change `records.from/to` in `sequence.json` (or `ledger.from/to` in `register.json`): every year slot stretches; the busiest years stay busiest.
-2. Replace equal year slots with slots ∝ count in `buildTimeline` — the tempo becomes constant and the rhythm disappears (worth seeing why the equal slot is the point).
+2. Replace equal year slots with slots ∝ count in `buildTimeline`: the tempo becomes constant and the rhythm disappears (worth seeing why the equal slot is the point).
 3. Set `ledger.cps` to 2: addresses no longer finish in the 1990s; only the quiet years become readable.
 4. Colour map squares by `category` instead of decision.
 5. Change the bbox in `shared/place.json` and re-run `npm run fetch-data -- --refresh`.

@@ -1,4 +1,4 @@
-// svg.js — a tiny SVG string builder. No DOM, no libraries: returns strings,
+// svg.js: a tiny SVG string builder. No DOM, no libraries: returns strings,
 // so the same code feeds resvg in Node and innerHTML in the browser.
 
 // Fixed-precision number formatting keeps files small and output byte-identical across runs.
@@ -32,7 +32,7 @@ export const pathD = (pts, close = false) => {
   return close ? d + 'Z' : d;
 };
 
-// Many short segments in ONE path element — far cheaper to parse/render than 1000 <line>s.
+// Many short segments in ONE path element, far cheaper to parse/render than 1000 <line>s.
 export const segmentsD = (segs) => {
   let d = '';
   for (const [p, q] of segs) d += `M${f(p[0])} ${f(p[1])}L${f(q[0])} ${f(q[1])}`;

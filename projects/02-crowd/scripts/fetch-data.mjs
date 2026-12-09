@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = path.join(ROOT, 'data', 'raw');
 const PLACE = JSON.parse(fs.readFileSync(path.join(ROOT, '..', '..', 'shared', 'place.json'), 'utf8'));
-const UA = 'superstructure-portfolio/1.0';
+const UA = 'kinetic-city-portfolio/1.0';
 const OFFLINE = process.argv.includes('--process');
 const log = (...a) => console.log('[fetch]', ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

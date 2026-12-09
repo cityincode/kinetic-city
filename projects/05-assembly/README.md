@@ -1,6 +1,6 @@
 # 05 · ASSEMBLY: After Effects pipeline
 
-The SUPERSTRUCTURE promo (about 40 s) is cut in After Effects from the code renders of
+The KINETIC CITY promo (about 40 s) is cut in After Effects from the code renders of
 projects 01–04. A dockable ScriptUI panel reads a JSON shot list (`data/edit.json`) and builds:
 
 - the project bins
@@ -14,7 +14,7 @@ projects 01–04. A dockable ScriptUI panel reads a JSON shot list (`data/edit.j
 
 ```
 05-assembly/
-├─ jsx/Superstructure_Assemble.jsx   ScriptUI panel (entry point)
+├─ jsx/KineticCity_Assemble.jsx   ScriptUI panel (entry point)
 ├─ jsx/lib/json.jsx                  JSON parser (no native JSON in old ExtendScript)
 ├─ jsx/lib/easing.jsx                KeyframeEase helpers
 ├─ jsx/lib/parallax.jsx              camera rig, depth → z, scale compensation, drift, tail modes
@@ -39,18 +39,18 @@ npm run animatic            # renders/05-animatic.mp4 via ffmpeg (skips missing 
 ```
 
 You can test before the other projects have rendered:
-`node tools/mock-layers.mjs --with-video` writes a fake repo root to `%TEMP%/superstructure-mock`.
+`node tools/mock-layers.mjs --with-video` writes a fake repo root to `%TEMP%/kinetic-city-mock`.
 Then run `node tools/validate.mjs --root <that path>` and do the same for `jsx-sim.mjs` and `ffmpeg-preview.mjs`.
 
 ### 1. Run in After Effects (2020 or later recommended; written for older builds too)
 
 1. *Edit › Preferences › Scripting & Expressions*: turn on **Allow Scripts to Write Files and Access Network**. The script only reads files, but it creates the `renders/` folder when you queue a render.
-2. **One-off:** *File › Scripts › Run Script File…* → `projects/05-assembly/jsx/Superstructure_Assemble.jsx`. A floating palette opens.
-3. **Dockable:** copy `Superstructure_Assemble.jsx` **and the `lib/` folder next to it** into
+2. **One-off:** *File › Scripts › Run Script File…* → `projects/05-assembly/jsx/KineticCity_Assemble.jsx`. A floating palette opens.
+3. **Dockable:** copy `KineticCity_Assemble.jsx` **and the `lib/` folder next to it** into
    `C:\Program Files\Adobe\Adobe After Effects <ver>\Support Files\Scripts\ScriptUI Panels\`
    (macOS: `/Applications/Adobe After Effects <ver>/Scripts/ScriptUI Panels/`). Restart AE and open it from the **Window** menu. The `#include "lib/…"` paths are relative to the script file, so `lib/` has to come with it.
-4. In the panel, **Browse…** to the repo root (the folder that contains `projects/`). The panel remembers it. Pick the options and click **Assemble SUPERSTRUCTURE**.
-5. The whole build is one undo step (*Edit › Undo Superstructure Assemble*). Any error is shown in an alert with its line number, and the log stays in the panel.
+4. In the panel, **Browse…** to the repo root (the folder that contains `projects/`). The panel remembers it. Pick the options and click **Assemble KINETIC CITY**.
+5. The whole build is one undo step (*Edit › Undo Kinetic City Assemble*). Any error is shown in an alert with its line number, and the log stays in the panel.
 
 ### Render
 

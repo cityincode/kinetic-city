@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * fetch-data.mjs — download real Town Planning Board s.16 planning-application records
+ * fetch-data.mjs, download real Town Planning Board s.16 planning-application records
  * for the study area (shared/place.json bbox) and write the small processed file
  * data/hk-records.json that the Remotion composition reads.
  *
  *   node scripts/fetch-data.mjs            # uses cached raw files if present
  *   node scripts/fetch-data.mjs --refresh  # re-download
  *
- * Source: Town Planning Board, HKSAR — "Planning Applications under s.12A, s.16, s.17
+ * Source: Town Planning Board, HKSAR, "Planning Applications under s.12A, s.16, s.17
  * and s.17B of the Town Planning Ordinance" (DATA.GOV.HK / CSDI dataset
  * 7fc6e859-48a7-5a94-bb71-b1c08145d7fd), served by the TPB ArcGIS FeatureServer below.
  * Layer 2 = APP_PAST (decided s.16 applications), layer 3 = APP_CRT (current ones).
@@ -27,7 +27,7 @@ const LAYERS = [
   { id: 2, name: "APP_PAST" },
   { id: 3, name: "APP_CRT" },
 ];
-const UA = { "User-Agent": "superstructure-portfolio/1.0" };
+const UA = { "User-Agent": "kinetic-city-portfolio/1.0" };
 const REFRESH = process.argv.includes("--refresh");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -177,8 +177,8 @@ for (const r of dated) years[r.year] = (years[r.year] || 0) + 1;
 
 const out = {
   meta: {
-    title: "Planning applications (s.16, Town Planning Ordinance) — Central to The Peak",
-    source: "Town Planning Board, HKSAR — Planning Applications under s.12A, s.16, s.17 and s.17B (DATA.GOV.HK / CSDI)",
+    title: "Planning applications (s.16, Town Planning Ordinance), Central to The Peak",
+    source: "Town Planning Board, HKSAR, Planning Applications under s.12A, s.16, s.17 and s.17B (DATA.GOV.HK / CSDI)",
     sourceUrl: "https://data.gov.hk/en-data/dataset/tpd-tpb1-planning-applications-under-12a-16-17-17b",
     serviceUrl: `${SERVICE}/{2,3}/query`,
     licence: "DATA.GOV.HK Terms and Conditions of Use (free reuse incl. commercial, with attribution); TPB digital planning data terms",

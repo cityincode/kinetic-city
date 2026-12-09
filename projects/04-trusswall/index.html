@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>04 · TRUSSWALL — live preview</title>
+<title>04 · TRUSSWALL · live preview</title>
 <style>
   /* house style "Neon and typhoon" (shared/house-style.json); /shared/ is served by scripts/serve.mjs */
   @font-face { font-family: 'JetBrains Mono'; src: url('/shared/fonts/JetBrainsMono-VF.ttf') format('truetype'); font-weight: 100 800; }
@@ -33,7 +33,7 @@
   </div>
 </div>
 <script type="module">
-  // The SAME modules the Node renderer uses — no bundler, no browser-specific fork.
+  // The SAME modules the Node renderer uses, no bundler, no browser-specific fork.
   import { prepare, buildFrame, FRAMES, PALETTE } from './src/scene.js';
 
   const $ = (id) => document.getElementById(id);

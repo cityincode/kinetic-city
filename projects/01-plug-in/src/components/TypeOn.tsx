@@ -21,7 +21,7 @@ export interface TypeOnProps {
 
 /**
  * Typewriter caption in the geometric sans. The visible character count is a pure
- * function of the frame — `floor((frame - from) * cps)` — so scrubbing is exact.
+ * function of the frame, `floor((frame - from) * cps)`, so scrubbing is exact.
  * Hidden characters are kept in the DOM (transparent) so layout never reflows.
  */
 export const TypeOn: React.FC<TypeOnProps> = ({

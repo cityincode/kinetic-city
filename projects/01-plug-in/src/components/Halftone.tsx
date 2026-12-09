@@ -9,11 +9,11 @@ export interface HalftoneProps {
   /** Which procedural tone field to screen. Ignored when `toneFn` is given. */
   field?: HalftoneField;
   /**
-   * Custom tone field (u, v in 0..1 → 0..1). Lets a caller screen DATA instead of noise —
+   * Custom tone field (u, v in 0..1 → 0..1). Lets a caller screen DATA instead of noise:
    * e.g. a density map of planning applications.
    */
   toneFn?: (u: number, v: number) => number;
-  /** Animation phase — pass a frame-derived number (e.g. frame / 30). Deterministic. */
+  /** Animation phase, pass a frame-derived number (e.g. frame / 30). Deterministic. */
   phase?: number;
   /** Dot pitch in px (screen frequency). Default 12. */
   cell?: number;
@@ -29,7 +29,7 @@ export interface HalftoneProps {
 
 /**
  * Procedural dot screen: samples a greyscale field on a rotated grid and draws one SVG
- * circle per sample with radius ∝ sqrt(tone), so the *area* of ink tracks the tone —
+ * circle per sample with radius ∝ sqrt(tone), so the *area* of ink tracks the tone,
  * exactly how an offset-litho halftone works. No bitmaps involved.
  */
 export const Halftone: React.FC<HalftoneProps> = ({
@@ -83,7 +83,7 @@ const hash = (x: number, y: number, s: number) => {
   return n - Math.floor(n);
 };
 const smooth = (t: number) => t * t * (3 - 2 * t);
-/** Bilinear value noise — cheap and fully deterministic. */
+/** Bilinear value noise, cheap and fully deterministic. */
 const vnoise = (x: number, y: number, s: number) => {
   const xi = Math.floor(x);
   const yi = Math.floor(y);
@@ -125,7 +125,7 @@ const FIELDS: Record<HalftoneField, Field> = {
     // Sky: faint vertical gradient.
     return Math.max(0, 0.3 - v * 0.62);
   },
-  // Two travelling sine fronts interfering — a "weather wall".
+  // Two travelling sine fronts interfering, a "weather wall".
   wave: (u, v, phase, _s, aspect) => {
     const a = Math.sin((u * aspect * 9 + v * 3) - phase * 3.2);
     const b = Math.sin((u * aspect * 2 - v * 11) + phase * 2.1);

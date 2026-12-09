@@ -1,6 +1,6 @@
-/*  Superstructure_Assemble.jsx
+/*  KineticCity_Assemble.jsx
  *  ---------------------------------------------------------------------------
- *  Dockable ScriptUI panel that assembles the SUPERSTRUCTURE promo in After
+ *  Dockable ScriptUI panel that assembles the KINETIC CITY promo in After
  *  Effects from the code renders of projects 01-04, driven by data/edit.json.
  *
  *  Run:   File > Scripts > Run Script File...  (floating palette), or copy this
@@ -21,8 +21,8 @@
 #include "lib/kinetic.jsx"
 
 (function (thisObj) {
-    var SCRIPT_NAME = "Superstructure Assemble";
-    var SETTINGS_SECTION = "SuperstructureAssemble";
+    var SCRIPT_NAME = "Kinetic City Assemble";
+    var SETTINGS_SECTION = "Kinetic CityAssemble";
     var EDIT_REL = "projects/05-assembly/data/edit.json";
 
     /* ------------------------------------------------------------ helpers */
@@ -41,7 +41,7 @@
             if (f.exists) { return f; }
         }
         try {
-            // <root>/projects/05-assembly/jsx/Superstructure_Assemble.jsx
+            // <root>/projects/05-assembly/jsx/KineticCity_Assemble.jsx
             up = new File($.fileName).parent.parent.parent.parent;
             if (relFile(up, EDIT_REL).exists) { return up; }
         } catch (e) { /* fall through */ }
@@ -277,7 +277,7 @@
 
         if (!app.project) { app.newProject(); }
         bins = {
-            root: getOrMakeBin("SUPERSTRUCTURE"),
+            root: getOrMakeBin("KINETIC CITY"),
             footage: getOrMakeBin("SS_Footage"),
             comps: getOrMakeBin("SS_Chapters")
         };
@@ -341,12 +341,12 @@
             if (root) { renderChk.value = !!SSJSON.readFile(relFile(root, EDIT_REL)).render.queue; }
         } catch (ePeek) { /* edit.json unreadable: leave unchecked */ }
 
-        runBtn = win.add("button", undefined, "Assemble SUPERSTRUCTURE");
+        runBtn = win.add("button", undefined, "Assemble KINETIC CITY");
         status = win.add("edittext", undefined, "Ready.", { multiline: true, readonly: true, scrolling: true });
         status.preferredSize = [320, 160];
 
         browseBtn.onClick = function () {
-            var f = Folder.selectDialog("Pick the SUPERSTRUCTURE repo root (contains projects/)");
+            var f = Folder.selectDialog("Pick the KINETIC CITY repo root (contains projects/)");
             if (f) { rootTxt.text = f.fsName; }
         };
 

@@ -36,7 +36,7 @@ export interface KineticWordProps {
   seed?: string;
   /**
    * Glyph treatment. `inline` (default): the outlined + inline double-stroke lettering.
-   * `solid`: plain `face`-coloured letters — for the condensed numeral face.
+   * `solid`: plain `face`-coloured letters, for the condensed numeral face.
    */
   variant?: "inline" | "solid";
   /** Override the display face (default DISPLAY_FONT). */
@@ -123,7 +123,7 @@ export const KineticWord: React.FC<KineticWordProps> = ({
           });
           transform = `translateY(${(1 - e) * 115 - ex * 115}%)`;
         } else {
-          // track: hard flicker on (on/off/on) — reads as a strobe in the edit.
+          // track: hard flicker on (on/off/on), reads as a strobe in the edit.
           opacity = t < 0 ? 0 : t < 4 ? [1, 0.15, 1, 0.4][t] : 1;
           opacity *= 1 - ex;
           transform = `translateY(${-ex * 0.5}em)`;
@@ -159,9 +159,9 @@ export const KineticWord: React.FC<KineticWordProps> = ({
 
 /**
  * One glyph in three stacked passes (all positioned so DOM order = paint order):
- *  1. shadow  — offset copy, `line` fill with a thin `face` outline (the "extrusion")
- *  2. body    — `face` fill + fat `face` stroke, i.e. the letter grown by a rim
- *  3. inline  — `face` fill + thin `line` stroke centred on the true outline
+ *  1. shadow: offset copy, `line` fill with a thin `face` outline (the "extrusion")
+ *  2. body: `face` fill + fat `face` stroke, i.e. the letter grown by a rim
+ *  3. inline: `face` fill + thin `line` stroke centred on the true outline
  * Result: a solid letter with a dark line running just inside its silhouette.
  */
 const InlineGlyph: React.FC<{ ch: string; face: string; line: string; shadow: boolean }> = ({

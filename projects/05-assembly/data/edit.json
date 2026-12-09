@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "title": "SUPERSTRUCTURE - Cities That Never Were",
+  "title": "KINETIC CITY - Hong Kong in real data",
   "notes": "Times in seconds. Shot start = previous start + previous length - this shot's transition.duration (transitions overlap). in/out are source times. tail = freeze|loop|pingpong: what AE does when a source is shorter than the shot (default freeze).",
   "comp": {
     "name": "SS_Master",
@@ -109,7 +109,7 @@
       "in": 0,
       "out": 4.2,
       "transition": { "type": "linear-wipe", "duration": 0.6, "params": { "angle": 0, "feather": 80 } },
-      "title": { "text": "SUPERSTRUCTURE", "sub": "Cities That Never Were", "at": 0.4, "hold": 2.8, "color": "#EDEAE2", "position": [960, 500], "outDur": 0.0 },
+      "title": { "text": "KINETIC CITY", "sub": "Hong Kong in real data", "at": 0.4, "hold": 2.8, "color": "#EDEAE2", "position": [960, 500], "outDur": 0.0 },
       "captions": [
         { "text": "Central to The Peak, Hong Kong · real data, imagined otherwise", "at": 1.6, "dur": 2.6 }
       ],

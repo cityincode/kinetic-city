@@ -1,4 +1,4 @@
-// geometry.js — vector math, closed plan curves, ruled surfaces, axonometric projection.
+// geometry.js: vector math, closed plan curves, ruled surfaces, axonometric projection.
 // Plain ES module, no dependencies: runs unchanged in Node and in the browser.
 //
 // World space: X runs along the long side of the plan grid, Y along the short side,
@@ -20,7 +20,7 @@ export const easeInOutCubic = (t) => {
 };
 export const easeOutQuart = (t) => 1 - Math.pow(1 - clamp(t), 4);
 
-// Seeded PRNG (mulberry32) — every random number in the project comes from here,
+// Seeded PRNG (mulberry32), every random number in the project comes from here,
 // so a given seed always produces the same drawing.
 export function rng(seed) {
   let a = seed >>> 0;
@@ -88,10 +88,10 @@ export const rotZ = (a) => {
 // Screen coords are then  sx = cx + s·right,  sy = cy − s·up  (SVG y points down).
 //
 // Presets
-//   "iso30"  — true orthographic isometric when azimuth = 45°: elevation = asin(tan 30°) ≈ 35.26°,
+//   "iso30" : true orthographic isometric when azimuth = 45°: elevation = asin(tan 30°) ≈ 35.26°,
 //              both plan axes leave the origin at 30° to the horizontal ("30°/30°").
-//   "dimetric" — orthographic with a steeper 45° elevation.
-//   "plan45" — planometric / military oblique: the plan is NOT foreshortened (just rotated),
+//   "dimetric": orthographic with a steeper 45° elevation.
+//   "plan45": planometric / military oblique: the plan is NOT foreshortened (just rotated),
 //              verticals stay vertical and are drawn at true length. Classic "45° axo".
 export const PRESETS = {
   iso30: { kind: 'ortho', elevation: Math.asin(Math.tan(30 * DEG)) },
@@ -124,7 +124,7 @@ export function makeProjector({ preset = 'iso30', azimuth = 45 * DEG, s = 30, cx
   project.s = s;
   project.cx = cx;
   project.cy = cy;
-  // 2D affine image of a world direction (dx,dy,0) in screen pixels — used to lay text flat on the plan.
+  // 2D affine image of a world direction (dx,dy,0) in screen pixels, used to lay text flat on the plan.
   project.dir = (d) => {
     const q = apply3(M, d);
     return [s * q[0], -s * q[1]];
@@ -201,7 +201,7 @@ export function planCurve({ shape = 'superellipse', r, exp = 2.5, noise = 0, ran
 // floor(t) at z = 0 to top(t) at z = h. The top curve is the floor curve scaled (flare),
 // rotated (twist) and shifted, possibly with a different exponent. Twisting the top relative
 // to the floor makes the rulings lean, and a ring of leaning straight lines pinches into a
-// hyperboloid-like waist — the curved ribbon look comes entirely from straight lines.
+// hyperboloid-like waist, the curved ribbon look comes entirely from straight lines.
 
 export function buildCell(spec, defaults = {}, seed = 1) {
   const c = { ...defaults, ...spec };

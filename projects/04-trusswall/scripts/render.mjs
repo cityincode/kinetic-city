@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// render.mjs — SVG per frame → resvg (PNG buffer) → ffmpeg stdin (image2pipe) → MP4.
+// render.mjs: SVG per frame → resvg (PNG buffer) → ffmpeg stdin (image2pipe) → MP4.
 // The same file is also the worker: each worker_thread owns a resvg instance and renders
 // frames handed to it by the main thread; the main thread re-orders results and streams them.
 //

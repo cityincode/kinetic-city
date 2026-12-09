@@ -5,7 +5,7 @@ import { EASE, PALETTE } from "../theme";
 export interface LatticeProps {
   width: number;
   height: number;
-  /** Frames since the panel appeared — drives the build-up. */
+  /** Frames since the panel appeared, drives the build-up. */
   t: number;
   /** Module counts along the two plan axes and vertically. */
   nx?: number;
@@ -18,7 +18,7 @@ export interface LatticeProps {
 
 /**
  * An isometric "plug-in" space frame that assembles itself: hollow tube members
- * (a fat light stroke under a thin dark one — the same double-stroke trick as the
+ * (a fat light stroke under a thin dark one, the same double-stroke trick as the
  * lettering) grow bottom-up in a seeded order, then box-shaped capsules drop into
  * random bays. Pure SVG, deterministic.
  */

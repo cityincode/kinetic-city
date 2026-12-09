@@ -20,7 +20,7 @@ import { spawnSync } from "node:child_process";
 import { parseArgs, PROJECT_DIR } from "./edit-lib.mjs";
 
 const args = parseArgs(process.argv.slice(2));
-const outRoot = path.resolve(args.out || path.join(os.tmpdir(), "superstructure-mock"));
+const outRoot = path.resolve(args.out || path.join(os.tmpdir(), "kinetic-city-mock"));
 const FRAMES = parseInt(args.frames || "300", 10);
 const W = 32, H = 18;
 

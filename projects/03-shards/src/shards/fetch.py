@@ -38,7 +38,7 @@ import numpy as np
 
 from . import geo
 
-UA = "superstructure-portfolio/1.0"
+UA = "kinetic-city-portfolio/1.0"
 WFS = ("https://portal.csdi.gov.hk/server/services/common/"
        "landsd_rcd_1637211194312_35158/MapServer/WFSServer")
 DTM_URL = "https://www.landsd.gov.hk/landsd_psi_data/SMO/data/Whole_HK_DTM_5m.zip"

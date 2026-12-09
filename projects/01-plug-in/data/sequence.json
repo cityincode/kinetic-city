@@ -17,7 +17,7 @@
   },
   "segments": {
     "title": {
-      "text": "SUPERSTRUCTURE",
+      "text": "KINETIC CITY",
       "from": 28,
       "duration": 122,
       "mode": "rise",
@@ -56,12 +56,12 @@
       ]
     },
     "climax": {
-      "text": "SUPERSTRUCTURE",
+      "text": "KINETIC CITY",
       "from": 294,
       "duration": 66,
       "mode": "track",
       "stagger": 1,
-      "tagline": "{count} CASE FILES  —  {rejected} REFUSED  —  CENTRAL TO THE PEAK"
+      "tagline": "{count} CASE FILES  ·  {rejected} REFUSED  ·  CENTRAL TO THE PEAK"
     }
   },
   "layouts": {
@@ -91,7 +91,7 @@
           "dir": "down",
           "from": 4,
           "caption": {
-            "text": "fig. 01 — where the paperwork lands\nhalftone = density of {count} sites",
+            "text": "fig. 01: where the paperwork lands\nhalftone = density of {count} sites",
             "from": 20,
             "cps": 1.6
           }
@@ -107,7 +107,7 @@
           "dir": "right",
           "from": 10,
           "caption": {
-            "text": "fig. 02 — plug / unplug / replace — case file",
+            "text": "fig. 02: plug / unplug / replace, case file",
             "from": 30,
             "cps": 1.8,
             "cycle": {
@@ -128,7 +128,7 @@
           "dir": "left",
           "from": 16,
           "caption": {
-            "text": "fig. 03 — applications per year, {first}–{last}\nsolid = refused",
+            "text": "fig. 03: applications per year, {first}–{last}\nsolid = refused",
             "from": 40,
             "cps": 1.6
           }
@@ -144,7 +144,7 @@
           "dir": "up",
           "from": 14,
           "caption": {
-            "text": "fig. 04 — the tally",
+            "text": "fig. 04: the tally",
             "from": 50,
             "cps": 1.6
           }
@@ -160,7 +160,7 @@
           "dir": "up",
           "from": 22,
           "caption": {
-            "text": "fig. 05 — refused",
+            "text": "fig. 05: refused",
             "from": 60,
             "cps": 1.8,
             "cycle": {
@@ -214,7 +214,7 @@
           "dir": "down",
           "from": 4,
           "caption": {
-            "text": "fig. 01 — density of {count} sites",
+            "text": "fig. 01: density of {count} sites",
             "from": 20,
             "cps": 1.6
           }
@@ -230,7 +230,7 @@
           "dir": "right",
           "from": 10,
           "caption": {
-            "text": "fig. 02 — case file",
+            "text": "fig. 02: case file",
             "from": 30,
             "cps": 1.8,
             "cycle": {
@@ -251,7 +251,7 @@
           "dir": "up",
           "from": 14,
           "caption": {
-            "text": "fig. 04 — the tally",
+            "text": "fig. 04: the tally",
             "from": 50,
             "cps": 1.6
           }
@@ -267,7 +267,7 @@
           "dir": "left",
           "from": 18,
           "caption": {
-            "text": "fig. 03 — per year",
+            "text": "fig. 03: per year",
             "from": 40,
             "cps": 1.6
           }
@@ -283,7 +283,7 @@
           "dir": "up",
           "from": 22,
           "caption": {
-            "text": "fig. 05 — refused",
+            "text": "fig. 05: refused",
             "from": 60,
             "cps": 1.8,
             "cycle": {

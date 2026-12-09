@@ -12,7 +12,7 @@ export interface WipeProps {
   dir?: Direction;
   color?: string;
   /**
-   * `through`: a bar sweeps across — covers, then uncovers from the same leading edge
+   * `through`: a bar sweeps across, covers, then uncovers from the same leading edge
    *            (use it to hide a cut between two states).
    * `cover`:   the colour sweeps in and stays (a fill).
    */
@@ -26,7 +26,7 @@ export interface WipeProps {
 /**
  * Solid-colour transition that fills its parent (position it inside the element to wipe).
  * Each slat's leading and trailing edges are two eased interpolations of the same clock,
- * offset in time — the gap between them is the visible bar.
+ * offset in time, the gap between them is the visible bar.
  */
 export const Wipe: React.FC<WipeProps> = ({
   from,

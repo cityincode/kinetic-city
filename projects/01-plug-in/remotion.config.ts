@@ -1,4 +1,4 @@
-// Remotion CLI configuration — applies to `remotion render`, `still` and `studio`.
+// Remotion CLI configuration, applies to `remotion render`, `still` and `studio`.
 import { Config } from "@remotion/cli/config";
 
 Config.setVideoImageFormat("png"); // png frames → ffmpeg tags output yuv420p (jpeg gives yuvj420p)
@@ -13,7 +13,7 @@ if (process.env.REMOTION_BROWSER_EXECUTABLE) {
   Config.setBrowserExecutable(process.env.REMOTION_BROWSER_EXECUTABLE);
 }
 // Same idea for Remotion's compositor/ffmpeg binaries (copy of
-// node_modules/@remotion/compositor-<platform>) — only needed for MAX_PATH issues.
+// node_modules/@remotion/compositor-<platform>), only needed for MAX_PATH issues.
 if (process.env.REMOTION_BINARIES_DIRECTORY) {
   Config.setBinariesDirectory(process.env.REMOTION_BINARIES_DIRECTORY);
 }

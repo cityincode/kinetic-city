@@ -1,8 +1,8 @@
 {
-  "name": "superstructure-05-assembly",
+  "name": "kinetic-city-05-assembly",
   "private": true,
   "type": "module",
-  "description": "After Effects assembly for SUPERSTRUCTURE + node helpers (validate, ES3 lint, ffmpeg animatic)",
+  "description": "After Effects assembly for KINETIC CITY + node helpers (validate, ES3 lint, ffmpeg animatic)",
   "scripts": {
     "validate": "node tools/validate.mjs",
     "mock": "node tools/mock-layers.mjs --with-video",

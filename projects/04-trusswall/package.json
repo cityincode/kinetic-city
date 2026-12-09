@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "SUPERSTRUCTURE ch.04 - parametric trusswall ribbons, SVG generated in Node, rendered with resvg + FFmpeg",
+  "description": "KINETIC CITY ch.04 - parametric trusswall ribbons, SVG generated in Node, rendered with resvg + FFmpeg",
   "scripts": {
     "fetch": "node scripts/fetch-data.mjs",
     "fetch:offline": "node scripts/fetch-data.mjs --offline",

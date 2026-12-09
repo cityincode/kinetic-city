@@ -21,7 +21,7 @@ Every chapter must:
    (harbour edge, slope, street grid, density) should visibly shape the image, moving the
    piece away from its style reference and toward this place.
 5. **Be polite to servers.** Cache downloads, rate-limit API calls, send a generic
-   User-Agent (`superstructure-portfolio/1.0`) with no personal details.
+   User-Agent (`kinetic-city-portfolio/1.0`) with no personal details.
 
 Preferred open sources (verify each yourself; they may have moved):
 - DATA.GOV.HK (Hong Kong government open data portal, incl. historical archive API)
