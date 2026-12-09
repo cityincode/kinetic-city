@@ -263,12 +263,12 @@ class Scene:
 
         # ---- paint (house style "Neon and typhoon"): storm greys dealt per building by seeded
         # dice. Two accents are taken from the data instead of the dice: the oldest
-        # occupation permits are amber (the extremes), the newest magenta (the one thing to
+        # occupation permits are violet (the extremes), the newest magenta (the one thing to
         # look at, scarce: 64 of 5,588 buildings).
         cols, _ = self._pick_colours(rng, n, cfg["palette_weights"]["slabs"])
         old = (year > 0) & (year < bc["old_before"])
         new = year >= bc["new_from"]
-        cols[old] = mix(cols[old], self.pal["amber"], 0.9)
+        cols[old] = mix(cols[old], self.pal["violet"], 0.9)
         cols[new] = mix(cols[new], self.pal["magenta"], 0.94)
         accent = np.where(new, 2, np.where(old, 1, 0))
         assumed = src != "landsd"
@@ -516,7 +516,7 @@ class Scene:
         lam = np.clip(-(n @ self.light), 0, 1)
         base = B["col"][:, None, :]
         # lit by the city at night: the lit face lifts toward storm_hi, the shadow faces sink
-        # toward night_hi. Accent (amber / magenta) buildings keep more of their hue in shadow.
+        # toward night_hi. Accent (violet / magenta) buildings keep more of their hue in shadow.
         acc = (B["accent"] > 0)[:, None]                               # (n, 1) -> per face
         shadow = mix(base, self.pal["night_hi"], np.where(acc, 0.45, 0.8))
         lit = mix(base, self.pal["storm_hi"], np.where(acc, 0.1, 0.35))
@@ -552,10 +552,10 @@ class Scene:
         n, centres = G.quad_normals(V)
         vis = np.sum(n * (centres - cam.pos), axis=-1) < 0
         # neon in the water: most reflections cyan, magenta under the newest permits and a
-        # seeded few others, amber under the oldest
+        # seeded few others, violet under the oldest
         tint = np.where(B["accent"][sel] == 2, 0, np.where(B["accent"][sel] == 1, 2,
                         np.where(self._refl_pick[sel] < 0.22, 0, 1)))
-        neon = np.stack([self.pal["magenta_lo"], self.pal["cyan_lo"], self.pal["amber"] * 0.6])[tint]
+        neon = np.stack([self.pal["magenta_lo"], self.pal["cyan_lo"], self.pal["violet"] * 0.6])[tint]
         dark = mix(hex_rgb(self.cfg["ground"]["near"]), neon, 0.55)
         order = np.argsort(-Vc[..., 2].mean(1))
         lst = pts.tolist()

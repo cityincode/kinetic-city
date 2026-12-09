@@ -23,9 +23,9 @@ export interface YearCounterProps {
 
 /**
  * The clock of the piece. A big year (odometer: changed digits roll up in 3 frames;
- * a year where >40% of applications were refused prints in amber), the year's count and refusals,
- * and a histogram with one bar per calendar year — gap years stay empty on purpose.
- * Bars are stacked: refused (amber) at the base, approved (storm) above; the current year is cyan.
+ * a year where >40% of applications were refused prints in violet), the year's count and refusals,
+ * and a histogram with one bar per calendar year, gap years stay empty on purpose.
+ * Bars are stacked: refused (violet) at the base, approved (storm) above; the current year is cyan.
  */
 export const YearCounter: React.FC<YearCounterProps> = ({ width, height, tl, frame, yearSize, freezeAt, credit }) => {
   const f = freezeAt === undefined ? frame : Math.min(frame, freezeAt);
@@ -45,7 +45,7 @@ export const YearCounter: React.FC<YearCounterProps> = ({ width, height, tl, fra
 
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      {/* big year: a split-flap / odometer — only the digits that change roll */}
+      {/* big year: a split-flap / odometer, only the digits that change roll */}
       <div style={{ position: "absolute", left: pad, top: height * 0.04, height: yearSize * 1.05, width: width * 0.62, overflow: "hidden" }}>
         {started && <Odometer slot={slot} prev={tl.slots[tl.slots.indexOf(slot) - 1]} f={f} size={yearSize} />}
       </div>
@@ -53,8 +53,8 @@ export const YearCounter: React.FC<YearCounterProps> = ({ width, height, tl, fra
         <div style={{ position: "absolute", right: pad, top: height * 0.1, textAlign: "right", ...info }}>
           <div style={{ fontFamily: NUMERAL_FONT, fontWeight: 800, fontSize: yearSize * 0.42 * MONO_SCALE, lineHeight: 1, color: PALETTE.cyan }}>{slot.count}</div>
           <div style={{ fontSize: 15 }}>APPLICATIONS 宗申請</div>
-          <div style={{ fontFamily: NUMERAL_FONT, fontWeight: 800, fontSize: yearSize * 0.26 * MONO_SCALE, lineHeight: 1.1, color: PALETTE.amber, marginTop: 6 }}>{slot.rejected}</div>
-          <div style={{ fontSize: 15, color: PALETTE.amber }}>REFUSED 拒絕</div>
+          <div style={{ fontFamily: NUMERAL_FONT, fontWeight: 800, fontSize: yearSize * 0.26 * MONO_SCALE, lineHeight: 1.1, color: PALETTE.violet, marginTop: 6 }}>{slot.rejected}</div>
+          <div style={{ fontSize: 15, color: PALETTE.violet }}>REFUSED 拒絕</div>
         </div>
       )}
       {/* histogram */}
@@ -72,7 +72,7 @@ export const YearCounter: React.FC<YearCounterProps> = ({ width, height, tl, fra
               {p > 0 && h.count > 0 && (
                 <>
                   <rect x={x + 1} width={bw - 2} y={histTop + histH - full * p} height={full * p} fill={cur ? PALETTE.cyan : PALETTE.stormHi} />
-                  <rect x={x + 1} width={bw - 2} y={histTop + histH - rej * p} height={rej * p} fill={PALETTE.amber} />
+                  <rect x={x + 1} width={bw - 2} y={histTop + histH - rej * p} height={rej * p} fill={PALETTE.violet} />
                 </>
               )}
             </g>
@@ -122,7 +122,7 @@ const Odometer: React.FC<{ slot: YearSlot; prev?: YearSlot; f: number; size: num
   const cur = String(slot.year);
   const old = prev ? String(prev.year) : cur;
   const e = interpolate(f - slot.from, [0, 3], [0, 1], { easing: EASE.out, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const color = slot.rejected / slot.count > 0.4 ? PALETTE.amber : PALETTE.paper;
+  const color = slot.rejected / slot.count > 0.4 ? PALETTE.violet : PALETTE.paper;
   return (
     <div style={{ display: "flex", fontFamily: NUMERAL_FONT, fontWeight: 800, fontSize: size * MONO_SCALE, lineHeight: 1.05, color }}>
       {cur.split("").map((d, i) => {

@@ -18,8 +18,8 @@ export interface RecordMapProps {
 const G = 56; // density grid resolution (cells across the longer side)
 
 /**
- * Plan of the study area drawn only from the applications themselves — no basemap.
- * Each record is a square at its site centroid, side ∝ √(site area); approvals are cyan outlines, refusals amber.
+ * Plan of the study area drawn only from the applications themselves, no basemap.
+ * Each record is a square at its site centroid, side ∝ √(site area); approvals are cyan outlines, refusals violet.
  * Underneath, a halftone screens the kernel density of every application landed so far,
  * so the harbour-front districts fill into a solid tone while the Peak stays night.
  */
@@ -77,8 +77,8 @@ export const RecordMap: React.FC<RecordMapProps> = ({ width, height, tl, ds, fra
         y={py(r.y) - sz / 2}
         width={sz}
         height={sz}
-        fill={rej ? PALETTE.amber : PALETTE.night}
-        stroke={rej ? PALETTE.amber : PALETTE.cyan}
+        fill={rej ? PALETTE.violet : PALETTE.night}
+        stroke={rej ? PALETTE.violet : PALETTE.cyan}
         strokeWidth={1.4}
       />,
     );
@@ -91,7 +91,7 @@ export const RecordMap: React.FC<RecordMapProps> = ({ width, height, tl, ds, fra
           cy={py(r.y)}
           r={8 + p * 46}
           fill="none"
-          stroke={rej ? PALETTE.amber : PALETTE.cyan}
+          stroke={rej ? PALETTE.violet : PALETTE.cyan}
           strokeWidth={2}
           opacity={1 - p}
         />,

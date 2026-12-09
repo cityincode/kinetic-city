@@ -17,7 +17,7 @@ const T = house.tints;
 
 /**
  * Night is the ground, paper is line + type (never a big fill), storm is neutral structure,
- * magenta is the scarce primary accent (<= ~10% of frame), cyan marks data, amber marks
+ * magenta is the scarce primary accent (<= ~10% of frame), cyan marks data, violet marks
  * extremes (here: refused applications) and "now".
  */
 export const PALETTE = {
@@ -31,7 +31,7 @@ export const PALETTE = {
   magentaLo: T.magenta_lo,
   cyan: P.cyan,
   cyanLo: T.cyan_lo,
-  amber: P.amber,
+  violet: P.violet,
 } as const;
 
 /** `#RRGGBB` + alpha 0..1 → `rgba()` (for hairlines and tinted rows). */
@@ -73,7 +73,7 @@ export const NOTO_TC_CHUNKS = Object.keys(tcRanges).filter(
 );
 const notoTc = loadNotoTC("normal", { weights: ["500", "700"], subsets: NOTO_TC_CHUNKS as "chinese-traditional"[], ignoreTooManyRequestsWarning: true });
 
-/** House Latin face (JetBrains Mono) — one family for every Latin role below. */
+/** House Latin face (JetBrains Mono), one family for every Latin role below. */
 export const LATIN_FONT = jbMono.fontFamily;
 /** Display titles (KineticWord default). */
 export const DISPLAY_FONT = LATIN_FONT;
@@ -83,16 +83,16 @@ export const CAPTION_FONT = LATIN_FONT;
 export const NUMERAL_FONT = LATIN_FONT;
 /** Register / typewriter rows. */
 export const MONO_FONT = LATIN_FONT;
-/** Traditional Chinese (Hong Kong) — addresses, uses and bilingual labels. */
+/** Traditional Chinese (Hong Kong), addresses, uses and bilingual labels. */
 export const CJK_FONT = notoTc.fontFamily;
 
 /** Custom cubic-bezier curves (same numbers you'd type into an AE/CSS graph editor). */
 export const EASE = {
-  /** Fast start, long glide — the house "arrive" curve. */
+  /** Fast start, long glide, the house "arrive" curve. */
   out: Easing.bezier(0.16, 1, 0.3, 1),
-  /** Slow start, hard finish — for exits. */
+  /** Slow start, hard finish, for exits. */
   in: Easing.bezier(0.7, 0, 0.84, 0),
-  /** Symmetric, snappy — for wipes. */
+  /** Symmetric, snappy, for wipes. */
   inOut: Easing.bezier(0.87, 0, 0.13, 1),
 } as const;
 

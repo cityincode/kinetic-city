@@ -32,14 +32,14 @@ export const DECISION_LABEL: Record<string, string> = {
 
 /**
  * The register: one row per planning application, printed bottom-up in decision-date
- * order. Its scroll position is `cursorAt(frame)` — the continuous landed-record count —
+ * order. Its scroll position is `cursorAt(frame)`: the continuous landed-record count,
  * so the page runs fast through busy years and crawls through quiet ones.
  *
  * Row anatomy (local time t = frame − landing frame):
  *   t ≥ 0   date + case number print instantly, address types on at `cps`
  *   t ≥ 2   use category stamp hits
- *   t ≥ 4   decision stamp hits (amber block for REJECTED)
- *   t 5–13  rejected rows get an amber strike-through drawn left → right
+ *   t ≥ 4   decision stamp hits (violet block for REJECTED)
+ *   t 5–13  rejected rows get an violet strike-through drawn left → right
  *   t ≥ 13  if the refusal was overturned on s.17 review, a cyan "→AC" tag is pinned on
  */
 export const Ledger: React.FC<LedgerProps> = ({ width, height, tl, frame, rowHeight, fontSize, columns, cps, freezeAt }) => {
@@ -183,7 +183,7 @@ const Row: React.FC<{
               t={t - 4}
               fontSize={stampFs}
               filled={rej}
-              color={rej ? PALETTE.amber : PALETTE.paper}
+              color={rej ? PALETTE.violet : PALETTE.paper}
               seed={r.id + "d"}
             />
             {overturned && (
@@ -227,7 +227,7 @@ const Row: React.FC<{
             top: h / 2 - 1.5,
             height: 3,
             width: (width - pad * 1.2) * strike,
-            background: PALETTE.amber,
+            background: PALETTE.violet,
           }}
         />
       )}

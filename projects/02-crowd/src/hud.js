@@ -64,7 +64,7 @@ export class HUD {
     const cq = new THREE.Mesh(new THREE.PlaneGeometry(CRW, CRH), new THREE.MeshBasicMaterial({ map: ctex, transparent: true, depthTest: false, depthWrite: false }));
     cq.position.set(MARGIN - 8 + CRW / 2, MARGIN - 32 + CRH / 2, 0);
     this.scene.add(cq);
-    // daily peak per zone (same 30-min sampling as the sparklines) -> amber marks
+    // daily peak per zone (same 30-min sampling as the sparklines) -> violet marks
     this.peak = [0, 1, 2, 3].map((z) => {
       let best = { h: 0, v: -1 };
       for (let h = 0; h < 48; h++) { const v = this.ff.raw(h / 2, z); if (v > best.v) best = { h: h / 2, v }; }
@@ -137,7 +137,7 @@ export class HUD {
     g.stroke();
     const ed = escalatorDir(hour);
     g.fillStyle = PAL.paper; g.textAlign = 'center';
-    label(g, ed > 0 ? 'ESCALATOR ▲ UPHILL' : ed < 0 ? 'ESCALATOR ▼ DOWNHILL' : 'ESCALATOR — CLOSED', mx, CH - 12, 9, 700);
+    label(g, ed > 0 ? 'ESCALATOR ▲ UPHILL' : ed < 0 ? 'ESCALATOR ▼ DOWNHILL' : 'ESCALATOR · CLOSED', mx, CH - 12, 9, 700);
     g.textAlign = 'left';
 
     // zone rows: letter, name, 24h sparkline with playhead + peak, value bar
@@ -164,11 +164,11 @@ export class HUD {
       g.strokeStyle = PAL.data; g.lineWidth = 1.3; g.beginPath();
       for (let h = 0; h <= 48; h++) { const hv = h / 2; const px = sx + (hv / 24) * sw, py = Y(this.ff.raw(hv % 24, z)); h ? g.lineTo(px, py) : g.moveTo(px, py); }
       g.stroke();
-      // daily peak: small amber tick + dot
+      // daily peak: small violet tick + dot
       const pkx = sx + (this.peak[z].h / 24) * sw, pky = Y(this.peak[z].v);
       g.strokeStyle = PAL.warn; g.lineWidth = 1; g.beginPath(); g.moveTo(pkx, pky - 6); g.lineTo(pkx, pky - 2); g.stroke();
       g.fillStyle = PAL.warn; g.beginPath(); g.arc(pkx, pky, 1.8, 0, Math.PI * 2); g.fill();
-      // now: amber playhead
+      // now: violet playhead
       const px = sx + (hour / 24) * sw, py = sy + sh - dens[z] * sh;
       g.strokeStyle = PAL.warn; g.lineWidth = 1; g.beginPath(); g.moveTo(px, sy - 2); g.lineTo(px, sy + sh); g.stroke();
       g.fillStyle = PAL.warn; g.strokeStyle = PAL.night; g.lineWidth = 1.2; g.beginPath(); g.arc(px, py, 3.5, 0, Math.PI * 2); g.fill(); g.stroke();

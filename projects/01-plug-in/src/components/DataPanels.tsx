@@ -70,7 +70,7 @@ export const DensityScreen: React.FC<{ width: number; height: number; tl: Timeli
     const y = oy + (y1 - r.y) * s;
     marks.push(
       isRejected(r) ? (
-        <path key={i} d={`M${x - side / 2} ${y - side / 2}L${x + side / 2} ${y + side / 2}M${x + side / 2} ${y - side / 2}L${x - side / 2} ${y + side / 2}`} stroke={PALETTE.amber} strokeWidth={2.2} />
+        <path key={i} d={`M${x - side / 2} ${y - side / 2}L${x + side / 2} ${y + side / 2}M${x + side / 2} ${y - side / 2}L${x - side / 2} ${y + side / 2}`} stroke={PALETTE.violet} strokeWidth={2.2} />
       ) : (
         <rect key={i} x={x - side / 2} y={y - side / 2} width={side} height={side} fill={PALETTE.night} stroke={PALETTE.cyan} strokeWidth={1.3} />
       ),
@@ -96,7 +96,7 @@ export const DensityScreen: React.FC<{ width: number; height: number; tl: Timeli
 
 /**
  * One dot column per calendar year (angle-0 screen, pitch = column width), bar height ∝
- * applications that year, the refused share printed solid amber at the base and the approved
+ * applications that year, the refused share printed solid violet at the base and the approved
  * share as a mid-tone cyan screen above it. Bars grow as their year's records land.
  */
 export const HistogramScreen: React.FC<{ width: number; height: number; tl: Timeline; frame: number; color: string }> = ({
@@ -137,7 +137,7 @@ export const HistogramScreen: React.FC<{ width: number; height: number; tl: Time
     <>
       <Halftone width={width} height={height} toneFn={baseTone} cell={cell} angle={0} color={PALETTE.storm} maxRadius={1.12} />
       <Halftone width={width} height={height} toneFn={approvedTone} cell={cell} angle={0} color={PALETTE.cyan} maxRadius={1.12} />
-      <Halftone width={width} height={height} toneFn={refusedTone} cell={cell} angle={0} color={PALETTE.amber} maxRadius={1.12} />
+      <Halftone width={width} height={height} toneFn={refusedTone} cell={cell} angle={0} color={PALETTE.violet} maxRadius={1.12} />
       <div style={{ position: "absolute", left: 10, right: 10, bottom: 6, display: "flex", justifyContent: "space-between", fontFamily: CAPTION_FONT, fontWeight: 600, fontSize: 13, color }}>
         {[H[0].year, H[H.length - 1].year].map((y) => (
           <span key={y} style={{ background: PALETTE.night, border: `1px solid ${PALETTE.storm}`, padding: "1px 5px" }}>
@@ -153,7 +153,7 @@ export const HistogramScreen: React.FC<{ width: number; height: number; tl: Time
 
 /**
  * Outlined inline lettering counting the applications as they land (cyan: data), with the
- * refusals below in amber (extremes), struck through.
+ * refusals below in violet (extremes), struck through.
  */
 export const TallyPanel: React.FC<{ width: number; height: number; tl: Timeline; frame: number; credit: string; from: number }> = ({
   width,
@@ -192,12 +192,12 @@ export const TallyPanel: React.FC<{ width: number; height: number; tl: Timeline;
             stagger={1}
             align="flex-start"
             face={PALETTE.nightHi}
-            line={PALETTE.amber}
+            line={PALETTE.violet}
             fontWeight={800}
             tracking={0.04}
             seed="refused"
           />
-          <div style={{ position: "absolute", left: -small * 0.1, top: "50%", height: Math.max(4, small * 0.09), width: `${strike * 104}%`, background: PALETTE.amber }} />
+          <div style={{ position: "absolute", left: -small * 0.1, top: "50%", height: Math.max(4, small * 0.09), width: `${strike * 104}%`, background: PALETTE.violet }} />
         </div>
       </Sequence>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 8, fontFamily: CAPTION_FONT, fontWeight: 500, fontSize: 12, letterSpacing: "0.08em", color: alpha(PALETTE.paper, 0.7), whiteSpace: "nowrap" }}>
@@ -258,7 +258,7 @@ export const CaseFileCaption: React.FC<{
           from={start + k * cycle.every}
           cps={cps * 1.6}
           fontSize={fontSize * 0.82}
-          color={isRejected(r) ? PALETTE.amber : color}
+          color={isRejected(r) ? PALETTE.violet : color}
           strike={isRejected(r)}
           style={{ fontFamily: font, opacity: 0.92 }}
         />

@@ -21,7 +21,7 @@ export const PAL = {
   structureHi: T.storm_hi,
   accent: P.magenta, accentLo: T.magenta_lo,   // escalator, a few roofs (scarce)
   data: P.cyan, dataLo: T.cyan_lo,             // detector-driven: bridge tubes, HUD curves
-  warn: P.amber,                               // "now" + extremes
+  warn: P.violet,                              // "now" + extremes (house violet)
 };
 
 // ---------------------------------------------------------------------------

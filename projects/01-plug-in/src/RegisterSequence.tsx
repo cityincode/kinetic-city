@@ -15,7 +15,7 @@ import { YearCounter } from "./components/YearCounter";
 /**
  * Chapter 01 as a reading of Central → The Peak through its paperwork: every s.16
  * planning application decided there since 1976. The component owns no timings or
- * texts of its own — choreography comes from `data` (data/sequence.json), content and
+ * texts of its own: choreography comes from `data` (data/sequence.json), content and
  * rhythm from `records` (data/hk-records.json) via buildTimeline().
  */
 export const RegisterSequence: React.FC<RegisterProps> = ({ data, records, layout }) => {
@@ -105,7 +105,7 @@ export const RegisterSequence: React.FC<RegisterProps> = ({ data, records, layou
   );
 };
 
-/** Night band: "544 APPLICATIONS" rises as a magenta sign, "149 REFUSED" in amber is struck through, footnotes type on. */
+/** Night band: "544 APPLICATIONS" rises as a magenta sign, "149 REFUSED" in violet is struck through, footnotes type on. */
 const Tally: React.FC<{
   B: { w: number; h: number };
   titleSize: number;
@@ -147,7 +147,7 @@ const Tally: React.FC<{
             variant="solid"
             fontFamily={NUMERAL_FONT}
             fontWeight={800}
-            face={PALETTE.amber}
+            face={PALETTE.violet}
             align="flex-start"
             tracking={0.02}
           />

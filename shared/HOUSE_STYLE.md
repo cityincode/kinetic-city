@@ -13,11 +13,12 @@ from there rather than hard-coding hex.
 | storm | `#6C7480` | typhoon cloud, wet concrete | neutral structure |
 | magenta | `#E2367A` | neon signage | primary accent, the one thing to look at |
 | cyan | `#29C4D6` | signal lights, MTR glass | data highlights |
-| amber | `#F2A03D` | sodium street lamps, typhoon signal board | warnings, extremes, "now" |
+| violet | `#9B6BFF` | neon signs in the rain, night haze over the harbour | warnings, extremes, "now" |
 
 Rules:
 - Night is the ground in every chapter. Paper is for lines and type, never a large fill.
-- Magenta is scarce: at most about 10% of the frame. Cyan marks data. Amber marks extremes.
+- No orange, ever: no orange, amber, salmon or ochre in any chapter, UI or render.
+- Magenta is scarce: at most about 10% of the frame. Cyan marks data. Violet marks extremes.
 - Tints in the json are for shading and depth only.
 - Keep the reference forms (collage, isometric, exploded, ruled ribbons); the palette is what changes.
 

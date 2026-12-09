@@ -26,7 +26,7 @@ export const TitleSequence: React.FC<TitleSequenceProps> = ({ data, records, lay
   const ch = L.height / L.rows;
   const { title, subtitle, index, climax } = data.segments;
   // The 544 records land between records.from and records.to (equal frames per year, so the
-  // busy early-1990s pour in and the 2020s trickle) — drives density, histogram, tally, floor.
+  // busy early-1990s pour in and the 2020s trickle); it drives density, histogram, tally, floor.
   const tl = useMemo(() => buildTimeline(records, data.records.from, data.records.to), [records, data.records.from, data.records.to]);
   const fill = (s: string) => fillTemplate(s, records);
 
@@ -56,7 +56,7 @@ export const TitleSequence: React.FC<TitleSequenceProps> = ({ data, records, lay
       <AbsoluteFill style={{ transform: `scale(${punch})` }}>
         {/* Construction grid sits UNDER the panels: visible while the collage assembles. */}
         <GridRules width={L.width} height={L.height} cols={L.cols} rows={L.rows} from={data.rules.from} duration={data.rules.duration} />
-        {/* invert + 180° hue turn = lightness flips but hues stay on-palette (cyan stays cyan, amber amber) */}
+        {/* invert + 180° hue turn = lightness flips but hues stay on-palette (cyan stays cyan, violet violet) */}
         <AbsoluteFill style={{ filter: invert ? "invert(1) hue-rotate(180deg)" : undefined }}>
           {L.panels.map((p) => (
             <Panel key={p.id} spec={p} cw={cw} ch={ch} frame={frame} data={data} active={active} lit={atClimax && !invert} tl={tl} ds={records} fill={fill} />
@@ -66,7 +66,7 @@ export const TitleSequence: React.FC<TitleSequenceProps> = ({ data, records, lay
         {/* ---------------- Title band ---------------- */}
         <GridPanel x={bx} y={by} w={bw} h={bh} from={2} dir="right" duration={26} rule={atClimax ? PALETTE.magenta : PALETTE.paper}>
           <Sequence durationInFrames={subtitle.from} layout="none">
-            <BandLabel right="SEQ. 01 — 中環至山頂" size={labelSize} t={{ ...data.bandCaption, text: fill(data.bandCaption.text) }} />
+            <BandLabel right="SEQ. 01 · 中環至山頂" size={labelSize} t={{ ...data.bandCaption, text: fill(data.bandCaption.text) }} />
           </Sequence>
 
           <Sequence from={title.from} durationInFrames={title.duration}>

@@ -1,11 +1,11 @@
-# 03 — SHARDS · exploded city
+# 03: SHARDS · exploded city
 
-Chapter 03 of **SUPERSTRUCTURE — Cities That Never Were**, now a parallel reading of one
+Chapter 03 of **KINETIC CITY: Hong Kong in real data**, now a parallel reading of one
 real place: **Central → Mid-Levels → The Peak, Hong Kong Island** (`shared/place.json`).
 
 Drawn in the series house style, **Neon and typhoon** (`shared/HOUSE_STYLE.md`): a night
 harbour and night sky with a faint magenta glow at the horizon, storm-grey blades lit by the
-city, paper hairlines, sparing amber and magenta data accents, cyan data lines, flying
+city, paper hairlines, sparing violet and magenta data accents, cyan data lines, flying
 fragments, grain, a rolled camera trucking right and rising. Type is JetBrains Mono. The
 shards are the record:
 Every slab is one real building from the Lands Department building register, with its
@@ -33,7 +33,7 @@ fly out, and the roof plates of the tallest towers peel away toward the lens.
 ## Data
 
 All fetching is in `src/shards/fetch.py`. Every request sends `User-Agent:
-superstructure-portfolio/1.0`. Calls are spaced at least 1 s apart, and everything is
+kinetic-city-portfolio/1.0`. Calls are spaced at least 1 s apart, and everything is
 cached in `data/raw/` (git-ignored, ~44 MB). The renderer only reads the two small
 processed files, so it works offline. Retrieved 2026-12-08.
 
@@ -68,7 +68,7 @@ Permit date. The other 1,872 are not dated by us. "No permit on record" does **n
   the fall line and slope, and every building tips by `slope × 1.0` down that line.
 * Colour: storm greys (storm, storm/night_hi and storm/storm_hi mixes, night_hi) are dealt
   per building by seeded dice. Two accents come from the data instead: permits before 1960
-  (298 buildings) are **amber**, permits from 2022 on (64 buildings) are **magenta**. All
+  (298 buildings) are **violet**, permits from 2022 on (64 buildings) are **magenta**. All
   colours are read from `shared/house-style.json` (see Palette below).
 * **Shard style** (`shard_style` in `data/city.json`, a drawing convention like vertical
   exaggeration): every shard is still one real building at its real position, in its
@@ -229,7 +229,7 @@ Sutherland–Hodgman before projecting.
 
 * Face colour = `mix(shadow, lit, clamp(1.25 · max(0, −n·L))^0.8)`. The buildings are lit
   by the city at night: *lit* is the building's colour pushed 35 % toward storm_hi, and
-  *shadow* is the same colour pushed 80 % toward night_hi. Amber and magenta buildings are
+  *shadow* is the same colour pushed 80 % toward night_hi. Violet and magenta buildings are
   pushed less (10 % / 45 %) so their accent survives in shadow. This gives each slab 2–3
   tones from one light direction. Large faces are up-lit from the street (darker at the
   top, brighter at the base).
@@ -243,7 +243,7 @@ Sutherland–Hodgman before projecting.
 * **Reflections**: waterfront buildings (base < 12 mPD, within 160 m of the coastline)
   are mirrored through the water surface y = 0 and painted as translucent neon
   silhouettes: cyan for most, magenta under the newest permits (and a seeded fifth of the
-  rest), amber under the oldest.
+  rest), violet under the oldest.
 * **Gradient fills**: any face covering more than 0.15 % of the canvas is filled with a
   vertical gradient instead of a flat colour. The polygon is rasterised into a bounding-box
   mask, and a numpy gradient is pasted through it.
@@ -305,10 +305,10 @@ grain once over the composite.
   `load_config` reads via `house_style`) is available by name. `palette` in `city.json`
   only adds chapter mixes (`["storm", "storm_hi", 0.5]`), and `sky` / `ground` / `haze`
   name house colours or mixes instead of repeating hex. `palette_weights` deal them;
-  `buildings.old_before` / `new_from` move the amber and magenta data accents. Mapping
+  `buildings.old_before` / `new_from` move the violet and magenta data accents. Mapping
   from the first-batch names: ice → storm/storm_hi, slate → storm, paper (fill) → storm
   mixes (paper is now line and type only), deep-blue plane → night, lilac sky → night_lo,
-  salmon → amber, signal-red → magenta, ink lines → paper, red plumb lines → cyan.
+  warm accents → violet, signal-red → magenta, ink lines → paper, red plumb lines → cyan.
 * **Splinters**: `fragments.count`, `distance`, `size`, `drift`, `air_lines`.
 * **Painterly knobs**: mottle and grain amounts in `Scene.post`, the gradient-fill
   threshold `big`, and `buildings.outline_fraction`.

@@ -4,7 +4,7 @@
     "night":   "#0E1A2B",
     "magenta": "#E2367A",
     "cyan":    "#29C4D6",
-    "amber":   "#F2A03D",
+    "violet":   "#9B6BFF",
     "storm":   "#6C7480",
     "paper":   "#EDEAE2"
   },
@@ -21,7 +21,7 @@
     "structure": "storm",
     "accent_primary": "magenta",
     "accent_data": "cyan",
-    "accent_warn": "amber"
+    "accent_warn": "violet"
   },
   "type": {
     "latin": "JetBrains Mono",
