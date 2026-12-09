@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04 · TRUSSWALL · LIVE · KINETIC CITY</title>
+<meta name="description" content="Kinetic City ch.04: ruled-surface ribbons drawn live from the last 24 h of Hong Kong Observatory wind, pressure and rainfall around Victoria Harbour.">
+<style>
+  /* house style "Neon and typhoon" (shared/house-style.json, shared/HOUSE_STYLE.md); relative paths only so it works on GitHub Pages */
+  @font-face { font-family: 'JetBrains Mono'; src: url('../../../shared/fonts/JetBrainsMono-VF.ttf') format('truetype'); font-weight: 100 800; }
+  html, body { margin: 0; height: 100%; background: #08111D; font: 12px/1.4 'JetBrains Mono', monospace; color: #EDEAE2; }
+  #wrap { display: flex; flex-direction: column; height: 100%; }
+  #stage { flex: 1; width: 100%; min-height: 0; display: block; background: #0E1A2B; }
+  #ui { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 10px 16px; border-top: 1px solid #6C7480; background: #0E1A2B; letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; }
+  #ui label { display: flex; gap: 8px; align-items: center; }
+  #ui input[type=range] { width: min(420px, 40vw); accent-color: #29C4D6; }
+  #ui output { width: 76px; font-variant-numeric: tabular-nums; }
+  #ui button { font: inherit; text-transform: uppercase; padding: 4px 10px; border: 1px solid #6C7480; background: #17283F; color: #EDEAE2; cursor: pointer; }
+  #ui button:hover { border-color: #29C4D6; }
+  #status { margin-left: auto; color: #9AA1AB; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <svg id="stage" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trusswall drawing of the last 24 hours of wind around Victoria Harbour"></svg>
+  <div id="ui">
+    <button id="play">Pause</button>
+    <button id="now">Now</button>
+    <label>Last 24 h <input id="scrub" type="range" min="0" max="359" value="0"><output id="when"></output></label>
+    <span id="status">loading</span>
+  </div>
+</div>
+<script type="module" src="./live.js"></script>
+</body>
+</html>
