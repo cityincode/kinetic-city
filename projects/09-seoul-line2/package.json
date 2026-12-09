@@ -1,0 +1,19 @@
+{
+  "name": "09-seoul-line2",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KINETIC CITY: Seoul - Seoul Metro Line 2 wound up an apartment-slab tower split by the Han, SVG generated in Node, rendered with resvg + FFmpeg, with a generated sound layer",
+  "scripts": {
+    "fetch": "node scripts/fetch-data.mjs",
+    "fetch:offline": "node scripts/fetch-data.mjs --offline",
+    "render": "node scripts/render.mjs",
+    "poster": "node scripts/render.mjs --poster-only",
+    "stills": "node scripts/render.mjs --stills 40,140,215,300,400",
+    "audio": "node scripts/audio.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

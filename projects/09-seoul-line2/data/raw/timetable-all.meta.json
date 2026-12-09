@@ -1,0 +1,11 @@
+{
+ "dataset": "15098251",
+ "page": "https://www.data.go.kr/data/15098251/fileData.do",
+ "name": "서울교통공사_서울 도시철도 열차운행시각표_20260901",
+ "file": "서울교통공사_도시철도열차운행시각표_20260914.csv",
+ "provider": "서울교통공사 (Seoul Metro)",
+ "updated": "2026-09-14 14:13:27.000",
+ "bytes": 32730124,
+ "retrieved": "2026-12-09",
+ "licence": "이용허락범위 제한 없음 (use permitted without restriction), data.go.kr"
+}

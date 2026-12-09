@@ -1,0 +1,364 @@
+{
+ "source": "Wikidata Query Service (CC0)",
+ "line": "Q17501",
+ "retrieved": "2026-12-09",
+ "rows": [
+  {
+   "qid": "Q129579",
+   "ko": "동대문역사문화공원역",
+   "en": "Dongdaemun History & Culture Park Station",
+   "lon": 127.007777777,
+   "lat": 37.565
+  },
+  {
+   "qid": "Q17184",
+   "ko": "왕십리역",
+   "en": "Wangsimni Station",
+   "lon": 127.038632,
+   "lat": 37.56131
+  },
+  {
+   "qid": "Q17469",
+   "ko": "강남역",
+   "en": "Gangnam Station",
+   "lon": 127.027583333,
+   "lat": 37.497927777
+  },
+  {
+   "qid": "Q20204",
+   "ko": "선릉역",
+   "en": "Seolleung Station",
+   "lon": 127.048986111,
+   "lat": 37.50445
+  },
+  {
+   "qid": "Q246660",
+   "ko": "시청역",
+   "en": "City Hall Station",
+   "lon": 126.976944444,
+   "lat": 37.564722222
+  },
+  {
+   "qid": "Q43298",
+   "ko": "신도림역",
+   "en": "Sindorim Station",
+   "lon": 126.891111111,
+   "lat": 37.509166666
+  },
+  {
+   "qid": "Q487598",
+   "ko": "서울대입구역",
+   "en": "Seoul National University Station",
+   "lon": 126.952777777,
+   "lat": 37.481111111
+  },
+  {
+   "qid": "Q487835",
+   "ko": "신대방역",
+   "en": "Sindaebang Station",
+   "lon": 126.913055555,
+   "lat": 37.487222222
+  },
+  {
+   "qid": "Q487848",
+   "ko": "신림역",
+   "en": "Sillim Station",
+   "lon": 126.929722222,
+   "lat": 37.484166666
+  },
+  {
+   "qid": "Q487853",
+   "ko": "문래역",
+   "en": "Mullae Station",
+   "lon": 126.895,
+   "lat": 37.518888888
+  },
+  {
+   "qid": "Q487872",
+   "ko": "을지로입구역",
+   "en": "Euljiro 1-ga Station",
+   "lon": 126.9825,
+   "lat": 37.566111111
+  },
+  {
+   "qid": "Q488083",
+   "ko": "서초역",
+   "en": "Seocho Station",
+   "lon": 127.008055555,
+   "lat": 37.491944444
+  },
+  {
+   "qid": "Q488101",
+   "ko": "강변역",
+   "en": "Gangbyeon Station",
+   "lon": 127.094722222,
+   "lat": 37.535
+  },
+  {
+   "qid": "Q488108",
+   "ko": "용답역",
+   "en": "Yongdap Station",
+   "lon": 127.0509,
+   "lat": 37.561880555
+  },
+  {
+   "qid": "Q488126",
+   "ko": "잠실새내역",
+   "en": "Jamsilsaenae Station",
+   "lon": 127.08611111,
+   "lat": 37.51138889
+  },
+  {
+   "qid": "Q488236",
+   "ko": "구로디지털단지역",
+   "en": "Guro Digital Complex Station",
+   "lon": 126.901388888,
+   "lat": 37.485277777
+  },
+  {
+   "qid": "Q488239",
+   "ko": "방배역",
+   "en": "Bangbae Station",
+   "lon": 126.997777777,
+   "lat": 37.481388888
+  },
+  {
+   "qid": "Q488243",
+   "ko": "이대역",
+   "en": "Ewha Womans University Station",
+   "lon": 126.945833333,
+   "lat": 37.556666666
+  },
+  {
+   "qid": "Q488249",
+   "ko": "한양대역",
+   "en": "Hanyang University Station",
+   "lon": 127.043611111,
+   "lat": 37.555277777
+  },
+  {
+   "qid": "Q488255",
+   "ko": "상왕십리역",
+   "en": "Sangwangsimni Station",
+   "lon": 127.029444444,
+   "lat": 37.564166666
+  },
+  {
+   "qid": "Q488259",
+   "ko": "신정네거리역",
+   "en": "Sinjeongnegeori Station",
+   "lon": 126.852777777,
+   "lat": 37.52
+  },
+  {
+   "qid": "Q488263",
+   "ko": "뚝섬역",
+   "en": "Ttukseom Station",
+   "lon": 127.0475,
+   "lat": 37.547222222
+  },
+  {
+   "qid": "Q488265",
+   "ko": "봉천역",
+   "en": "Bongcheon Station",
+   "lon": 126.94194,
+   "lat": 37.48236
+  },
+  {
+   "qid": "Q488271",
+   "ko": "성수역",
+   "en": "Seongsu Station",
+   "lon": 127.056111111,
+   "lat": 37.544444444
+  },
+  {
+   "qid": "Q488276",
+   "ko": "양천구청역",
+   "en": "Yangcheon-gu Office Station",
+   "lon": 126.865555555,
+   "lat": 37.512222222
+  },
+  {
+   "qid": "Q488348",
+   "ko": "삼성역",
+   "en": "Samseong Station",
+   "lon": 127.063186,
+   "lat": 37.508872
+  },
+  {
+   "qid": "Q488778",
+   "ko": "구의역",
+   "en": "Guui Station",
+   "lon": 127.085833333,
+   "lat": 37.538055555
+  },
+  {
+   "qid": "Q488782",
+   "ko": "도림천역",
+   "en": "Dorimcheon Station",
+   "lon": 126.882777777,
+   "lat": 37.514444444
+  },
+  {
+   "qid": "Q488791",
+   "ko": "역삼역",
+   "en": "Yeoksam Station",
+   "lon": 127.036886111,
+   "lat": 37.500786111
+  },
+  {
+   "qid": "Q488801",
+   "ko": "용두역",
+   "en": "Yongdu Station",
+   "lon": 127.038069444,
+   "lat": 37.574
+  },
+  {
+   "qid": "Q488809",
+   "ko": "신답역",
+   "en": "Sindap Station",
+   "lon": 127.046519444,
+   "lat": 37.570011111
+  },
+  {
+   "qid": "Q490460",
+   "ko": "신설동역",
+   "en": "Sinseol-dong Station",
+   "lon": 127.02345,
+   "lat": 37.57548
+  },
+  {
+   "qid": "Q490666",
+   "ko": "잠실나루역",
+   "en": "Jamsillaru Station",
+   "lon": 127.103888888,
+   "lat": 37.520277777
+  },
+  {
+   "qid": "Q490667",
+   "ko": "영등포구청역",
+   "en": "Yeongdeungpo-gu Office Station",
+   "lon": 126.896611111,
+   "lat": 37.525777777
+  },
+  {
+   "qid": "Q490677",
+   "ko": "아현역",
+   "en": "Ahyeon Station",
+   "lon": 126.956158333,
+   "lat": 37.557411111
+  },
+  {
+   "qid": "Q490758",
+   "ko": "을지로4가역",
+   "en": "Euljiro 4-ga Station",
+   "lon": 126.998055555,
+   "lat": 37.566666666
+  },
+  {
+   "qid": "Q490909",
+   "ko": "까치산역",
+   "en": "Kkachisan Station",
+   "lon": 126.846666666,
+   "lat": 37.531666666
+  },
+  {
+   "qid": "Q49098",
+   "ko": "사당역",
+   "en": "Sadang Station",
+   "lon": 126.981611111,
+   "lat": 37.4765
+  },
+  {
+   "qid": "Q49099",
+   "ko": "교대역",
+   "en": "Seoul National University of Education Station",
+   "lon": 127.013611111,
+   "lat": 37.493611111
+  },
+  {
+   "qid": "Q491563",
+   "ko": "종합운동장역",
+   "en": "Sports Complex Station",
+   "lon": 127.073611111,
+   "lat": 37.511111111
+  },
+  {
+   "qid": "Q495627",
+   "ko": "신촌역",
+   "en": "Sinchon Station",
+   "lon": 126.936944444,
+   "lat": 37.555277777
+  },
+  {
+   "qid": "Q498114",
+   "ko": "신당역",
+   "en": "Sindang Station",
+   "lon": 127.019444444,
+   "lat": 37.565555555
+  },
+  {
+   "qid": "Q498145",
+   "ko": "충정로역",
+   "en": "Chungjeongno Station",
+   "lon": 126.963611111,
+   "lat": 37.56
+  },
+  {
+   "qid": "Q498168",
+   "ko": "합정역",
+   "en": "Hapjeong Station",
+   "lon": 126.913611111,
+   "lat": 37.549166666
+  },
+  {
+   "qid": "Q50010",
+   "ko": "낙성대역",
+   "en": "Nakseongdae Station",
+   "lon": 126.963888888,
+   "lat": 37.476944444
+  },
+  {
+   "qid": "Q54267",
+   "ko": "홍대입구역",
+   "en": "Hongik University Station",
+   "lon": 126.923611111,
+   "lat": 37.556666666
+  },
+  {
+   "qid": "Q59997",
+   "ko": "당산역",
+   "en": "Dangsan Station",
+   "lon": 126.902222222,
+   "lat": 37.534444444
+  },
+  {
+   "qid": "Q68859",
+   "ko": "건국대역",
+   "en": "Konkuk University Station",
+   "lon": 127.069722222,
+   "lat": 37.54
+  },
+  {
+   "qid": "Q69008",
+   "ko": "대림역",
+   "en": "Daerim Station",
+   "lon": 126.895,
+   "lat": 37.493333333
+  },
+  {
+   "qid": "Q75330",
+   "ko": "잠실역",
+   "en": "Jamsil Station",
+   "lon": 127.100277777,
+   "lat": 37.513333333
+  },
+  {
+   "qid": "Q79981",
+   "ko": "을지로3가역",
+   "en": "Euljiro 3-ga Station",
+   "lon": 126.992780555,
+   "lat": 37.566294444
+  }
+ ]
+}

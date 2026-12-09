@@ -1,0 +1,8 @@
+node_modules/
+# the two national downloads (all lines, 32 MB and 24 MB) are a local cache only, for size:
+# both are openly licensed and the Line 2 extracts made from them are committed in data/raw/.
+# Rebuild them with `npm run fetch -- --refresh`.
+data/raw/timetable-all.csv
+data/raw/ridership-all.csv
+# the WAV is an intermediate (the MP4 carries the sound); `npm run audio` rebuilds it in seconds
+renders/*.wav

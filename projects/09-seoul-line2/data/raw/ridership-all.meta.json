@@ -1,0 +1,11 @@
+{
+ "dataset": "15048032",
+ "page": "https://www.data.go.kr/data/15048032/fileData.do",
+ "name": "서울교통공사_역별 일별 시간대별 승하차인원 정보_20251231",
+ "file": "서울교통공사_역별 일별 시간대별 승하차인원_20251231.csv",
+ "provider": "서울교통공사 (Seoul Metro)",
+ "updated": "2026-10-30 14:50:00.000",
+ "bytes": 25029452,
+ "retrieved": "2026-12-09",
+ "licence": "이용허락범위 제한 없음 (use permitted without restriction), data.go.kr"
+}
