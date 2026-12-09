@@ -3,13 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SUPERSTRUCTURE — Motion + Code Portfolio</title>
+<title>KINETIC CITY · Hong Kong in real data</title>
 <style>
   /* house style: shared/HOUSE_STYLE.md (Neon and typhoon). --paper is the ground, --ink the line colour */
   @font-face { font-family:"JetBrains Mono"; src:url("shared/fonts/JetBrainsMono-VF.ttf") format("truetype"); font-weight:100 800; }
-  :root { --paper:#0E1A2B; --ink:#EDEAE2; --coral:#E2367A; --grey:#6C7480; --cyan:#29C4D6; --amber:#F2A03D; --night-lo:#08111D; }
+  :root { --paper:#0E1A2B; --ink:#EDEAE2; --coral:#E2367A; --grey:#6C7480; --cyan:#29C4D6; --violet:#9B6BFF; --night-lo:#08111D; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { background:var(--paper); color:var(--ink); font:15px/1.6 "JetBrains Mono",ui-monospace,Consolas,monospace; }
+  .hero { border-bottom:2px solid var(--ink); }
+  .hero .over { padding:12vh 6vw 8vh; display:grid; grid-template-columns:auto minmax(0,46ch); justify-content:space-between; align-items:end; gap:32px; }
+  .hero h1 { font-size:clamp(56px,10vw,160px); }
+  .hero .over p { font-size:14px; }
+  .hero .scroll { margin-top:16px; font-size:12px; letter-spacing:.2em; color:var(--cyan); text-transform:uppercase; }
+  @media (max-width:900px){ .hero .over { grid-template-columns:1fr; padding-top:8vh; } }
   header { border-bottom:2px solid var(--ink); padding:48px 6vw 32px; display:grid; grid-template-columns:1fr auto; gap:24px; align-items:end; }
   h1 { font-size:clamp(48px,9vw,140px); line-height:.9; letter-spacing:.02em; font-weight:800;
        -webkit-text-stroke:2px var(--ink); color:transparent; }
@@ -18,66 +24,78 @@
   section.chapter { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); border-bottom:1px solid var(--ink); }
   .media { background:var(--night-lo); border-right:1px solid var(--ink); }
   .media video, .media img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; }
-  .media .missing { aspect-ratio:16/9; display:grid; place-items:center; color:var(--grey); font-size:14px; letter-spacing:.1em; }
+  section.chapter.nomedia { grid-template-columns:1fr; }
+  .media .label { padding:8px 12px; font-size:11px; letter-spacing:.14em; color:var(--grey); text-transform:uppercase; border-top:1px solid #17283F; }
   .info { padding:32px; display:flex; flex-direction:column; gap:16px; }
   .num { font-size:13px; letter-spacing:.2em; }
   h2 { font-size:44px; line-height:1; }
   .tags { display:flex; flex-wrap:wrap; gap:6px; }
   .tags span { border:1px solid var(--cyan); color:var(--cyan); padding:2px 8px; font-size:12px; letter-spacing:.06em; }
   .info ul { padding-left:18px; font-size:14px; }
-  .links a { color:var(--amber); font-weight:600; margin-right:16px; }
+  .links a { color:var(--violet); font-weight:600; margin-right:16px; }
   footer { padding:32px 6vw 64px; font-size:13px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; }
+  footer a { color:var(--cyan); }
   footer h3 { font-size:13px; letter-spacing:.18em; text-transform:uppercase; margin-bottom:8px; }
   @media (max-width:900px){ section.chapter{grid-template-columns:1fr} .media{border-right:0} header{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
-<header>
-  <h1>SUPER<br>STRUCTURE</h1>
-  <p>An original promo for a fictional exhibition of speculative architecture, made end to end:
-     art direction, code-driven motion in four stacks, and After Effects assembly.
-     Every chapter is rendered from source in this repository.</p>
-</header>
-<div class="band"><span>Cities that never were</span><span>Motion design × creative code</span></div>
+<section class="hero">
+  <div class="over">
+    <div>
+      <h1>KINETIC<br>CITY</h1>
+    </div>
+    <div>
+      <p>Four parallel readings of one real place, Central to The Peak in Hong Kong, each built
+         from open government data: planning applications, building heights, traffic counts and
+         typhoon winds. Code-driven motion in four stacks, assembled in After Effects.
+         Two chapters also run live on today's data.</p>
+      <p class="scroll">↓ Four chapters</p>
+    </div>
+  </div>
+</section>
+<div class="band"><span>Hong Kong in real data</span><span>Motion design × creative code</span></div>
 
 <main id="chapters"></main>
 
 <footer>
   <div><h3>Pipeline</h3>Code (Remotion / Three.js / Python / SVG) → deterministic frame renders + depth-layer PNG sequences → After Effects ExtendScript assembly → final cut. FFmpeg animatic as a no-AE fallback.</div>
   <div><h3>Reproducible</h3>Seeded RNG, frame-indexed timelines, data files in <code>data/</code>. Each project README has exact render commands.</div>
-  <div><h3>Direction</h3>See <a href="ART_DIRECTION.md">ART_DIRECTION.md</a> for palette, chapter brief and the layer-export contract.</div>
+  <div><h3>Direction</h3>One house style across every chapter. Brief, palette and the layer-export contract are in the <a href="https://github.com/cityincode/kinetic-city">repository</a>.</div>
 </footer>
 
 <script>
 const chapters = [
-  { n:"01", slug:"01-plug-in", title:"PLUG-IN", sub:"Kinetic typography title sequence",
+  { n:"01", slug:"01-plug-in", title:"PLUG-IN", sub:"544 planning applications as a kinetic collage",
     tags:["Remotion","React","TypeScript","Kinetic type"],
-    points:["Reusable components: KineticWord, GridPanel, Halftone, TypeOn, Wipe",
-            "Whole sequence driven by data/sequence.json via calculateMetadata",
+    points:["Town Planning Board applications, 1976 to 2026; the 149 refusals struck through",
+            "Reusable components: KineticWord, GridPanel, Halftone, TypeOn, Wipe",
             "Same components re-used for a 1080×1350 social cut"] },
-  { n:"02", slug:"02-crowd", title:"CROWD", sub:"Isometric megastructure, data-driven crowd",
-    tags:["Three.js","InstancedMesh","Puppeteer","FFmpeg","CSV data"],
-    points:["Seeded procedural decks, tubes, lattice towers, triangulated roofs",
-            "Crowd density per zone interpolated from 24h footfall CSV",
+  { n:"02", slug:"02-crowd", title:"CROWD", sub:"Central’s walkways, crowd timed by traffic counts",
+    tags:["Three.js","InstancedMesh","Puppeteer","FFmpeg","Live data"], live:true,
+    points:["Real footbridges, Mid-Levels Escalator and terrain from OpenStreetMap and Lands Department",
+            "Crowd density follows four Transport Department detectors (a vehicle proxy, labelled as such)",
             "Deterministic renderFrame(n) captured headless → FFmpeg; depth layers for AE"] },
-  { n:"03", slug:"03-shards", title:"SHARDS", sub:"Exploded city, 2.5D parallax",
+  { n:"03", slug:"03-shards", title:"SHARDS", sub:"5,588 real buildings, lifting in permit-year order",
     tags:["Python","NumPy","Pillow","FFmpeg pipe","Parallax"],
-    points:["Own perspective projection + eased camera keyframes",
+    points:["Lands Department heights and occupation permits, drawn as splayed blades",
             "Supersampled Pillow rendering piped raw to FFmpeg",
             "Exports per-depth RGBA layers for After Effects parallax"] },
-  { n:"04", slug:"04-trusswall", title:"TRUSSWALL", sub:"Parametric ruled-surface ribbons",
-    tags:["SVG","Node","resvg","worker_threads","node:test"],
-    points:["Ruled surfaces, axonometric projection and painter's sort written from scratch",
+  { n:"04", slug:"04-trusswall", title:"TRUSSWALL", sub:"Super Typhoon Saola as ruled-surface ribbons",
+    tags:["SVG","Node","resvg","worker_threads","Live data"], live:true,
+    points:["15 Hong Kong Observatory anemometers over 24 h, Signal No. 10",
+            "Ruled surfaces, axonometric projection and painter's sort written from scratch",
             "Same geometry modules run in Node (video) and the browser (live preview)",
             "Vector poster export + unit tests"] },
   { n:"05", slug:"05-assembly", title:"ASSEMBLY", sub:"After Effects automation + final cut",
     tags:["After Effects","ExtendScript","Expressions","ScriptUI","FFmpeg"],
     points:["ScriptUI panel builds 3D parallax precomps from layer manifests",
             "Kinetic text animators, transitions and expression presets as a library",
-            "Hand-finished in AE: motion tracking, grade, sound, keyframe polish"],
-    video:"renders/05-final.mp4", fallback:"renders/05-animatic.mp4" },
+            "Next: hand-finished in AE with motion tracking, grade, sound and keyframe polish"],
+    video:"renders/05-animatic.mp4", label:"Code-only animatic · the After Effects cut is in progress" },
 ];
 
+const REPO = "https://github.com/cityincode/kinetic-city";
 const root = document.getElementById("chapters");
 for (const c of chapters) {
   const base = `projects/${c.slug}/`;
@@ -88,6 +106,7 @@ for (const c of chapters) {
   el.innerHTML = `
     <div class="media">
       <video src="${vid}" poster="${poster}" muted loop playsinline controls preload="metadata"></video>
+      ${c.label ? `<div class="label">${c.label}</div>` : ""}
     </div>
     <div class="info">
       <div class="num">CH. ${c.n}</div>
@@ -95,17 +114,17 @@ for (const c of chapters) {
       <div>${c.sub}</div>
       <div class="tags">${c.tags.map(t => `<span>${t}</span>`).join("")}</div>
       <ul>${c.points.map(p => `<li>${p}</li>`).join("")}</ul>
-      <div class="links"><a href="${base}README.md">README / how it works</a><a href="${base}">Source</a></div>
+      <div class="links">${c.live ? `<a href="${base}live/">Live now</a>` : ""}<a href="${REPO}/tree/main/${base}">Source and how it works</a></div>
     </div>`;
   const v = el.querySelector("video");
-  // Fall back to the animatic, then to a placeholder, if a render is missing.
+  // If a video cannot load, show its poster still; if that is missing too, drop the media panel.
   v.addEventListener("error", () => {
-    if (c.fallback && !v.dataset.fb) { v.dataset.fb = 1; v.src = base + c.fallback; return; }
-    // Video unavailable: show the poster still instead (placeholder only if that's missing too).
     const media = el.querySelector(".media");
-    media.innerHTML = `<img src="${poster}" alt="${c.title} poster">`;
-    media.querySelector("img").onerror = () =>
-      media.innerHTML = `<div class="missing">RENDER PENDING — see ${base}README.md</div>`;
+    const img = new Image();
+    img.alt = `${c.title} poster`;
+    img.onload = () => { media.replaceChildren(img); };
+    img.onerror = () => { media.remove(); el.classList.add("nomedia"); };
+    img.src = poster;
   }, true);
   // Autoplay only while visible.
   new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(()=>{}) : v.pause(), { threshold:.4 }).observe(v);
