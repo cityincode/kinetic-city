@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>06 · MINIBUS · FRAME</title>
+<!-- Frame page for scripts/render.mjs: ?f=N&w=1920&h=1080. window.renderFrame(f) draws frame f. -->
+<link rel="stylesheet" href="./fonts.css">
+<style>
+  html, body { margin: 0; background: #EDEAE2; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; }
+  #scene, #scene svg { position: absolute; inset: 0; display: block; }
+  #hero { position: absolute; left: 0; top: 0; width: 400px; height: 300px; transform-origin: 200px 266px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="scene"></div><div id="hero"></div></div>
+<script src="../live/vendor/lottie_light.min.js"></script>
+<script type="module" src="./frame.js"></script>
+</body>
+</html>

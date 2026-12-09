@@ -1,0 +1,23 @@
+{
+  "name": "06-minibus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KINETIC CITY ch.06 / MINIBUS - green minibus HKI 1, Central to The Peak: a Lottie character on real GMB open data, rendered headlessly with Puppeteer + FFmpeg",
+  "scripts": {
+    "fetch": "node scripts/fetch-data.mjs",
+    "fetch:offline": "node scripts/fetch-data.mjs --offline",
+    "build-lottie": "node scripts/build-lottie.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "render": "node scripts/render.mjs",
+    "render:social": "node scripts/render.mjs --social",
+    "stills": "node scripts/render.mjs --stills 20,140,250,400",
+    "serve": "node scripts/serve.mjs",
+    "check": "node --test",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "lottie-web": "5.13.0",
+    "puppeteer-core": "^24.0.0"
+  }
+}

@@ -1,0 +1,4 @@
+node_modules/
+# the LandsD DTM zip (28.7 MB) is only needed to re-sample stop heights; elevation.json is kept
+data/raw/*.zip
+renders/.frames/

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>06 · MINIBUS · LIVE · KINETIC CITY</title>
+<meta name="description" content="Kinetic City ch.06: green minibus HKI 1, Central to The Peak, puttering up the hill on live Transport Department ETAs.">
+<!-- static files, relative paths only, so it works on GitHub Pages under /projects/06-minibus/live/ -->
+<link rel="stylesheet" href="../render/fonts.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #EDEAE2; overflow: hidden; }
+  #fit { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; flex: none; transform-origin: 50% 50%; }
+  #scene, #scene svg { position: absolute; inset: 0; display: block; }
+  #hero { position: absolute; left: 0; top: 0; width: 400px; height: 300px; transform-origin: 200px 266px; will-change: transform; }
+  #status { position: absolute; right: 12px; bottom: 8px; font: 10px/1.4 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: #0E1A2B; opacity: .45; }
+  noscript { font: 14px 'JetBrains Mono', monospace; padding: 2em; display: block; color: #0E1A2B; }
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage" role="img" aria-label="Diagram of green minibus route 1 climbing from Central to The Peak, with live arrival times at each stop"><div id="scene"></div><div id="hero"></div></div></div>
+<div id="status">loading</div>
+<noscript>This page needs JavaScript to read the live minibus arrivals.</noscript>
+<script src="./vendor/lottie_light.min.js"></script>
+<script type="module" src="./live.js"></script>
+</body>
+</html>
