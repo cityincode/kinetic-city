@@ -1,0 +1,33 @@
+{
+  "name": "Neon and typhoon",
+  "palette": {
+    "night":   "#0E1A2B",
+    "magenta": "#E2367A",
+    "cyan":    "#29C4D6",
+    "amber":   "#F2A03D",
+    "storm":   "#6C7480",
+    "paper":   "#EDEAE2"
+  },
+  "tints": {
+    "night_hi":   "#17283F",
+    "night_lo":   "#08111D",
+    "storm_hi":   "#9AA1AB",
+    "magenta_lo": "#8C1F4D",
+    "cyan_lo":    "#16707C"
+  },
+  "roles": {
+    "ground": "night",
+    "line": "paper",
+    "structure": "storm",
+    "accent_primary": "magenta",
+    "accent_data": "cyan",
+    "accent_warn": "amber"
+  },
+  "type": {
+    "latin": "JetBrains Mono",
+    "latin_file": "shared/fonts/JetBrainsMono-VF.ttf",
+    "cjk": "Noto Sans TC",
+    "title_case": "UPPERCASE, letter-spacing 0.08em",
+    "credit": "UPPERCASE, 11-13 px at 1080p, paper at 70% opacity, bottom-left"
+  }
+}
