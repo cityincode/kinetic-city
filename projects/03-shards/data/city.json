@@ -6,50 +6,124 @@
  "fps": 30,
  "duration": 12.0,
  "supersample": 2,
- "poster_time": 8.0,
- "palette": {
-  "paper": "#F4F1EA",
-  "ink": "#111111",
-  "ice": "#D6E4EC",
-  "slate": "#5B7A93",
-  "deep_blue": "#2B4FB8",
-  "salmon": "#E7836B",
-  "signal_red": "#C8102E"
+ "poster_time": 10.0,
+ "data": {
+  "buildings": "hk-buildings.json",
+  "terrain": "hk-terrain.json"
  },
- "palette_weights": {
-  "slabs": {
-   "ice": 0.4,
-   "paper": 0.22,
-   "slate": 0.24,
-   "deep_blue": 0.025,
-   "salmon": 0.06,
-   "signal_red": 0.025
-  },
-  "fragments": {
-   "ice": 0.44,
-   "paper": 0.18,
-   "slate": 0.24,
-   "deep_blue": 0.06,
-   "salmon": 0.04,
-   "signal_red": 0.04
-  }
+ "vertical_exaggeration": 1.0,
+ "house_style": "../../../shared/house-style.json",
+ "palette": {
+  "storm_mid": [
+   "storm",
+   "storm_hi",
+   0.5
+  ],
+  "storm_dk": [
+   "night_hi",
+   "storm",
+   0.45
+  ],
+  "massif_lit": [
+   "storm",
+   "storm_hi",
+   0.4
+  ],
+  "glow_lo": [
+   "night_hi",
+   "magenta_lo",
+   0.35
+  ]
+ },
+ "buildings": {
+  "old_before": 1960,
+  "new_from": 2022,
+  "outline_fraction": 0.3,
+  "plumb_lines": 8
+ },
+ "terrain": {
+  "decimate": 1
+ },
+ "lines": {
+  "coast_alpha": 190,
+  "contour_every": 50,
+  "contour_alpha": 70
+ },
+ "timeline": {
+  "undated": [
+   0.0,
+   1.6
+  ],
+  "dated": [
+   1.9,
+   7.0
+  ],
+  "years": [
+   1948,
+   2026
+  ],
+  "jitter": 0.12
+ },
+ "explosion": {
+  "start": 0.8,
+  "duration": 1.5,
+  "lift_per_height": 0.22,
+  "lift_base": 10.0,
+  "tilt_per_slope": 1.0,
+  "tilt_noise_deg": 3.0
+ },
+ "plates": {
+  "count": 60,
+  "fg_count": 7,
+  "speed": 30,
+  "fg_ahead": [
+   180,
+   420
+  ],
+  "fg_spread": [
+   -260,
+   260
+  ],
+  "after": 0.25,
+  "fg_sliver": 0.15,
+  "sliver": 0.45
+ },
+ "layer_bands": {
+  "near_max_z": -560,
+  "mid_max_z": 150
  },
  "sky": {
-  "zenith": "#BFB3DA",
-  "mid": "#D9D3EA",
-  "horizon": "#E9F0F2",
-  "glow": "#F3CFC4",
+  "zenith": "night_lo",
+  "mid": [
+   "night_lo",
+   "night_hi",
+   0.55
+  ],
+  "horizon": "night_hi",
+  "glow": [
+   "night_hi",
+   "magenta",
+   0.3
+  ],
   "glow_azimuth_deg": -35
  },
  "ground": {
-  "near": "#2242A8",
-  "far": "#6680CC",
-  "falloff": 900
+  "near": "night_lo",
+  "far": [
+   "night",
+   "night_hi",
+   0.6
+  ],
+  "falloff": 4000
  },
  "haze": {
-  "color": "#DCE2EE",
-  "max": 0.5,
-  "distance": 700
+  "color": [
+   "night_hi",
+   "storm",
+   0.35
+  ],
+  "max": 0.4,
+  "distance": 3500
  },
  "light": {
   "dir": [
@@ -58,183 +132,108 @@
    0.4
   ]
  },
- "ridge": {
-  "foot": [
-   178,
-   0.1,
-   0.0003
-  ],
-  "crest": [
-   330,
-   0.18,
-   -8e-05
-  ],
-  "peak": [
-   82,
-   0.16,
-   14,
-   55,
-   9,
-   23
-  ]
- },
- "mountain": {
-  "x": [
-   -900,
-   900
-  ],
-  "z": [
-   110,
-   2200
-  ],
-  "nx": 52,
-  "nz": 34,
-  "jitter": 0.12,
-  "z_power": 1.9
- },
- "city": {
-  "x_range": [
-   -280,
-   230
-  ],
-  "x_center": 30,
-  "x_sigma": 85,
-  "x_floor": 0.035,
-  "s_profile": [
-   [
-    -0.9,
-    0
-   ],
-   [
-    -0.5,
-    0.15
-   ],
-   [
-    -0.15,
-    0.5
-   ],
-   [
-    0.05,
-    1
-   ],
-   [
-    0.3,
-    0.8
-   ],
-   [
-    0.55,
-    0.3
-   ],
-   [
-    0.8,
-    0.07
-   ],
-   [
-    1.1,
-    0
-   ]
-  ],
-  "slab_fraction": 0.22,
-  "spike_fraction": 0.18,
-  "window_fraction": 0.35,
-  "outline_fraction": 0.12,
-  "splay_deg": 11,
-  "spill": {
-   "x0": 60,
-   "dx_per_s": 130,
-   "width": 28,
-   "floor": 0.05
-  }
- },
- "explosion": {
-  "origin": [
-   -10,
-   14,
-   205
-  ],
-  "start": 0.35,
-  "duration": 3.3,
-  "shock_spread": 1.0,
-  "compress": 0.02,
-  "start_scale": 0.15,
-  "arc_height": 0.22,
-  "fragment_drift": 2.6
- },
- "layers": {
-  "L1_far": {
-   "slabs": 900,
-   "fragments": 140,
-   "lines": 0,
-   "z": [
-    235,
-    470
-   ]
-  },
-  "L2_mid": {
-   "slabs": 1400,
-   "fragments": 260,
-   "lines": 10,
-   "z": [
-    182,
-    235
-   ]
-  },
-  "L3_near": {
-   "slabs": 320,
-   "fragments": 340,
-   "lines": 24,
-   "z": [
-    60,
-    182
-   ]
-  },
-  "L4_fg": {
-   "slabs": 0,
-   "fragments": 22,
-   "lines": 8,
-   "z": [
-    28,
-    60
-   ]
-  }
+ "captions": {
+  "credit": "DATA: LANDS DEPARTMENT, HKSAR (BUILDINGS, OCCUPATION PERMITS, 5 M DTM) · © OPENSTREETMAP CONTRIBUTORS (COASTLINE) · 2026"
  },
  "camera": {
   "hfov": 62,
-  "near": 0.5,
+  "near": 1.0,
   "keys": [
    {
     "t": 0.0,
     "pos": [
-     -95,
-     78,
-     -105
+     -860,
+     310,
+     -2950
     ],
-    "yaw": 8.0,
-    "pitch": 12.0,
+    "yaw": 17.0,
+    "pitch": 7.5,
     "roll": -12.0
    },
    {
     "t": 4.5,
     "pos": [
-     -88,
-     84,
-     -94
+     -810,
+     335,
+     -2960
     ],
-    "yaw": 9.0,
-    "pitch": 13.0,
+    "yaw": 17.5,
+    "pitch": 8.2,
     "roll": -13.0
    },
    {
     "t": 12.0,
     "pos": [
-     -52,
-     124,
-     -78
+     -580,
+     440,
+     -3000
     ],
-    "yaw": 12.5,
-    "pitch": 18.5,
+    "yaw": 17.0,
+    "pitch": 10.0,
     "roll": -16.5
    }
   ]
+ },
+ "palette_weights": {
+  "slabs": {
+   "storm": 0.38,
+   "storm_dk": 0.32,
+   "night_hi": 0.2,
+   "storm_mid": 0.1
+  },
+  "fragments": {
+   "storm": 0.3,
+   "storm_hi": 0.2,
+   "storm_dk": 0.2,
+   "paper": 0.08,
+   "cyan": 0.12,
+   "magenta": 0.05,
+   "amber": 0.05
+  }
+ },
+ "fragments": {
+  "count": 3200,
+  "distance": [
+   40,
+   260
+  ],
+  "size": [
+   5,
+   55
+  ],
+  "drift": 5.0,
+  "air_lines": 46,
+  "air_length": [
+   60,
+   320
+  ]
+ },
+ "shard_style": {
+  "stretch": [
+   1.25,
+   2.3
+  ],
+  "stretch_pow": 0.5,
+  "thin": [
+   0.18,
+   0.42
+  ],
+  "long": [
+   0.8,
+   1.15
+  ],
+  "taper_frac": 0.35,
+  "taper": [
+   0.05,
+   0.6
+  ],
+  "shear": 0.18,
+  "origin": [
+   0,
+   -900
+  ],
+  "fall_weight": 0.5,
+  "splay_deg": 22,
+  "taper_min_h": 40
  }
 }

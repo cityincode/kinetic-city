@@ -159,7 +159,7 @@ It normalises each available chapter mp4 (fps, cover-scale, `tpad` clone if it's
 
 Missing chapters, or chapters still rendering, are skipped and the timeline is re-flowed. If nothing is available it says so and exits 0.
 
-The font is `fontfile='C\:/Windows/Fonts/arial.ttf'`. The drive colon has to be escaped as `\:` because `:` separates drawtext options. Caption text gets the same escaping (for example *CHAPTER 02 : …*).
+The font is the house typeface, `shared/fonts/JetBrainsMono-VF.ttf` (see `shared/HOUSE_STYLE.md`). In `fontfile=` the drive colon has to be escaped as `\:` because `:` separates drawtext options. Caption text gets the same escaping (for example *CHAPTER 02 : …*).
 
 ## Expression presets (`expressions/`)
 
@@ -187,7 +187,7 @@ The font is `fontfile='C\:/Windows/Fonts/arial.ttf'`. The drive colon has to be 
 - **`camera.parent = rig`** is expected to keep the camera's world position (no-jump parenting). If the camera jumps, set its Position to `[50, 50, −Zoom]`. That is the rig null's anchor plus the camera distance.
 - **Mask paths on the precomp layer** use layer-space pixels. This assumes the precomp is 1920×1080.
 - **Output-module template names** differ between AE versions. A missing template only logs a WARN.
-- **Fonts.** `Arial-BoldMT` is a PostScript name. Older AE fails silently and keeps the default font.
+- **Fonts.** `JetBrainsMono-Bold` is a PostScript name: install JetBrains Mono (from `shared/fonts/`) before running the script. Older AE fails silently and keeps the default font.
 
 ## Things to try
 

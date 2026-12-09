@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from .camera import smoothstep
 
 # Quad faces of a slab (indices into the 8 vertices). Order: front, back, left, right, top, bottom.
 SLAB_FACES = np.array([
@@ -27,6 +26,8 @@ SLAB_FACES = np.array([
     [4, 5, 1, 0],
 ])
 SIDE_FACES = (0, 1, 2, 3)
+BASE_VERTS = [0, 1, 4, 5]
+TOP_VERTS = [2, 3, 6, 7]
 
 _XS = np.array([-1, 1, 1, -1, -1, 1, 1, -1], float)
 _YS = np.array([0, 0, 1, 1, 0, 0, 1, 1], float)
@@ -152,76 +153,72 @@ def polygon_area(pts: np.ndarray) -> np.ndarray:
     return 0.5 * np.abs(np.sum(x * np.roll(y, -1, -1) - np.roll(x, -1, -1) * y, axis=-1))
 
 
-# --------------------------------------------------------------------------- the ridge
-class Ridge:
-    """A curved mountain ridge described by three curves in x (all from data/city.json):
+# --------------------------------------------------------------------------- real terrain
+class Terrain:
+    """The LandsD elevation grid (data/hk-terrain.json) as a continuous surface.
 
-        foot(x)  -- z where the slope leaves the ground plane
-        crest(x) -- z of the ridge line
-        peak(x)  -- height of the ridge line
+    Grid z[j, i] is mPD at local metres (x0 + i*step, y0 + j*step); rows run south -> north.
+    ``z(x, y)`` is bilinear; ``fall(x, y)`` is the downhill direction and slope angle from a
+    lightly smoothed copy (so single noisy cells do not flip a tower's lean)."""
 
-    A point's *slope coordinate* s = (z - foot)/(crest - foot) is 0 at the foot, 1 on the
-    crest, negative out on the plain. The city is scattered by a density in (x, s)."""
+    def __init__(self, data: dict):
+        self.step = float(data["step"])
+        self.x0, self.y0 = float(data["x0"]), float(data["y0"])
+        self.nx, self.ny = int(data["nx"]), int(data["ny"])
+        self.Z = np.array(data["z_dm"], float).reshape(self.ny, self.nx) / 10.0
+        self.xs = self.x0 + self.step * np.arange(self.nx)
+        self.ys = self.y0 + self.step * np.arange(self.ny)
+        Zs = self.Z.copy()
+        for _ in range(2):                                  # two 3x3 box passes ~ 90 m blur
+            P = np.pad(Zs, 1, mode="edge")
+            Zs = sum(P[1 + dy:1 + dy + self.ny, 1 + dx:1 + dx + self.nx]
+                     for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9.0
+        gy, gx = np.gradient(Zs, self.step)
+        self.gx, self.gy = gx, gy
 
-    def __init__(self, cfg: dict):
-        self.c = cfg
+    def _bil(self, G, x, y):
+        fx = np.clip((np.asarray(x, float) - self.x0) / self.step, 0, self.nx - 1 - 1e-9)
+        fy = np.clip((np.asarray(y, float) - self.y0) / self.step, 0, self.ny - 1 - 1e-9)
+        i, j = np.floor(fx).astype(int), np.floor(fy).astype(int)
+        tx, ty = fx - i, fy - j
+        return ((G[j, i] * (1 - tx) + G[j, i + 1] * tx) * (1 - ty)
+                + (G[j + 1, i] * (1 - tx) + G[j + 1, i + 1] * tx) * ty)
 
-    def foot(self, x):
-        a = self.c["foot"]
-        return a[0] + a[1] * x + a[2] * x * x
+    def z(self, x, y):
+        return self._bil(self.Z, x, y)
 
-    def crest(self, x):
-        a = self.c["crest"]
-        return a[0] + a[1] * x + a[2] * x * x
-
-    def peak(self, x):
-        a = self.c["peak"]
-        return a[0] + a[1] * x + a[2] * np.sin(x / a[3]) + a[4] * np.sin(x / a[5] + 1.3)
-
-    def s(self, x, z):
-        f = self.foot(x)
-        return (z - f) / (self.crest(x) - f)
-
-    def height(self, x, z):
-        s = self.s(x, z)
-        H = self.peak(x)
-        rise = np.clip(s, 0, 1) ** 1.25
-        # behind the crest the massif rolls on into further, hazier ranges
-        back = 0.78 + 0.22 * np.cos((s - 1.0) * 2.2) + 0.12 * np.sin(x / 90.0 + s * 1.7)
-        return H * np.where(s <= 1.0, rise, back)
+    def fall(self, x, y):
+        """(downhill unit vector in local east/north (N, 2), slope angle in radians (N,))."""
+        gx, gy = self._bil(self.gx, x, y), self._bil(self.gy, x, y)
+        g = np.hypot(gx, gy)
+        d = -np.stack([gx, gy], -1) / np.maximum(g, 1e-9)[:, None]
+        return d, np.arctan(g)
 
 
-def build_mountain(ridge: Ridge, cfg: dict, rng: np.random.Generator) -> dict:
-    """Faceted massif: a jittered height grid, each cell split into two triangles along a
-    random diagonal. Big flat triangles shaded by their normal give the crystalline look."""
-    xs = np.linspace(cfg["x"][0], cfg["x"][1], cfg["nx"])
-    # cells grow with distance (u**p spacing): fine facets up close, coarse far away
-    u = np.linspace(0.0, 1.0, cfg["nz"])
-    zs = cfg["z"][0] + (cfg["z"][1] - cfg["z"][0]) * u ** cfg.get("z_power", 1.0)
-    X, Z = np.meshgrid(xs, zs)                         # (nz, nx)
-    dx = xs[1] - xs[0]
-    dz = np.gradient(zs)[:, None]
-    Xj = X + rng.uniform(-0.35, 0.35, X.shape) * dx
-    Zj = Z + rng.uniform(-0.35, 0.35, Z.shape) * dz
-    Hs = ridge.height(Xj, Zj)
-    rough = 1.0 + rng.normal(0, cfg.get("jitter", 0.1), X.shape)
-    Y = np.where(Hs > 0.5, Hs * rough, 0.0)
-    verts = np.stack([Xj, Y, Zj], -1).reshape(-1, 3)
-    nz, nx = X.shape
-    tris = []
-    flip = rng.random((nz - 1, nx - 1)) < 0.5
-    for j in range(nz - 1):
-        for i in range(nx - 1):
-            a = j * nx + i
-            b, c, d = a + 1, a + nx, a + nx + 1
-            if flip[j, i]:
-                tris += [(a, b, d), (a, d, c)]
-            else:
-                tris += [(a, b, c), (b, d, c)]
-    tris = np.array(tris)
-    T = verts[tris]                                     # (T, 3, 3)
-    keep = T[:, :, 1].max(axis=1) > 0.3                 # drop cells lying flat on the plain
-    tris, T = tris[keep], T[keep]
-    n = normalize(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]))
+def build_terrain_mesh(T: Terrain, decimate: int, vexag: float) -> dict:
+    """Triangulate the elevation grid (every ``decimate``-th sample). Each cell is split along
+    the diagonal that follows the ground better (the shorter height difference), so ridges
+    and gullies stay crisp. Cells lying entirely in the sea (z <= 0.3 m) are dropped: the
+    harbour is the deep-blue backdrop plane."""
+    xs, ys = T.xs[::decimate], T.ys[::decimate]
+    Z = T.Z[::decimate, ::decimate]
+    X, Y = np.meshgrid(xs, ys)
+    # scene coords: X = -east, Y = mPD * vexag, Z = -north (viewer in the harbour, facing south)
+    verts = np.stack([-X, Z * vexag, -Y], -1).reshape(-1, 3)
+    ny, nx = Z.shape
+    j, i = np.mgrid[0:ny - 1, 0:nx - 1]
+    a = (j * nx + i).ravel()
+    b, c, d = a + 1, a + nx, a + nx + 1
+    zf = Z.ravel()
+    diag_ad = np.abs(zf[a] - zf[d]) <= np.abs(zf[b] - zf[c])
+    t1 = np.where(diag_ad[:, None], np.stack([a, b, d], 1), np.stack([a, b, c], 1))
+    t2 = np.where(diag_ad[:, None], np.stack([a, d, c], 1), np.stack([b, d, c], 1))
+    tris = np.concatenate([t1, t2])
+    Tv = verts[tris]
+    keep = Tv[:, :, 1].max(axis=1) > 0.3
+    tris, Tv = tris[keep], Tv[keep]
+    n = normalize(np.cross(Tv[:, 1] - Tv[:, 0], Tv[:, 2] - Tv[:, 0]))
     n[n[:, 1] < 0] *= -1                                # heightfield: normals point up
-    return {"verts": verts, "tris": tris, "normals": n, "tone": rng.random(len(tris))}
+    return {"verts": verts, "tris": tris, "normals": n,
+            "centre_local": np.stack([-Tv[:, :, 0].mean(1), -Tv[:, :, 2].mean(1)], -1),
+            "z_mpd": Tv[:, :, 1].mean(1) / vexag}

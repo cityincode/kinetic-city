@@ -20,7 +20,8 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 
 const W = 1920, H = 1080, FPS = 30, FRAMES = 360;
 const POSTER_FRAME = Number(opt('--poster-frame', 165));
-const SS = Number(opt('--ss', 2)); // supersampling factor (drawing buffer = output * SS)
+const SS = Number(opt('--ss', 2));
+// x264 CRF: 19 keeps the 12 s master under ~60 MB with the denser real-data city (15 was ~70 MB) // supersampling factor (drawing buffer = output * SS)
 
 const log = (...a) => console.log('[render]', ...a);
 const decode = (dataUrl) => Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64');
@@ -56,7 +57,7 @@ async function openPage(w, h) {
 
 function ffmpegWriter(outFile) {
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', outFile],
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', String(opt('--crf', 19)), '-pix_fmt', 'yuv420p', '-r', String(FPS), '-movflags', '+faststart', outFile],
   { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => ff.on('close', (c) => (c === 0 ? res() : rej(new Error('ffmpeg exit ' + c)))));
   return {

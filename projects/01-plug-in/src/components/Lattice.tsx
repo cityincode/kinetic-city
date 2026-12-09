@@ -31,7 +31,7 @@ export const Lattice: React.FC<LatticeProps> = ({
   nz = 4,
   seed = "lattice",
   color = PALETTE.paper,
-  background = PALETTE.ink,
+  background = PALETTE.night,
 }) => {
   const c30 = Math.cos(Math.PI / 6);
   // Module size: fit the iso bounding box into ~80% x 74% of the panel.

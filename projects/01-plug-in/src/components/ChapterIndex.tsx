@@ -10,15 +10,17 @@ export interface ChapterIndexProps {
   active: number;
   /** Frames since the panel appeared (rows slide in staggered). */
   t: number;
-  /** Highlight fill (paper normally, coral at the climax). */
+  /** Highlight fill (storm normally, magenta at the climax). */
   highlight?: string;
+  /** Text colour on the highlighted row. */
+  highlightText?: string;
 }
 
 /**
- * Small table-of-contents block. The active row inverts (paper slab, ink text),
+ * Small table-of-contents block. The active row inverts (storm slab; magenta slab at the climax),
  * which makes the big flashing chapter titles in the band read as an index.
  */
-export const ChapterIndex: React.FC<ChapterIndexProps> = ({ width, height, items, active, t, highlight = PALETTE.paper }) => {
+export const ChapterIndex: React.FC<ChapterIndexProps> = ({ width, height, items, active, t, highlight = PALETTE.storm, highlightText = PALETTE.paper }) => {
   const pad = width * 0.07;
   const rowH = (height - pad * 2.2) / (items.length + 0.6);
   const fs = Math.min(rowH * 0.5, width * 0.095);
@@ -37,7 +39,7 @@ export const ChapterIndex: React.FC<ChapterIndexProps> = ({ width, height, items
               gap: fs * 0.8,
               borderTop: `1.5px solid ${PALETTE.paper}`,
               background: on ? highlight : "transparent",
-              color: on ? PALETTE.ink : PALETTE.paper,
+              color: on ? highlightText : PALETTE.paper,
               paddingLeft: fs * 0.3,
               transform: `translateX(${(1 - p) * -40}px)`,
               opacity: p,

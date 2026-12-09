@@ -22,13 +22,14 @@ const args = parseArgs(process.argv.slice(2));
 const root = path.resolve(args.root || REPO_ROOT);
 const editFile = path.resolve(args.edit || DEFAULT_EDIT);
 const outFile = path.resolve(args.out || path.join(PROJECT_DIR, "renders", "05-animatic.mp4"));
-const FONT = "C:/Windows/Fonts/arial.ttf";
+// house type (shared/HOUSE_STYLE.md): JetBrains Mono, shipped in shared/fonts
+const FONT = path.join(REPO_ROOT, "shared", "fonts", "JetBrainsMono-VF.ttf").split(path.sep).join("/");
 const FONT_FF = FONT.replace(/:/g, "\\:"); // drawtext option level: escape the drive colon -> C\:/Windows/...
 const W = 1920, H = 1080, FPS = 30;
 const XFADE = { fade: "fade", "linear-wipe": "wipeleft", "venetian-blinds": "hlslice", shard: "diagtl", cut: "fade" };
 
 const ff = (s) => s.toFixed(3);
-const hex = (h, a = 1) => `0x${String(h || "#F4F1EA").replace("#", "").padEnd(6, "0")}@${a}`;
+const hex = (h, a = 1) => `0x${String(h || "#EDEAE2").replace("#", "").padEnd(6, "0")}@${a}`;
 
 // Text for drawtext inside a single-quoted filter value:
 //  level 1 (filtergraph) keeps everything inside '...' literally,
@@ -67,11 +68,11 @@ function overlaysFor(shot, len, type) {
     if (ti.sub) f.push(drawtext(ti.sub, { size: T.subSize || 44, color: ti.color, x: `${px}-text_w/2`, y: `${py + 110}`, a: a + 0.35, b }));
     if (shot.accent) {
       const aw = shot.accent.width || 600, s0 = shot.accent.at;
-      f.push(`drawbox=x=${px - aw / 2}:y=${py + 60}:w=${aw}:h=22:color=${hex(shot.accent.color || "#E8546A")}:t=fill:enable='between(t,${ff(s0)},${ff(b - 0.2)})'`);
+      f.push(`drawbox=x=${px - aw / 2}:y=${py + 60}:w=${aw}:h=22:color=${hex(shot.accent.color || "#E2367A")}:t=fill:enable='between(t,${ff(s0)},${ff(b - 0.2)})'`);
     }
   }
   for (const c of shot.captions || []) {
-    f.push(drawtext(c.text, { size: T.captionSize || 30, color: c.color || (ti && ti.color) || "#F4F1EA", x: "120", y: `${H - 110}`, a: c.at, b: Math.min(c.at + c.dur, len) }));
+    f.push(drawtext(c.text, { size: T.captionSize || 30, color: c.color || (ti && ti.color) || "#EDEAE2", x: "120", y: `${H - 110}`, a: c.at, b: Math.min(c.at + c.dur, len) }));
   }
   return f;
 }
@@ -102,7 +103,7 @@ const inputs = [];
 const chains = [];
 segs.forEach((g, i) => {
   if (g.card) {
-    inputs.push("-f", "lavfi", "-i", `color=c=${hex(g.shot.background || "#F4F1EA")}:s=${W}x${H}:r=${FPS}:d=${ff(g.len)}`);
+    inputs.push("-f", "lavfi", "-i", `color=c=${hex(g.shot.background || "#EDEAE2")}:s=${W}x${H}:r=${FPS}:d=${ff(g.len)}`);
   } else {
     inputs.push("-ss", ff(g.shot.in), "-i", g.file);
     if (g.srcDur != null && g.srcDur - g.shot.in < g.len) console.log(`  NOTE  ${g.shot.id}: source ${g.srcDur.toFixed(2)}s < needed, holding last frame`);

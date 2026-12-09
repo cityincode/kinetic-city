@@ -1,17 +1,87 @@
-# 02 — CROWD · isometric megastructure
+# 02 — CROWD · isometric megastructure · Central → Mid-Levels
 
-Chapter 02 of **SUPERSTRUCTURE — Cities That Never Were**. A generative plug-in
-megastructure drawn in a flat ink-and-paper isometric style. Stacked white decks,
-coral triangulated roofs and canopies, geodesic domes, cross-braced lattice towers
-and banded conveyor tubes build themselves in the first two seconds. Then a 24-hour
-day passes in 12 s while thousands of tiny ink figures fill and empty four zones,
-following an hourly footfall table.
+Chapter 02 of **SUPERSTRUCTURE**. The same flat isometric line drawing as the first
+version — stacked decks with railings, triangulated roofs and canopies, geodesic domes, lattice
+towers, banded conveyor tubes, thousands of tiny figures — now in the series' **"Neon and
+typhoon"** house style (`shared/HOUSE_STYLE.md`): night `#0E1A2B` ground, dark `night_hi` deck
+and roof fills with paper `#EDEAE2` edge lines, storm-grey columns and furniture, a magenta
+escalator and a few magenta tower roofs/domes, cyan for detector-driven things (covered-bridge
+tubes, the odd highlighted figure, HUD curves), amber for "now" and each detector's daily peak.
+Colours are imported from `shared/house-style.json` (`src/materials.js › PAL`); the HUD and
+credit are set in JetBrains Mono (`shared/fonts/`). But the
+megastructure is no longer invented: it is laid over the **real ground of Central, Hong Kong**.
+Podium decks stand where OpenStreetMap has buildings and stack as high as those buildings are
+tall; the walkway decks (magenta_lo fascia) are Central's real elevated footbridges; the banded tubes are its
+real covered footbridges and the Central–Mid-Levels Escalator; the ground steps up in terraces
+following the Lands Department terrain model, from the harbour wall to Mid-Levels. Over 12 s the
+camera climbs the escalator while one real day (Tue 17 Nov 2026) passes; the crowd swells and
+thins with the **vehicle counts** of four Transport Department road detectors (a labelled proxy —
+there is no open hourly pedestrian count for Central).
 
 ![poster](renders/02-crowd-poster.png)
 
+## Data
+
+| What | Source | Licence / terms | Used for |
+|---|---|---|---|
+| Buildings (footprint, `height`, `building:levels`, `building`), highways (incl. `bridge`, `layer`, `covered`, `conveying`), coastline, piers, parks | **© OpenStreetMap contributors**, via Overpass API (`overpass-api.de`) for the `shared/place.json` bbox | ODbL 1.0 — attribution required | podium decks + their height, footbridge decks, covered-bridge tubes, the escalator tube, flyovers, harbour edge, parks |
+| 5 m Digital Terrain Model (`Whole_HK_DTM_5m.zip`, ESRI ASCII grid, HK1980 Grid) | **Lands Department, HKSAR** — DATA.GOV.HK dataset `hk-landsd-openmap-5m-grid-dtm` | DATA.GOV.HK Terms and Conditions (free use with attribution) | the terraces (ground level of every cell) and the slope of the escalator tube |
+| Traffic Speed, Volume and Road Occupancy, raw 30-s data (`rawSpeedVol-all.xml`) + detector locations (`traffic_speed_volume_occ_info.csv`) | **Transport Department, HKSAR** — dataset `hk-td-sm_4-traffic-data-strategic-major-roads`, past versions via the DATA.GOV.HK **historical archive API** | DATA.GOV.HK Terms and Conditions | hourly vehicles/hr → `data/footfall.csv` → crowd density, tube speed, HUD |
+| Escalator timetable (downhill 06:00–10:00, uphill 10:00–24:00, closed 00:00–06:00) | Transport Department published operating hours | — | direction the escalator tube's bands scroll |
+
+Retrieved 2026-12-08 (OSM snapshot timestamp is stored in `data/hk-central.json`).
+
+**What the numbers are.** `data/footfall.csv` keeps the old interface (`hour,zone_a..zone_d`) but now
+holds **vehicles per hour** (all lanes, both counted only when every lane reported `valid=Y`) for
+Tuesday 2026-11-17 at:
+
+| zone | detector | road |
+|---|---|---|
+| A | AID03103 | Connaught Road West near Sun Yat Sen Memorial Park – Northbound |
+| B | AID04105 | Connaught Road West Flyover near Central Police Station – Eastbound |
+| C | AID04218 | Connaught Road West Flyover near Shun Tak Centre – Westbound |
+| D | TDSIEC10001 | Harcourt Road near Tim Mei Avenue – Eastbound |
+
+Each hour is estimated from 6 archived snapshots (≈ :00, :10 … :50; each snapshot holds two
+30-s periods): `veh/h = Σ volume / Σ seconds × 3600`. These are the closest open detectors to the
+study area; they count **vehicles, not people**. The HUD says so (`VEHICLES / HR · TD DETECTORS`,
+`… FIGURES ∝ VEH/HR (PROXY)`), and the figures are a drawing of that rhythm, not a pedestrian count.
+Every cell is assigned to the detector nearest to it (a Voronoi split in metres); the HUD minimap
+shows those four catchments.
+
+**How the code transforms the ground** (`scripts/fetch-data.mjs` → `data/hk-central.json`, `src/place.js`, `src/world.js`):
+- lon/lat → local metres per `shared/place.json`; the DTM is read in HK1980 Grid via the
+  WGS84→HK80 datum shift + Transverse Mercator (checked to ≈1 m against TD's own detector
+  coordinates), averaged to a 10 m grid; sea = right-hand side of the OSM coastline.
+- The plan is rotated by the dominant bearing of Central's building edges (15°, measured from an
+  edge-length histogram) so the street grid runs with the isometric axes; the viewer sits over
+  the harbour, north-north-west of Central.
+- One cell = 2 units = 6 m. Each cell gets a ground level = real height / 21 m (one deck level),
+  so the Mid-Levels slope becomes terraces (up to 21 levels toward the Peak).
+- Building footprints are rasterised; real height (or levels × 3.2 m) sets how many decks stack
+  up (`<24 m`: 1, `<60`: 2, `<120`: 3, else 4). A morphological closing merges buildings less than
+  ~24 m apart into block podiums ("simplified/clustered"); each higher level steps back a cell.
+  Buildings ≥ 150 m also get a lattice tower (height compressed). Unknown height → 1 deck.
+- Public roads carve 6–18 m gaps between podiums; elevated footways (`bridge`/`layer≥1`) become
+  the magenta_lo-fascia walkway decks one level above the street, covered ones (≥ 40 m) and the
+  escalator become banded tubes, flyovers become bare decks, parks become storm-grey hex groves.
+- The building type (`apartments`, `commercial`, `school`…) only biases the deck colour and the
+  furniture mix on top (more pavilions on residential decks, more canopies/stalls on commercial,
+  domes on civic). The furniture itself is still seeded and invented — it is the drawing, not data.
+
+Refresh / reproduce:
+
+```bash
+node scripts/fetch-data.mjs            # downloads what's missing into data/raw/ (≈40 MB, git-ignored), then processes
+node scripts/fetch-data.mjs --process  # rebuild data/hk-*.json + footfall.csv from data/raw only
+```
+
+The renderer only reads `data/hk-central.json`, `data/hk-traffic.json` and `data/footfall.csv`
+(committed), so `npm run render` works offline.
+
 ## Tech
 
-- **three.js** (r187) with a custom posterised toon `ShaderMaterial`, fat screen-space ink lines
+- **three.js** (r187) with a custom posterised toon `ShaderMaterial`, fat screen-space lines
   (`LineSegments2`) and inverted-hull outlines
 - **Vite** for dev server and build
 - **Puppeteer** (headless Chrome, GPU through ANGLE/D3D11) for frame capture → **FFmpeg** (libx264)
@@ -32,25 +102,29 @@ npm run render:layers             # renders/layers/<layer>/frame_00000.png + man
 node scripts/render.mjs --layers --layer-scale 1 --layer-frames 150   # full-res, fewer frames
 ```
 
-Output: `renders/02-crowd.mp4` — 1920×1080, 30 fps, 360 frames (12.0 s), H.264 High, yuv420p, CRF 15.
+Output: `renders/02-crowd.mp4` — 1920×1080, 30 fps, 360 frames (12.0 s), H.264 High, yuv420p, CRF 19 (`--crf N` to change).
 
 ### Layers (for 05-ASSEMBLY)
 
 | layer | depth | content |
 |---|---|---|
-| `L0_ground` | 0.0 | paper ground plane, ground-level furniture |
-| `L1_decks` | 0.35 | deck slabs, railings, columns, pavilion walls, seat/stall fields |
+| `L0_ground` | 0.0 | harbour, terraced ground, terrace/harbour-wall lines |
+| `L1_decks` | 0.35 | podium / footbridge / flyover decks, railings, columns, pavilion walls, seat/stall/park fields |
 | `L2_crowd` | 0.55 | all figures |
-| `L3_tubes_roofs` | 0.8 | roofs, canopies, domes, lattice towers, conveyor tubes |
-| `L4_hud` | 1.0 | clock / footfall legend card |
+| `L3_tubes_roofs` | 0.8 | roofs, canopies, domes, lattice towers, escalator + covered-bridge tubes |
+| `L4_hud` | 1.0 | clock / vehicles-per-hour card, data credit line |
 
 Exported as transparent PNGs, **every frame (360) at 960×540** — `manifest.json` records
 `"scale": 0.5` (scale ×2 in AE). Each layer is rendered with all *other* layers drawn as
 invisible depth-only occluders, so a layer only contains the pixels that are really visible
 in the final frame: stacking L0→L4 with normal blending reproduces the full image, and
-parallax offsets reveal (paper-coloured) gaps instead of wrong overlaps.
+parallax offsets reveal (transparent → night) gaps instead of wrong overlaps.
 
 ## How it works
+
+**0. Tubes.** Band scrolling is the integral of a speed over all earlier frames (recomputed
+per frame, so still frame-pure): the escalator scrolls downhill 06–10, uphill 10–24, stops at
+night; covered-bridge tubes scroll at a speed proportional to their zone's density.
 
 **1. Isometric camera.** An `OrthographicCamera` sits on the `(1,1,1)` diagonal of its target
 and looks back down it. That gives a 45° azimuth and an elevation of `atan(1/√2) = 35.264°`,
@@ -58,47 +132,52 @@ the "true isometric" angle where the X, Y and Z axes are foreshortened equally �
 stay parallel and nothing shrinks with distance. With that camera a world point projects to
 screen right `u = (x − z)/√2` and screen up `v = (−x + 2y − z)/√6`. `world.js` uses exactly
 these two formulas to skip generating anything the camera will never see. The camera target
-eases from `(−26,0,26)` to `(24,9,−24)` (a left-to-right pan that also rises) and the
-orthographic `zoom` goes 1.0 → 1.1.
+eases from the Central harbourfront to the top of the escalator (both computed from the OSM
+escalator line, `camAt()` in `world.js`), rising with the terraces; `zoom` goes 1.0 → 1.08.
+Generation is culled to what the camera will see along that path, and every module's build delay
+is the time it first comes on screen, so the city assembles just ahead of the climb.
 
-**2. Seeded generation.** `rng.js` is mulberry32: a 32-bit integer hash that turns a seed into a
-reproducible stream of numbers. The world is a 130×130 grid of 2 m cells with five levels
-(0, 7, 14, 21, 28 m). Per level an occupancy map records which deck owns each cell:
-- long *walkways* (3–4 cells wide, 45–95 long) are placed first, then rectangular decks by
-  rejection sampling (try a random rectangle, keep it if the cells plus a 1-cell margin are free);
-  upper decks prefer to sit above an existing lower deck, which gives the stacked look;
-- each deck drops columns to whatever is below it (the top of a lower deck or the ground);
-- towers, tubes and then *furniture* are placed per deck with the same "try-and-check" loop:
-  pavilions (walls + coral roof), geodesic domes, canopies on posts, seat/stall fields,
-  and reserved empty plazas for the crowd.
+**2. Real layout, seeded details.** See *Data* above for how the OSM / DTM layers become
+decks, tubes and terraces (`world.js` sections 1–5). Everything that is not data (which
+furniture sits on a deck, crowd lanes, colours within a category) still comes from a seeded RNG.
+`rng.js` is mulberry32: a 32-bit integer hash that turns a seed into a
+reproducible stream of numbers. The world is a 210×210 grid of 2-unit (6 m) cells; deck levels
+are 7 units apart and counted from the real terrain, and per level an occupancy map records
+which deck owns each cell:
+- podium decks come from the building raster, cut into rectangles by `rects()` (from each free
+  cell take the largest rectangle ≥ 3×3 cells, ≤ 19×19), with a 1-cell gap between neighbours;
+  footbridge and flyover masks are cut the same way (thin rectangles allowed);
+- each deck drops columns to whatever is below it (a lower deck, a terrace, the harbour floor);
+- towers (real ≥ 150 m buildings), tubes (real covered bridges + escalator) and then
+  *furniture* are placed per deck with the old "try-and-check" loop: pavilions (walls + dark
+  roof), geodesic domes, canopies on posts, seat/stall fields, and empty plazas for the crowd.
 
 Roofs and canopies are a single function `surface()`: sample a height function `h(u,v)` (hip,
 vault, folded plate, saddle, pillow) on a grid, split each quad into two triangles with
-alternating diagonals and add vertical skirts. Every triangle edge becomes a thin ink line,
+alternating diagonals and add vertical skirts. Every triangle edge becomes a thin paper line,
 which is what gives the triangulated "geodesic" canopies. Domes are the upper half of a
-subdivided icosahedron. Conveyor tubes are a random walk of straight runs with quadratic
-Bézier fillets at the corners, fed into a `CatmullRomCurve3` + `TubeGeometry`; the shader
-paints alternating bands and ink rings using the arc-length `uv.x × length`, and scrolls them
-(`uOffset = t × speed`) so the conveyors move.
+subdivided icosahedron. Tubes follow the real OSM polylines (straight runs with quadratic
+Bézier fillets at the corners), fed into a `CatmullRomCurve3` + `TubeGeometry`; the shader
+paints alternating bands and dark (night_lo) rings using the arc-length `uv.x × length`, and scrolls them
+(`uOffset` = integral of speed, see 0.) so the conveyors move.
 
-**3. The flat ink look.** One `ShaderMaterial` shades everything: `dot(normal, light)` is
+**3. The flat line look.** One `ShaderMaterial` shades everything: `dot(normal, light)` is
 quantised to steps, so top faces are exactly the palette colour and the two visible sides
-get two darker tones (no gradients, no lights in the scene). Deck tops add a world-space
+get two darker tones, mixed toward night_lo rather than black (no gradients, no lights in the scene). Deck tops add a world-space
 anti-aliased grid. Box edges are collected per module into one `LineSegments2` (screen-space
 quads, so the line width is constant in pixels); meshes use `polygonOffset` so lines win
 the depth test. Smooth tubes get an inverted hull (back faces pushed out along the normal,
-drawn black), and the small seat/stall boxes an instanced scaled black copy.
+drawn paper), and the small seat/stall boxes an instanced scaled night_lo copy.
 
 **4. Instancing.** Every figure (2 legs + capsule + head, ~300 triangles) is one instance of a
-single `InstancedMesh` — ~26,000 agents, one draw call. Each frame we write a 4×4 matrix per
+single `InstancedMesh` — ~16,000 agents, one draw call. Each frame we write a 4×4 matrix per
 visible agent straight into `instanceMatrix.array` (position, facing, scale, walking bob), pack
 visible agents to the front and set `mesh.count`. Agents are generated on free cells: *walkers*
 get a lane (extend from a cell along X or Z until something blocks it) and ping-pong along it;
 *clusters* are Gaussian clumps that stand and sway.
 
-**5. CSV → density.** `data/footfall.csv` has 24 hourly rows of people counts for zones A–D
-(A transit spine = far quadrant, B market halls = right, C night decks = near, D garden
-terraces = left; the HUD minimap shows the same layout). Frame `n` maps to the hour
+**5. CSV → density.** `data/footfall.csv` has 24 hourly rows of real vehicle counts for zones
+A–D (one TD detector each; a cell belongs to its nearest detector, see the HUD minimap). Frame `n` maps to the hour
 `(5 + 24·n/360) mod 24` — the day starts at 05:00. Values between hours come from a cyclic
 Catmull-Rom spline (smooth, passes through every data point) and are divided by the global
 maximum so zones stay comparable. Every agent has a fixed random threshold in 0..0.85; it is
@@ -126,15 +205,19 @@ CSV ⇒ identical frames, in any order.
   inverted-hull material, pixel-width line materials.
 - `world.js › surface()` — triangulated parametric roof/canopy generator.
 - `src/footfall.js` — CSV → cyclic spline sampler.
+- `scripts/fetch-data.mjs` — Overpass + LandsD DTM crop (streamed from the zip) + DATA.GOV.HK historical-archive sampler; WGS84→HK1980 grid helper.
+- `world.js › rects()` — greedy rectangle cover of a cell mask (how real footprints become decks).
 - `scripts/render.mjs` — generic "Vite page → Puppeteer → FFmpeg" capture with a depth-masked
   layer exporter; any page that exposes `captureFrame(n)` / `captureLayer(n, name)` works.
 
 ## Things to try
 
-- `?seed=7` (or change `SEED` in `main.js`) for a different city; rerun `npm run render`.
-- Edit `data/footfall.csv` (e.g. make zone C peak at noon) — the crowd and the HUD follow.
-- `deckCount` / `walkCount` in `world.js` for a sparser or denser structure; `LEVELS` for taller stacks.
-- In `furnish()` change the type weights (more `dome`, fewer `pavilion`) or add a new type.
-- Camera: `T0`, `T1`, `VIEW_HALF_H` in `main.js`; try `ISO = (1, 0.8, 1)` for a dimetric view.
+- `?seed=7` (or change `SEED` in `main.js`) for different furniture on the same real city.
+- Another day: change `DATE` in `scripts/fetch-data.mjs` (e.g. a Sunday) and re-run it.
+- Other detectors: `DETECTORS` in `fetch-data.mjs` (IDs from `data/raw/td-detectors.csv`).
+- `stackOf()` / `TOWER_MIN_H` in `world.js` for how real heights map to decks and towers;
+  `STEP` for the terrace height; the closing radius in section 3a for more/less clustering.
+- `FURNITURE` in `world.js`: furniture mix per building category.
+- Camera: `CAM_L0`, `CAM_L1`, `VIEW_HALF_H` in `world.js`; try `ISO = (1, 0.8, 1)` in `main.js` for a dimetric view.
 - Toon steps: the `floor(s * 6.0 + 0.5) / 6.0` line in the shader (3.0 = harsher, 12.0 = softer).
 - Line weights: `LINES.heavy/light` base widths (in 1080p pixels).

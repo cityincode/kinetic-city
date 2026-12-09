@@ -6,9 +6,9 @@ The layer export renders each plane alone onto a transparent canvas so the After
 assembly (project 05) can re-composite and push them further apart in z.
 
     L0_sky   sky gradient only (fully opaque backplate)
-    L1_far   deep-blue ground plane, faceted ice massif, the city on the upper slope
+    L1_far   night harbour plane, faceted storm massif, the city on the upper slope
     L2_mid   the dense city band along the foot of the ridge
-    L3_near  city spilling onto the blue plain, reflections, mid-air fragments, hairlines
+    L3_near  city spilling onto the harbour plain, reflections, mid-air fragments, hairlines
     L4_fg    a handful of large fragments close to the lens
 """
 from __future__ import annotations

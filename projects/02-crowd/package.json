@@ -8,7 +8,8 @@
     "build": "vite build",
     "render": "node scripts/render.mjs",
     "render:layers": "node scripts/render.mjs --layers",
-    "render:poster": "node scripts/render.mjs --poster-only"
+    "render:poster": "node scripts/render.mjs --poster-only",
+    "fetch": "node scripts/fetch-data.mjs"
   },
   "keywords": [],
   "author": "",

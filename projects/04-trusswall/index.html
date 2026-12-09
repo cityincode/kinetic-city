@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <title>04 · TRUSSWALL — live preview</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #e9e5dc; font: 12px/1.4 Arial, Helvetica, sans-serif; color: #111; }
+  /* house style "Neon and typhoon" (shared/house-style.json); /shared/ is served by scripts/serve.mjs */
+  @font-face { font-family: 'JetBrains Mono'; src: url('/shared/fonts/JetBrainsMono-VF.ttf') format('truetype'); font-weight: 100 800; }
+  html, body { margin: 0; height: 100%; background: #08111D; font: 12px/1.4 'JetBrains Mono', monospace; color: #EDEAE2; }
   #wrap { display: flex; flex-direction: column; height: 100%; }
   #stage { flex: 1; width: 100%; min-height: 0; display: block; }
-  #ui { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 10px 16px; border-top: 1px solid #b9b9b9; background: #f4f1ea; letter-spacing: .04em; }
+  #ui { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 10px 16px; border-top: 1px solid #6C7480; background: #0E1A2B; letter-spacing: .08em; }
   #ui label { display: flex; gap: 6px; align-items: center; text-transform: uppercase; font-size: 10.5px; }
-  #ui input[type=range] { width: 150px; accent-color: #e7a1c3; }
+  #ui input[type=range] { width: 150px; accent-color: #29C4D6; }
   #ui output { width: 44px; font-variant-numeric: tabular-nums; }
-  #ui button { font: inherit; text-transform: uppercase; font-size: 10.5px; padding: 4px 10px; border: 1px solid #111; background: #f4f1ea; cursor: pointer; }
-  #stats { margin-left: auto; color: #777; font-size: 10.5px; }
+  #ui button, #ui select { font: inherit; text-transform: uppercase; font-size: 10.5px; padding: 4px 10px; border: 1px solid #6C7480; background: #17283F; color: #EDEAE2; cursor: pointer; }
+  #stats { margin-left: auto; color: #9AA1AB; font-size: 10.5px; }
 </style>
 </head>
 <body>
@@ -25,7 +27,7 @@
     <label>Azimuth <input id="az" type="range" min="-10" max="70" step="0.5" value="24"><output id="azV"></output></label>
     <label>Twist × <input id="tw" type="range" min="0" max="2.5" step="0.05" value="1"><output id="twV"></output></label>
     <label>Breath <input id="br" type="range" min="0" max="30" step="0.5" value="9"><output id="brV"></output></label>
-    <label>Data <select id="ds"><option value="data/cells.json">cells</option><option value="data/cells-dense.json">cells-dense</option></select></label>
+    <label>Data <select id="ds"><option value="data/cells-hk.json">cells-hk (Saola, HKO data)</option><option value="data/cells.json">cells</option><option value="data/cells-dense.json">cells-dense</option></select></label>
     <label><input id="full" type="checkbox"> full density</label>
     <span id="stats"></span>
   </div>
@@ -58,7 +60,7 @@
     const opts = { twistScale: +$('tw').value, breath: +$('br').value };
     if (!$('autoAz').checked) opts.azimuth = +$('az').value;
     const { inner } = buildFrame(prep, frame, opts);
-    stage.innerHTML = `<rect width="1920" height="1080" fill="${PALETTE.paper}"/>` + inner;
+    stage.innerHTML = `<rect width="1920" height="1080" fill="${PALETTE.night}"/>` + inner;
     $('frame').value = frame;
     $('frameV').value = frame;
     $('azV').value = (+$('az').value).toFixed(1) + '°';

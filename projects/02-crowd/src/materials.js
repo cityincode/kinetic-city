@@ -1,11 +1,27 @@
 import * as THREE from 'three';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 
-// ART_DIRECTION.md palette
+import HOUSE from '../../../shared/house-style.json';
+
+// House style "Neon and typhoon" (shared/HOUSE_STYLE.md): every colour comes from
+// shared/house-style.json. PAL maps them onto the roles they play in this chapter.
+const P = HOUSE.palette, T = HOUSE.tints;
+export const HS = { ...P, ...T };
 export const PAL = {
-  paper: '#F4F1EA', ink: '#111111', coral: '#E8546A', coralLight: '#F28C98',
-  teal: '#7FD3D0', ochre: '#E8C26A', ice: '#D6E4EC', slate: '#5B7A93',
-  salmon: '#E7836B', trussPink: '#E7A1C3', grid: '#B9B9B9', white: '#FFFFFF',
+  ...HS,
+  ground: P.night,        // clear colour + terraced land
+  sea: T.night_lo,        // harbour, a step darker than the land
+  surface: T.night_hi,    // deck tops, roofs, pavilion walls (dark fills, paper edges)
+  shadow: T.night_lo,     // what toon side faces fall off toward
+  line: P.paper,          // heavy ink -> paper linework
+  lineLight: T.storm_hi,  // railings, hatching, bracing: quieter than paper
+  grid: P.storm,          // floor-plan grid on land and deck tops
+  hull: T.night_lo,       // outlines of small boxes and tube band rings
+  structure: P.storm,     // columns, posts, stairs, supports
+  structureHi: T.storm_hi,
+  accent: P.magenta, accentLo: T.magenta_lo,   // escalator, a few roofs (scarce)
+  data: P.cyan, dataLo: T.cyan_lo,             // detector-driven: bridge tubes, HUD curves
+  warn: P.amber,                               // "now" + extremes
 };
 
 // ---------------------------------------------------------------------------
@@ -37,7 +53,7 @@ void main() {
 }`;
 
 const TOON_FS = /* glsl */ `
-uniform vec3 uColor; uniform vec3 uColorB; uniform vec3 uInk; uniform vec3 uGridColor;
+uniform vec3 uColor; uniform vec3 uColorB; uniform vec3 uInk; uniform vec3 uGridColor; uniform vec3 uShadow;
 uniform float uGrid; uniform float uGridAlpha;
 uniform float uBand; uniform float uLen; uniform float uRing; uniform float uOffset;
 varying vec3 vN; varying vec3 vP; varying vec3 vI; varying vec2 vUv;
@@ -57,7 +73,8 @@ void main() {
     float aa = fwidth(k);
     ink = 1.0 - smoothstep(w, w + aa, fract(k));
   }
-  vec3 c = base * vI * s;
+  // shade toward night_lo instead of black, so dark fills keep their hue on a dark ground
+  vec3 c = mix(uShadow, base * vI, s);
   if (uGrid > 0.0 && n.y > 0.7) {
     vec2 g = vP.xz / uGrid;
     vec2 f = abs(fract(g - 0.5) - 0.5) / max(fwidth(g), vec2(1e-5));
@@ -78,7 +95,8 @@ export function toon(color, opts = {}) {
     uniforms: {
       uColor: { value: new THREE.Color(color) },
       uColorB: { value: new THREE.Color(opts.colorB || color) },
-      uInk: { value: new THREE.Color(PAL.ink) },
+      uInk: { value: new THREE.Color(PAL.hull) },
+      uShadow: { value: new THREE.Color(PAL.shadow) },
       uGridColor: { value: new THREE.Color(gridColor) },
       uGrid: { value: grid }, uGridAlpha: { value: gridAlpha },
       uBand: { value: 0 }, uLen: { value: 1 }, uRing: { value: 0.1 }, uOffset: { value: 0 },
@@ -101,11 +119,11 @@ export function bandMat(colorA, colorB, len, band = 2.2, ring = 0.14) {
   return m;
 }
 
-// Inverted hull: back faces pushed out along the normal, drawn in ink.
+// Inverted hull: back faces pushed out along the normal, drawn in one flat colour.
 // Gives smooth objects (tubes) a constant-width silhouette outline.
-export function hullMat(thick) {
+export function hullMat(thick, color = PAL.line) {
   return new THREE.ShaderMaterial({
-    uniforms: { uThick: { value: thick }, uInk: { value: new THREE.Color(PAL.ink) } },
+    uniforms: { uThick: { value: thick }, uInk: { value: new THREE.Color(color) } },
     vertexShader: /* glsl */ `
       uniform float uThick;
       void main() {
@@ -124,14 +142,18 @@ export function hullMat(thick) {
   });
 }
 
-// Screen-space "fat" ink lines (LineSegments2). Widths are in 1080p pixels and
+// Screen-space "fat" lines (LineSegments2). Widths are in 1080p pixels and
 // get rescaled to the real drawing-buffer size in setLineResolution().
 export const LINES = {
-  heavy: new LineMaterial({ color: PAL.ink, linewidth: 1.7, worldUnits: false }),
-  light: new LineMaterial({ color: PAL.ink, linewidth: 0.9, worldUnits: false }),
+  heavy: new LineMaterial({ color: PAL.line, linewidth: 1.7, worldUnits: false }),
+  light: new LineMaterial({ color: PAL.lineLight, linewidth: 0.9, worldUnits: false }),
+  hair: new LineMaterial({ color: PAL.structure, linewidth: 0.6, worldUnits: false }),
+  water: new LineMaterial({ color: PAL.structure, linewidth: 1.0, worldUnits: false }),
 };
 LINES.heavy.userData.base = 1.7;
 LINES.light.userData.base = 0.9;
+LINES.hair.userData.base = 0.6;
+LINES.water.userData.base = 1.0;
 
 export function setLineResolution(w, h) {
   for (const m of Object.values(LINES)) {

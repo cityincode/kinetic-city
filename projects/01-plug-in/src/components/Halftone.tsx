@@ -6,8 +6,13 @@ export type HalftoneField = "radial" | "dome" | "wave" | "district";
 export interface HalftoneProps {
   width: number;
   height: number;
-  /** Which procedural tone field to screen. */
-  field: HalftoneField;
+  /** Which procedural tone field to screen. Ignored when `toneFn` is given. */
+  field?: HalftoneField;
+  /**
+   * Custom tone field (u, v in 0..1 → 0..1). Lets a caller screen DATA instead of noise —
+   * e.g. a density map of planning applications.
+   */
+  toneFn?: (u: number, v: number) => number;
   /** Animation phase — pass a frame-derived number (e.g. frame / 30). Deterministic. */
   phase?: number;
   /** Dot pitch in px (screen frequency). Default 12. */
@@ -30,7 +35,8 @@ export interface HalftoneProps {
 export const Halftone: React.FC<HalftoneProps> = ({
   width,
   height,
-  field,
+  field = "radial",
+  toneFn,
   phase = 0,
   cell = 12,
   angle = 45,
@@ -45,7 +51,7 @@ export const Halftone: React.FC<HalftoneProps> = ({
   const cy = height / 2;
   // Enough grid steps to cover the rectangle after rotation.
   const reach = Math.ceil(Math.hypot(width, height) / 2 / cell) + 1;
-  const tone = FIELDS[field];
+  const tone: Field = toneFn ? (u, v) => toneFn(u, v) : FIELDS[field];
   const rMax = (cell / 2) * maxRadius;
 
   const dots: React.ReactElement[] = [];

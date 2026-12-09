@@ -93,6 +93,16 @@ def render_layers(cfg_path, workers, scale, frames, grain):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv and argv[0] == "fetch":
+        fp = argparse.ArgumentParser(prog="shards fetch",
+                                     description="download + process the real HK data")
+        fp.add_argument("--refresh", action="store_true", help="re-download cached raw files")
+        fp.add_argument("--offline", action="store_true", help="only re-process data/raw/")
+        fa = fp.parse_args(argv[1:])
+        from . import fetch
+        fetch.run(PROJECT_DIR, refresh=fa.refresh, offline=fa.offline)
+        return
     ap = argparse.ArgumentParser(prog="shards", description="Exploded-city renderer (03-shards)")
     ap.add_argument("--config", default=str(DEFAULT_CFG))
     ap.add_argument("--workers", type=int, default=0, help="processes (default: cores - 2)")

@@ -3,7 +3,8 @@
 // The same file is also the worker: each worker_thread owns a resvg instance and renders
 // frames handed to it by the main thread; the main thread re-orders results and streams them.
 //
-//   node scripts/render.mjs                         # video + poster (data/cells.json)
+//   node scripts/render.mjs                         # video + poster (data/cells-hk.json, real HKO data)
+//   node scripts/render.mjs --data data/cells.json  # the original hand-placed field
 //   node scripts/render.mjs --data data/cells-dense.json --out renders/04-trusswall-dense.mp4
 //   node scripts/render.mjs --poster-only
 //   node scripts/render.mjs --stills 60,150,240,330 # QA frames → renders/.frames/
@@ -12,20 +13,26 @@
 
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 import { Resvg } from '@resvg/resvg-js';
-import { prepare, buildFrame, W, H, FPS, FRAMES, LAYERS } from '../src/scene.js';
+import { prepare, buildFrame, W, H, FPS, FRAMES, LAYERS, FONT_FAMILY } from '../src/scene.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SLUG = '04-trusswall';
 
+// House type: JetBrains Mono from shared/fonts, loaded explicitly. System fonts are NOT loaded,
+// so every glyph on the sheet comes from this file (and per-frame font scanning is skipped).
+const FONT_FILE = path.resolve(ROOT, '../../shared/fonts/JetBrainsMono-VF.ttf');
+if (!existsSync(FONT_FILE)) throw new Error(`house font missing: ${FONT_FILE}`);
+const FONT = { fontFiles: [FONT_FILE], loadSystemFonts: false, defaultFontFamily: FONT_FAMILY, monospaceFamily: FONT_FAMILY };
+
 function toPNG(svg, width) {
   const r = new Resvg(svg, {
     fitTo: { mode: 'width', value: width },
-    font: { loadSystemFonts: true, defaultFontFamily: 'Arial' },
+    font: FONT,
     shapeRendering: 2, // geometricPrecision (anti-aliased)
     textRendering: 1,
   });
@@ -47,7 +54,7 @@ if (!isMainThread) {
 
 // ------------------------------------------------------------------ main
 function parseArgs(argv) {
-  const a = { data: 'data/cells.json', workers: Math.max(1, Math.min(12, os.cpus().length - 2)), scale: 1 };
+  const a = { data: 'data/cells-hk.json', workers: Math.max(1, Math.min(12, os.cpus().length - 2)), scale: 1 };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const next = () => argv[++i];
@@ -144,7 +151,7 @@ async function main() {
     }
 
     if (!args.noPoster) {
-      const pf = args.posterFrame ?? 336;
+      const pf = args.posterFrame ?? data.posterFrame ?? 336;
       const { svg } = buildFrame(prep, pf, { preset });
       writeFileSync(path.join(renders, `${SLUG}-poster.svg`), svg);
       writeFileSync(path.join(renders, `${SLUG}-poster.png`), await P.run({ frame: pf, layer: null, width: W, preset }));

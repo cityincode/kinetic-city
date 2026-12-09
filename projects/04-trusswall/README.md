@@ -1,28 +1,104 @@
-# 04 · TRUSSWALL — parametric ribbons
+# 04 · TRUSSWALL — parametric ribbons · a sculpture of Saola
 
-Chapter 04 of *SUPERSTRUCTURE — Cities That Never Were*. A field of curving wall-cells
-stands on a labelled plan grid (X01…X40 / Y01…Y20), drawn as an axonometric technical
-sheet. Every wall is a **ruled surface** — nothing but straight lines — rendered as dense
-hatching: truss-pink where the rulings run parallel, truss-cyan where the surface twists
-and the rulings fan ("radial arrangement"). Over 12 s the grid drafts itself in, the
-walls rise ruling by ruling, the camera orbits 25° and the rulings breathe.
+Chapter 04 of *SUPERSTRUCTURE*. One of four parallel readings of the same real ground —
+Central → Mid-Levels → The Peak, Hong Kong Island (`shared/place.json`). This chapter reads
+its **weather**: the 24 hours of Super Typhoon Saola, 12:00 HKT 1 Sep → 12:00 HKT 2 Sep 2023,
+as measured by fifteen Hong Kong Observatory anemometers around Victoria Harbour.
+
+The drawing language is the chapter's original one, kept on purpose: a labelled axonometric
+sheet (X01…X40 / Y01…Y20), walls that are **ruled surfaces** (nothing but straight lines)
+rendered as parallel / radial hatching, callouts, height datum, legend and title block. What changed is that every wall is now a real station and every number is
+real: over 12 s the real 24 h plays — walls grow with the gusts, turn with the wind like
+vanes, twist harder in gusty air, flare and lean with sustained wind, and fan into cyan when
+their district's rain gauges fill. Island stations are open (C-shaped) ribbons. The tags read
+`STATION / gust km/h · direction mean · rain mm` for the current 10 minutes; a quiet clock
+top-left gives time, cyclone signal and HKO pressure (with a hairline pressure trace); a north
+arrow and band labels orient the plan; the data credit sits bottom-left.
+
+**Palette & type — house style "Neon and typhoon"** (`shared/HOUSE_STYLE.md`; colours are
+imported from `shared/house-style.json`, nothing hard-coded). The sheet is **night**; ruling
+lines, edges and type are **paper** (parallel rulings as thin paper lines, ~50 %); grid and
+floor edges **storm**; radial (gusty / rainy) rulings **cyan** over a faint cyan-on-night wash —
+the chapter leans cyan as its data colour. **Magenta** is scarce: only the tallest wall (smoothed
+gust, held ≥ 30 min, 5 % hysteresis, ~10-frame dissolve on hand-over — 12 hand-overs in 24 h).
+**Amber** marks extremes: the top raw gust reading of each 10 min in its tag, the typhoon
+signal board, and the pressure minimum on the clock trace. Wall occluders stay opaque (tinted
+night, not translucent) so the painter's sort still hides what's behind. Type is **JetBrains
+Mono** (`shared/fonts/JetBrainsMono-VF.ttf`, loaded by `render.mjs` via resvg `font.fontFiles`
+with system fonts off — so if the file were missing, text would vanish rather than silently
+fall back), all uppercase, titles tracked 0.08 em. Station tags sit on a 72 % night plate and
+are lifted clear of each other by a greedy, front-to-back vertical nudge, smoothed over ±12
+frames so they glide instead of popping; band labels / north arrow fade where a tag covers them.
 
 - **Tech:** plain Node ES modules → SVG strings → `@resvg/resvg-js` (PNG) → FFmpeg (H.264).
   The exact same `src/*.js` runs in the browser preview (`index.html`).
-- **Only dependency:** `@resvg/resvg-js` (prebuilt native SVG rasteriser). No framework, no
-  geometry library — vector maths, curves, projection and sorting are all in `src/geometry.js`.
+- **Only dependency:** `@resvg/resvg-js`. Data fetching uses Node's built-in `fetch`.
 
+## Data
+
+| | |
+|---|---|
+| **Dataset** | HKO real-time open-data feeds, recovered as past snapshots from the **DATA.GOV.HK Historical Archive API** (`https://api.data.gov.hk/v1/historical-archive/`) |
+| **Feeds** | `https://data.weather.gov.hk/weatherAPI/hko_data/regional-weather/latest_10min_wind.csv` (10-min mean direction [8 points], mean speed, max gust, km/h) · `.../latest_1min_pressure.csv` (MSLP, hPa) · `https://rss.weather.gov.hk/rss/CurrentWeather.xml` (hourly bulletin: past-hour rainfall range by district, TC signal) |
+| **Window** | 12:00 HKT 1 Sep 2023 → 12:00 HKT 2 Sep 2023, 145 ten-minute slots; no missing wind/pressure slots for the 15 stations used except Tate's Cairn (3 slots, interpolated for motion, shown as "n/a" in tags); 25 hourly bulletins |
+| **Stations** | Central Pier, Star Ferry, North Point, Green Island, Wong Chuk Hang, Kai Tak, King's Park, Peng Chau, Cheung Chau, Lamma Island, Waglan Island, Tseung Kwan O, Sai Kung, Tate's Cairn, Sha Tin (wind); HK Observatory HQ (pressure). Coordinates: HKO *Tropical Cyclones in 2023*, Tables 1.2–1.3 (<https://www.hko.gov.hk/en/publica/tc/tc2023/table13.html>). Tsing Yi was dropped (83/145 slots N/A). |
+| **Licence** | DATA.GOV.HK Terms and Conditions of Use — free for commercial and non-commercial use with attribution; IP remains with the HKSAR Government / HKO; data provided "as is". |
+| **Credit on screen** | `DATA: HONG KONG OBSERVATORY / DATA.GOV.HK HISTORICAL ARCHIVE · 10-MIN WIND, MSLP, HOURLY DISTRICT RAINFALL · 1–2 SEP 2023` |
+| **Retrieved** | 2026-12-08; raw snapshots cached in `data/raw/` (1.9 MB), processed `data/hk-weather.json` (committed) |
+
+**Honest caveats.** Rainfall is not per station: each wall uses the *maximum* past-hour
+rainfall reported for its HKO district, step-held from the bulletin's issue time. The TC
+signal is the one stated in the latest hourly bulletin, so it can lag the real issue time by
+up to an hour. Direction is the feed's 8-point compass; Calm/Variable hold the previous
+direction. The archive snapshots feeds every few minutes; `fetch-data.mjs` walks the snapshot
+list until each slot's *content* timestamp matches the slot.
+
+**The plan is schematic** (stated on the sheet). The stations span ~28 × 24 km but those
+around Central sit < 2 km apart, so a true-scale plan crushes them into thin needles and
+leaves the sheet empty. Instead, like a transit diagram: three **latitude bands** (south side
+& islands < 22.26°N · harbour shores · Kowloon/NT ≥ 22.30°N) become three rows, +Y stays
+north, and within a row the real **west→east order** is kept (longitude mapped linearly, then
+relaxed in 1-D to ≥ 6.9 bays). `test/hk.test.js` checks band and order for every station.
+
+**Transform** (`scripts/make-hk.mjs`):
+
+| visual | data | rule |
+|---|---|---|
+| wall height | 10-min max gust | 1 height unit = 22 km/h (the datum is in km/h) |
+| rotation of the whole cell | 10-min mean direction | long axis points into the wind; bearings unwrapped so it never spins 360° |
+| twist (top vs floor) | gust factor G = gust ÷ mean | `16° + 40°·(G−1)`, clamped 14–64°, sign alternates per station |
+| top-ring flare + lean | 10-min mean speed | top ring scaled `1 + 0.25·mean/max`; shifted downwind by up to 12 % of the cell budget |
+| cyan (radial) share | district rainfall | threshold `0.82 − 0.28·min(rain/30 mm, 1)` on the original ruling-rotation score |
+| open C-ribbon | offshore station | Green Island, Peng Chau, Cheung Chau, Lamma, Waglan; gap on the lee side |
+| clock hairline | HKO MSLP | 1002 → 987 → 1001 hPa over the day |
+
+Motion values use [1 2 1] smoothing over 10-min slots and are lerped between slots; tags and
+clock always show the raw value of the current slot. Floor shape variety (superellipse
+exponents / Catmull-Rom) is formal, not data. The poster is the slot with the highest summed
+gust: 21:50 HKT 1 Sep (Signal No. 10, HKO 987.3 hPa).
+
+**Non-intersection.** Each cell's plan budget is half the distance to its nearest neighbour;
+`make-hk.mjs` bisects the floor radius against the *actual sampled geometry* of all 145 slots
+(rotation, flare, lean, twist) so the widest frame fits. `test/hk.test.js` re-checks all 360
+frames — the painter's sort stays valid.
+
+## Run / render
 ## Run / render
 
 ```bash
 cd projects/04-trusswall
 npm install
 
+node scripts/fetch-data.mjs                      # HKO archive → data/raw/ (cached) → data/hk-weather.json
+node scripts/fetch-data.mjs --offline            # re-process data/raw/ only (no network)
+node scripts/make-hk.mjs                         # hk-weather.json → data/cells-hk.json (default dataset)
+
 npm test                                          # node --test: projection + ruled-surface sampling
-node scripts/render.mjs                           # renders/04-trusswall.mp4 + poster .png/.svg
-node scripts/render.mjs --poster-only             # just the poster (frame 336)
+node scripts/render.mjs                           # renders/04-trusswall.mp4 + poster .png/.svg (cells-hk.json)
+node scripts/render.mjs --poster-only             # just the poster (data.posterFrame = 147)
+node scripts/render.mjs --data data/cells.json --out renders/04-trusswall-original.mp4   # original hand-placed field
 node scripts/render.mjs --data data/cells-dense.json --out renders/04-trusswall-dense.mp4
-node scripts/render.mjs --stills 60,150,336       # QA PNGs → renders/.frames/
+node scripts/render.mjs --stills 60,147,250       # QA PNGs → renders/.frames/
 node scripts/render.mjs --layers --scale 0.5 --frames 150 --start 120   # AE layer export
 node scripts/render.mjs --preset plan45           # 45° planometric instead of 30°/30° iso
 node scripts/serve.mjs                            # live preview → http://localhost:5174/
@@ -37,15 +113,15 @@ Outputs
 
 | file | what |
 |---|---|
-| `renders/04-trusswall.mp4` | 1920×1080, 30 fps, 12 s (360 f), H.264 yuv420p, CRF 15 |
-| `renders/04-trusswall-poster.png` | 1920×1080 still of frame 336 |
-| `renders/04-trusswall-poster.svg` | the same frame as a true vector drawing (~3 MB, open in Illustrator/Inkscape) |
+| `renders/04-trusswall.mp4` | 1920×1080, 30 fps, 12 s (360 f = the real 24 h), H.264 yuv420p, CRF 15 |
+| `renders/04-trusswall-poster.png` | 1920×1080 still of frame 147 (21:50 HKT, peak gusts) |
+| `renders/04-trusswall-poster.svg` | the same frame as a true vector drawing (open in Illustrator/Inkscape) |
 | `renders/layers/L0_grid … L3_labels/frame_00000.png` | transparent PNG sequences, 960×540, 150 f (source frames 120–269) |
 | `renders/layers/manifest.json` | layer contract for project 05 (`scale: 0.5`, `sourceFrameStart: 120`) |
 
-Layers (far → near): `L0_grid` (plan grid, flat tick labels, dashed footprints) ·
-`L1_walls_back` · `L2_walls_front` · `L3_labels` (sheet border, callouts, height datum,
-legend, title block). Walls are split at the depth of the plan centre; because the split is
+Layers (far → near): `L0_grid` (plan grid, flat tick labels, dashed footprints, band labels, north arrow) ·
+`L1_walls_back` · `L2_walls_front` · `L3_labels` (sheet border, callouts with real readings, height datum,
+clock / signal / pressure readout, legend, title block, data credit). Walls are split at the depth of the plan centre; because the split is
 taken from the *same* global depth-sorted list, `L1` under `L2` composites to exactly the
 main render.
 
@@ -57,11 +133,14 @@ src/geometry.js   vec3 / mat3, seeded RNG, superellipse + Catmull-Rom curves, pe
 src/svg.js        ~60-line SVG string builder (el, path, segments, text, doc, colour mix)
 src/scene.js      dataset prep, timeline, grid / walls / labels layers, painter's sort
 scripts/render.mjs   worker-thread pool → resvg → ffmpeg stdin; poster, stills, layers
-scripts/serve.mjs    zero-dep static server for index.html
+scripts/serve.mjs    zero-dep static server for index.html (also serves ../../shared/ at /shared/ for the palette json + font)
 scripts/make-dense.mjs  seeded generator for data/cells-dense.json
-data/cells.json         17 hand-placed cells     data/cells-dense.json   28 generated cells
+scripts/fetch-data.mjs  HKO feeds from the DATA.GOV.HK historical archive → data/raw/ → data/hk-weather.json
+scripts/make-hk.mjs     real data → data/cells-hk.json (cells + per-slot series + clock)
+data/hk-weather.json    processed observations (60 KB, committed)   data/raw/  cached snapshots
+data/cells-hk.json      15 station cells (default)   data/cells.json  17 hand-placed   data/cells-dense.json  28 generated
 index.html        live preview: frame scrubber, azimuth, twist ×, breath, dataset, density
-test/geometry.test.js   9 tests (node --test)
+test/geometry.test.js   10 tests · test/hk.test.js  4 tests (no overlap in any frame, gust fidelity, band/order geography, determinism)
 ```
 
 ## How it works
@@ -95,7 +174,7 @@ turns per unit of floor arc length (angle between neighbouring rulings ÷ their 
 a cylinder/cone it is ~0 (parallel field); where the surface twists it is large (rulings
 fan). That score, normalised per cell, plus a travelling Gaussian band (the "colour sweep")
 plus a little hash dither, is thresholded per ruling: above → cyan and drawn at double
-density (an interpolated half-ruling), below → pink.
+density (an interpolated half-ruling), below → parallel (paper; magenta on the strongest-gust wall).
 
 **5 · Axonometric projection matrix.** One 3×3 matrix per frame: `P = V · Rz(azimuth)`.
 For the orthographic presets
@@ -118,8 +197,8 @@ lays text flat on the plan: tick labels use an SVG `matrix(a b c d e f)` built f
 projected X and Y unit vectors.
 
 **6 · Painter's algorithm.** Each wall is diced into patches of `strip` rulings ×
-`bands` height bands. A patch is emitted as: a paper-coloured filled polygon (the occluder),
-then its pink / cyan hatch segments, then its edge curves (darker top edge, grey floor edge).
+`bands` height bands. A patch is emitted as: an opaque night-tinted filled polygon (the occluder),
+then its paper / cyan hatch segments, then its edge curves (paper or cyan top edge, storm floor edge).
 All patches of all cells are sorted by mean corner depth, far → near, and concatenated, so
 nearer ribbons paint over farther ones. Small patches keep the sort robust where walls of
 neighbouring cells interlock; it cannot resolve surfaces that actually *intersect*, so cell
@@ -127,7 +206,16 @@ sizes/flare in the data are chosen so neighbours never touch (the dense generato
 this by spacing). Each patch draws only its *own* rulings (the shared border ruling belongs
 to the next patch) so seams don't double up.
 
-**7 · Animation (12 s @ 30 fps).**
+**6b · Data clock (cells-hk.json).** A cell may carry a `series` (one value per 10-min slot
+for `h`, `rot`, `twist`, `topScale`, `shift`, `thr`). `slotOf(frame)` maps frame 0…359 onto
+slot 0…144; `cellAt(cell, slot)` lerps those values and returns an ordinary cell, so the
+ruled-surface, colour and painter's code is unchanged. Floor curve and ruling count N stay
+fixed (rotation doesn't change perimeter), which keeps the hatch from shimmering. In live mode
+the radial score is the original one; only its threshold comes from rainfall, and the
+travelling colour band and breathing are switched off — colour and twist come from the data.
+
+**7 · Animation (12 s @ 30 fps).** *(cells-hk: grid draws in over 1.8 s, walls rise ruling by ruling in a
+0.5–4.9 s wave while the 24 h clock already runs; same ±12.5° orbit.)*
 - 0–2.6 s: grid lines draw in with per-line staggered `stroke-dasharray = L` /
   `stroke-dashoffset = L·(1−ease(p))`, where L is the line's projected length that frame;
   tick labels fade in behind them; dashed footprints appear.

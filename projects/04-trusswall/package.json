@@ -5,12 +5,16 @@
   "type": "module",
   "description": "SUPERSTRUCTURE ch.04 - parametric trusswall ribbons, SVG generated in Node, rendered with resvg + FFmpeg",
   "scripts": {
+    "fetch": "node scripts/fetch-data.mjs",
+    "fetch:offline": "node scripts/fetch-data.mjs --offline",
+    "make-hk": "node scripts/make-hk.mjs",
     "render": "node scripts/render.mjs",
     "render:dense": "node scripts/render.mjs --data data/cells-dense.json",
     "poster": "node scripts/render.mjs --poster-only",
     "layers": "node scripts/render.mjs --layers --scale 0.5 --frames 150",
     "preview": "node scripts/serve.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "render:original": "node scripts/render.mjs --data data/cells.json --out renders/04-trusswall-original.mp4 --no-poster"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2"

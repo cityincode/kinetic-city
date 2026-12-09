@@ -216,6 +216,7 @@ export function buildCell(spec, defaults = {}, seed = 1) {
 //   twistRad    extra rotation of the top curve (base twist + breathing)
 //   rot         plan rotation of the whole cell; topRot  fixed extra rotation of the top curve
 //   gap         optional [t0, t1]: a slice of the perimeter left open (C-shaped ribbon)
+//   topScale    optional uniform scale of the top ring (animated flare); shift  world-space lean of the top ring
 // Returns { rulings: [{t, a:[x,y,0], b:[x,y,h]}], closed }
 export function sampleRulings(cell, N, twistRad = cell.twist * DEG) {
   const rot = (cell.rot || 0) * DEG;
@@ -223,7 +224,8 @@ export function sampleRulings(cell, N, twistRad = cell.twist * DEG) {
   const [sx, sy] = cell.shift || [0, 0];
   const cr = Math.cos(rot), sr = Math.sin(rot);
   const topRot = rot + (cell.topRot || 0) * DEG + twistRad;
-  const ct = Math.cos(topRot), st = Math.sin(topRot);
+  const ks = cell.topScale ?? 1; // extra per-frame flare of the top ring (data-driven)
+  const ct = Math.cos(topRot) * ks, st = Math.sin(topRot) * ks;
   const gap = cell.gap;
   const closed = !gap;
   const t0 = gap ? gap[1] : 0;

@@ -7,6 +7,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
+from shards import geo  # noqa: E402
 from shards import geometry as G  # noqa: E402
 from shards.camera import Camera, CameraTrack, ease_out_quart  # noqa: E402
 from shards.rng import make_rng  # noqa: E402
@@ -69,6 +70,64 @@ def test_ease_and_rng_are_deterministic():
     b = make_rng(7, "slabs", "L2_mid").random(5)
     c = make_rng(7, "slabs", "L3_near").random(5)
     assert np.array_equal(a, b) and not np.array_equal(a, c)
+
+
+ORIGIN = {"lon": 114.155, "lat": 22.2775}      # shared/place.json
+
+
+def test_local_projection_of_real_coordinates():
+    # the origin is (0, 0); one arc-minute north is 110540/60 m; east is scaled by cos(lat)
+    assert np.allclose(geo.lonlat_to_local(114.155, 22.2775, ORIGIN), [0, 0])
+    assert np.allclose(geo.lonlat_to_local(114.155, 22.2775 + 1 / 60, ORIGIN), [0, 110540 / 60])
+    e = geo.lonlat_to_local(114.155 + 0.01, 22.2775, ORIGIN)[0]
+    assert np.isclose(e, 0.01 * 111320 * math.cos(math.radians(22.2775)))
+    # the place bbox is ~3.1 km x 2.8 km
+    lo = geo.lonlat_to_local(114.140, 22.265, ORIGIN)
+    hi = geo.lonlat_to_local(114.170, 22.290, ORIGIN)
+    assert 3000 < hi[0] - lo[0] < 3200 and 2700 < hi[1] - lo[1] < 2800
+    # round trip
+    ll = geo.local_to_lonlat(*geo.lonlat_to_local(114.1588, 22.2850, ORIGIN), ORIGIN)
+    assert np.allclose(ll, [114.1588, 22.2850], atol=1e-9)
+
+
+def test_scene_axes_viewer_in_harbour_facing_south():
+    # Two IFC (east of origin, near the harbour) vs Victoria Peak (west, south)
+    ifc = geo.local_to_scene(*geo.lonlat_to_local(114.1588, 22.2850, ORIGIN), 412.0)
+    peak = geo.local_to_scene(*geo.lonlat_to_local(114.1455, 22.2759, ORIGIN), 552.0)
+    assert peak[0] > ifc[0]          # facing south, the (western) Peak is to the right
+    assert peak[2] > ifc[2]          # and further away than the waterfront
+    assert np.isclose(ifc[1], 412.0) and np.isclose(
+        geo.local_to_scene(0, 0, 100.0, vexag=1.5)[1], 150.0)
+
+
+def test_oriented_box_recovers_rotated_rectangle():
+    a = math.radians(30)
+    u, v = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+    pts = np.array([c + sx * 20 * u + sy * 5 * v for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+                    for c in [np.array([100.0, -50.0])]])
+    cx, cy, L, W, ang = geo.oriented_box(pts)
+    assert np.allclose([cx, cy, L, W], [100, -50, 40, 10], atol=1e-6)
+    assert np.isclose(math.degrees(ang), 30.0)
+
+
+def test_terrain_fall_line_points_downhill():
+    # a plane rising 0.5 m per metre to the south: downhill is north, slope atan(0.5)
+    xs, ys = np.arange(9) * 30.0, np.arange(9) * 30.0      # wide enough that edges do not bias the blur
+    Z = -0.5 * ys[:, None] + 0 * xs[None, :] + 100
+    T = G.Terrain({"step": 30, "x0": 0, "y0": 0, "nx": 9, "ny": 9,
+                   "z_dm": (Z * 10).round().astype(int).ravel().tolist()})
+    d, slope = T.fall(np.array([120.0]), np.array([120.0]))
+    assert np.allclose(d[0], [0, 1], atol=1e-6) and np.isclose(slope[0], math.atan(0.5))
+    assert np.isclose(T.z(45.0, 45.0), 100 - 22.5)
+
+
+def test_scene_slab_yaw_follows_footprint():
+    # a slab's long side must follow the footprint's long axis after the east/north -> scene flip
+    a = math.radians(30)
+    R = G.lean_basis(np.array([[0, 0, -1.0]]), np.array([0.0]), np.array([math.pi - a]))
+    long_axis = R[0][:, 0]                                  # local x = length
+    expect = geo.local_to_scene(math.cos(a), math.sin(a), 0.0)
+    assert np.allclose(np.abs(long_axis @ expect), 1.0)
 
 
 if __name__ == "__main__":

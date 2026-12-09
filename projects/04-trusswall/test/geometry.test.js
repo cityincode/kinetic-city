@@ -95,3 +95,10 @@ test('frames are deterministic', () => {
   const p1 = prepare(data), p2 = prepare(data);
   assert.equal(buildFrame(p1, 200).svg, buildFrame(p2, 200).svg);
 });
+
+test('topScale scales the top ring about the cell centre, floor stays put', () => {
+  const cell = G.buildCell({ c: [3, 4], r: [2, 2], h: 4, twist: 0 }, { flare: 1, exp: 2, noise: 0 }, 1);
+  const a = G.sampleRulings(cell, 8, 0).rulings, b = G.sampleRulings({ ...cell, topScale: 1.5 }, 8, 0).rulings;
+  close(a[0].a[0], b[0].a[0]);
+  close(b[0].b[0] - 3, (a[0].b[0] - 3) * 1.5, 1e-12);
+});

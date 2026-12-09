@@ -7,7 +7,7 @@ export const f = (n, d = 2) => {
   return Object.is(v, -0) ? '0' : String(v);
 };
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const attrs = (a = {}) =>

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import csvText from '../data/footfall.csv?raw';
 import { PAL, setLineResolution } from './materials.js';
-import { buildWorld, updateWorld } from './world.js';
+import { buildWorld, updateWorld, camAt, VIEW_HALF_H, FPS, FRAMES } from './world.js';
+import traffic from '../data/hk-traffic.json';
 import { Crowd } from './crowd.js';
-import { HUD } from './hud.js';
+import { HUD, loadHudFonts } from './hud.js';
 import { Footfall } from './footfall.js';
 
 // ---------------- config ----------------
@@ -12,9 +13,7 @@ const CAPTURE = q.has('capture');
 const SEED = Number(q.get('seed') ?? 20261208);
 const W = Number(q.get('w') ?? 1920), H = Number(q.get('h') ?? 1080);
 const SS = Number(q.get('ss') ?? (CAPTURE ? 2 : Math.min(2, devicePixelRatio)));
-export const FPS = 30, FRAMES = 360;        // 12 s
 const START_HOUR = 5;                       // the 24h day starts at 05:00
-const VIEW_HALF_H = 40;                     // ortho half-height in world units at zoom 1
 export const LAYER_NAMES = ['L0_ground', 'L1_decks', 'L2_crowd', 'L3_tubes_roofs', 'L4_hud'];
 
 // ---------------- renderer ----------------
@@ -24,7 +23,7 @@ renderer.setPixelRatio(SS);
 renderer.setSize(W, H, false);
 renderer.autoClear = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-const paper = new THREE.Color(PAL.paper);
+const ground = new THREE.Color(PAL.ground);
 setLineResolution(W * SS, H * SS);
 if (!CAPTURE) fitCanvas();
 
@@ -36,7 +35,8 @@ const world = buildWorld(SEED, layers);
 const crowd = new Crowd(world.agents);
 layers.L2_crowd.add(crowd.mesh);
 const footfall = new Footfall(csvText);
-const hud = new HUD(footfall);
+await loadHudFonts();                    // JetBrains Mono must be ready before Canvas2D draws
+const hud = new HUD(footfall, traffic, world);
 
 // ---------------- iso camera ----------------
 // True isometric: look down the (-1,-1,-1) diagonal. Elevation = atan(1/sqrt2) = 35.264 deg,
@@ -44,26 +44,24 @@ const hud = new HUD(footfall);
 const aspect = W / H;
 const camera = new THREE.OrthographicCamera(-VIEW_HALF_H * aspect, VIEW_HALF_H * aspect, VIEW_HALF_H, -VIEW_HALF_H, 1, 2000);
 const ISO = new THREE.Vector3(1, 1, 1).normalize();
-const T0 = new THREE.Vector3(-26, 0, 26), T1 = new THREE.Vector3(24, 9, -24);
-const target = new THREE.Vector3();
-const easeInOut = (p) => 0.5 - 0.5 * Math.cos(Math.PI * p);
+// The camera target follows the real escalator: from Queen's Road Central up to Mid-Levels.
 function updateCamera(t) {
-  const p = easeInOut(t / (FRAMES / FPS));
-  target.lerpVectors(T0, T1, p);
+  const { target, zoom } = camAt(t);
   camera.position.copy(target).addScaledVector(ISO, 600);
   camera.lookAt(target);
-  camera.zoom = 1.0 + 0.1 * p;              // slow push-in while panning/rising
+  camera.zoom = zoom;
   camera.updateProjectionMatrix();
 }
 
 // ---------------- frame-indexed state ----------------
 // Everything below is a pure function of the frame number n.
 let lastPeople = 0;
+const hourAt = (n) => (START_HOUR + (n / FRAMES) * 24) % 24;
 function setState(n) {
   const t = n / FPS;
-  const hour = (START_HOUR + (n / FRAMES) * 24) % 24;
+  const hour = hourAt(n);
   const dens = footfall.sample(hour);
-  updateWorld(world, t);
+  updateWorld(world, n, hourAt, (k) => footfall.sample(hourAt(k)));
   lastPeople = crowd.update(t, dens);
   updateCamera(t);
   hud.draw(hour, dens, lastPeople);
@@ -72,7 +70,7 @@ function setState(n) {
 
 function renderFrame(n) {
   const s = setState(n);
-  renderer.setClearColor(paper, 1);
+  renderer.setClearColor(ground, 1);
   renderer.clear();
   renderer.render(scene, camera);
   renderer.clearDepth();

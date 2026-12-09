@@ -4,22 +4,36 @@
 
 import * as G from './geometry.js';
 import * as S from './svg.js';
+import HOUSE from '../../../shared/house-style.json' with { type: 'json' };
 
 export const W = 1920;
 export const H = 1080;
 export const FPS = 30;
 export const FRAMES = 360; // 12 s
 
-export const PALETTE = {
-  paper: '#F4F1EA',
-  ink: '#111111',
-  pink: '#E7A1C3',
-  cyan: '#6FD3F0',
-  grid: '#B9B9B9',
+// House style "Neon and typhoon" (shared/house-style.json): the drawing sheet becomes night.
+// night = ground · paper = linework & type · storm = grid/secondary rulings · cyan = data
+// (radial rulings) · magenta = the strongest-gust ribbon of the current 10 min (scarce) ·
+// amber = extremes (its gust reading, the signal board, the pressure minimum).
+export const PALETTE = { ...HOUSE.palette, ...HOUSE.tints };
+const C = PALETTE;
+export const FONT_FAMILY = HOUSE.type.latin; // 'JetBrains Mono' — render.mjs loads shared/fonts/JetBrainsMono-VF.ttf
+const FONT = `'${FONT_FAMILY}', monospace`;
+// derived tones (all mixed from house colours; opaque so the painter's occlusion still works)
+const T = {
+  wall: S.mix(C.night, C.cyan, 0.07),        // occluder fill: a faint cyan wash over night
+  wallM: S.mix(C.night, C.magenta, 0.13),    // occluder fill of the strongest-gust ribbon
+  par: S.mix(C.night, C.paper, 0.52),        // parallel rulings: thin paper lines
+  edge: S.mix(C.night, C.paper, 0.85),       // top edge of a parallel strip
+  edgeC: S.mix(C.cyan, C.paper, 0.25),       // top edge of a radial strip
+  floor: C.storm,
+  grid: S.mix(C.night, C.storm, 0.55),
+  gridM: C.storm,
+  gridB: C.storm_hi,
+  tick: C.storm_hi,
+  dim: S.mix(C.night, C.paper, 0.7),         // secondary type (paper at ~70 %)
 };
-const PINK_EDGE = S.mix(PALETTE.pink, PALETTE.ink, 0.42);
-const CYAN_EDGE = S.mix(PALETTE.cyan, '#0b3550', 0.5);
-const FONT = 'Arial, Helvetica, sans-serif';
+const TRACK = 0.08; // em — house title tracking
 
 export const LAYERS = [
   { name: 'L0_grid', depth: 0.0 },
@@ -30,18 +44,20 @@ export const LAYERS = [
 
 // One stylesheet instead of thousands of repeated attributes (resvg supports simple class CSS).
 const STYLE = `<style>
-.f{fill:${PALETTE.paper};stroke:${PALETTE.paper};stroke-width:.5;stroke-linejoin:round}
-.hp{fill:none;stroke:${PALETTE.pink};stroke-width:.62}
-.hc{fill:none;stroke:${PALETTE.cyan};stroke-width:.55}
-.ep{fill:none;stroke:${PINK_EDGE};stroke-width:1;stroke-linecap:round}
-.ec{fill:none;stroke:${CYAN_EDGE};stroke-width:1;stroke-linecap:round}
-.eb{fill:none;stroke:#7d7479;stroke-width:.6}
-.gl{fill:none;stroke:${PALETTE.grid};stroke-width:.5}
-.gm{fill:none;stroke:#9a9a9a;stroke-width:.75}
-.gb{fill:none;stroke:${PALETTE.ink};stroke-width:1.3}
-.fp{fill:none;stroke:#8f8f8f;stroke-width:.6;stroke-dasharray:3 3}
-.tk{font-family:${FONT};fill:#6d6d6d}
-.lb{font-family:${FONT};fill:${PALETTE.ink}}
+.f{fill:${T.wall};stroke:${T.wall};stroke-width:.5;stroke-linejoin:round}
+.hp{fill:none;stroke:${T.par};stroke-width:.6}
+.hc{fill:none;stroke:${C.cyan};stroke-width:.55}
+.ep{fill:none;stroke:${T.edge};stroke-width:.9;stroke-linecap:round}
+.ec{fill:none;stroke:${T.edgeC};stroke-width:1;stroke-linecap:round}
+.eb{fill:none;stroke:${T.floor};stroke-width:.6}
+.gl{fill:none;stroke:${T.grid};stroke-width:.5}
+.gm{fill:none;stroke:${T.gridM};stroke-width:.75}
+.gb{fill:none;stroke:${T.gridB};stroke-width:1.2}
+.fp{fill:none;stroke:${C.storm_hi};stroke-width:.6;stroke-dasharray:3 3}
+.tk{font-family:${FONT};fill:${T.tick}}
+.lb{font-family:${FONT};fill:${C.paper}}
+.dm{font-family:${FONT};fill:${T.dim}}
+.am{font-family:${FONT};fill:${C.amber}}
 </style>`;
 
 // ------------------------------------------------------------------ dataset preparation
@@ -66,13 +82,69 @@ export function prepare(data) {
   const rand = G.rng(data.seed);
   const span = data.grid.nx + data.grid.ny;
   cells.forEach((c) => (c.order = G.clamp((c.c[0] + c.c[1] * 0.9) / span + (rand() - 0.5) * 0.12)));
-  const maxH = Math.max(...cells.map((c) => c.h));
-  return { data, cells, K, maxH, fit: new Map() };
+  const maxH = Math.max(...cells.map((c) => (c.series ? Math.max(...c.series.h) : c.h)));
+  const slots = data.clock ? data.clock.times.length : 0;
+  // lead[s]: the station with the highest RAW gust reading of 10-min slot s — its tag reads in
+  // amber. Exact ties keep the previous holder; missing readings (null) never lead.
+  const lead = [];
+  if (slots && cells.every((c) => c.series)) {
+    const g = (c, s) => (c.read ? c.read.gust[s] ?? -1 : c.series.h[s]);
+    let cur = -1;
+    for (let s = 0; s < slots; s++) {
+      let best = cur < 0 ? 0 : cur;
+      cells.forEach((c, i) => { if (g(c, s) > g(cells[best], s)) best = i; });
+      lead.push((cur = best));
+    }
+  }
+  // ribbon[s]: the held magenta ribbon (see leadWeight)
+  const ribbon = [];
+  if (lead.length) {
+    let cur = -1, since = 0;
+    for (let s = 0; s < slots; s++) {
+      let best = 0;
+      cells.forEach((c, i) => { if (c.series.h[s] > cells[best].series.h[s]) best = i; });
+      if (cur < 0 || (since >= 3 && best !== cur && cells[best].series.h[s] > cells[cur].series.h[s] * 1.05)) { cur = best; since = 0; }
+      since++;
+      ribbon.push(cur);
+    }
+  }
+  return { data, cells, K, maxH, slots, lead, ribbon, fit: new Map(), tags: new Map() };
 }
+
+// 0…1 magenta weight of cell i at fractional slot s. The magenta ribbon is the tallest wall
+// (smoothed gust), held: a challenger must be 5 % taller and the holder keeps it ≥ 3 slots
+// (30 min) — 12 hand-overs in the 24 h instead of ~50 blinks between near-tied stations
+// (Tate's Cairn / Cheung Chau trade the raw lead almost every 10 min overnight). The weight
+// is the share of ±2 slots held, so a hand-over is a ~10-frame dissolve.
+const LEAD_WIN = 2, LEAD_N = 11;
+export function leadWeight(prep, i, s) {
+  if (!prep.ribbon.length) return 0;
+  let w = 0;
+  for (let k = 0; k < LEAD_N; k++) {
+    const j = Math.round(G.clamp(s - LEAD_WIN + (2 * LEAD_WIN * k) / (LEAD_N - 1), 0, prep.slots - 1));
+    w += prep.ribbon[j] === i ? 1 : 0;
+  }
+  return w / LEAD_N;
+}
+
+// ------------------------------------------------------------------ data clock
+// Cells with a `series` (generated by scripts/make-hk.mjs from real observations) change shape
+// over time. `s` is a fractional 10-min slot index; values are lerped between neighbouring slots
+// (angles are pre-unwrapped in the data, so a plain lerp is continuous).
+const at = (arr, s) => {
+  const i = Math.min(arr.length - 1, Math.floor(s)), j = Math.min(arr.length - 1, i + 1), u = s - Math.floor(s);
+  return Array.isArray(arr[i]) ? arr[i].map((v, k) => G.lerp(v, arr[j][k], u)) : G.lerp(arr[i], arr[j], u);
+};
+export function cellAt(cell, s) {
+  const S = cell.series;
+  if (!S) return cell;
+  return { ...cell, h: at(S.h, s), rot: at(S.rot, s), twist: at(S.twist, s), topScale: at(S.topScale, s), shift: at(S.shift, s), thr: at(S.thr, s) };
+}
+export const slotOf = (prep, frame) => (prep.slots ? G.clamp(frame / (FRAMES - 1)) * (prep.slots - 1) : 0);
 
 // Fixed framing for the whole animation: union of projected bounds over the orbit range,
 // so the camera never "breathes" in scale.
-function framing(prep, preset) {
+export function framing(prep, preset) {
   const key = preset;
   if (prep.fit.has(key)) return prep.fit.get(key);
   const { data, cells } = prep;
@@ -82,8 +154,14 @@ function framing(prep, preset) {
   const pts = [[-3, -2.5, 0], [nx + 1, -2.5, 0], [nx + 1, ny + 1, 0], [-3, ny + 1, 0]];
   for (const c of cells)
     for (let k = 0; k < 16; k++) {
-      const p = c.topCurve(k / 16);
-      pts.push([c.c[0] + p[0], c.c[1] + p[1], c.h]);
+      if (c.extent) {
+        // animated cell: bound it by its plan budget circle at its tallest
+        const a = (k / 16) * G.TAU, hm = Math.max(...c.series.h);
+        pts.push([c.c[0] + c.extent * Math.cos(a), c.c[1] + c.extent * Math.sin(a), hm]);
+      } else {
+        const p = c.topCurve(k / 16);
+        pts.push([c.c[0] + p[0], c.c[1] + p[1], c.h]);
+      }
     }
   for (let a = -0.5; a <= 0.5001; a += 0.1) {
     const P = G.makeProjector({ preset, azimuth: (v.azimuth + v.orbit * a) * G.DEG, s: 1 });
@@ -109,12 +187,15 @@ export function timeline(prep, frame, o = {}) {
   const az = o.azimuth ?? v.azimuth + v.orbit * (G.easeInOutCubic(t / T) - 0.5);
   const period = hatch.breathPeriod || 6;
   const breath = (o.breath ?? hatch.breath ?? 8) * Math.sin((t / period) * G.TAU) * G.smoothstep(0, 2.5, t);
+  // with a data clock the 24 h plays across the whole clip, so the walls must be up early
+  const live = prep.slots > 0;
   return {
-    t, T, az,
-    grid: G.clamp(t / 2.6),
+    t, T, az, live,
+    slot: slotOf(prep, frame),
+    grid: G.clamp(t / (live ? 1.8 : 2.6)),
     title: G.smoothstep(0.3, 1.4, t),
-    cellStart: (c) => 1.5 + c.order * 4.4,
-    cellDur: 3.0,
+    cellStart: (c) => (live ? 0.5 + c.order * 2.2 : 1.5 + c.order * 4.4),
+    cellDur: live ? 2.2 : 3.0,
     breath,
     twistScale: o.twistScale ?? 1,
     sweep: G.lerp(-14, prep.data.grid.nx * 1.6 + 10, t / T), // colour-field band position
@@ -137,7 +218,9 @@ export function buildFrame(prep, frame, opts = {}) {
   // depth that splits walls into back / front layers: plan centre at mid height
   const split = P([data.grid.nx / 2, data.grid.ny / 2, prep.maxH * 0.4])[2];
 
-  if (want('L0_grid')) parts.push(gridLayer(prep, P, tl));
+  // station tags (with collision lift) are needed by L3 and, to fade plan lettering they cover, by L0
+  const tags = want('L0_grid') || want('L3_labels') ? placedTags(prep, P, tl, frame, { ...opts, preset }) : [];
+  if (want('L0_grid')) parts.push(gridLayer(prep, P, tl, tags));
   if (want('L1_walls_back') || want('L2_walls_front')) {
     const items = wallItems(prep, P, tl);
     items.sort((a, b) => b.depth - a.depth); // painter: far first
@@ -146,17 +229,17 @@ export function buildFrame(prep, frame, opts = {}) {
     if (want('L1_walls_back')) parts.push(S.g({ id: 'L1_walls_back' }, back));
     if (want('L2_walls_front')) parts.push(S.g({ id: 'L2_walls_front' }, front));
   }
-  if (want('L3_labels')) parts.push(labelLayer(prep, P, tl));
+  if (want('L3_labels')) parts.push(labelLayer(prep, P, tl, tags));
 
   const inner = parts.join('');
   return {
     inner,
-    svg: S.doc(W, H, inner, { background: opts.layer ? null : PALETTE.paper }),
+    svg: S.doc(W, H, inner, { background: opts.layer ? null : C.night }),
   };
 }
 
 // ------------------------------------------------------------------ L0: plan grid
-function gridLayer(prep, P, tl) {
+function gridLayer(prep, P, tl, tags = []) {
   const { nx, ny } = prep.data.grid;
   const out = [];
   const ext = 0.9; // grid lines overshoot the boundary like drafting construction lines
@@ -208,13 +291,49 @@ function gridLayer(prep, P, tl) {
   const fpA = G.smoothstep(0.7, 1, tl.grid);
   if (fpA > 0) {
     const fp = [];
-    for (const c of prep.cells) {
+    for (const c0 of prep.cells) {
+      const c = cellAt(c0, tl.slot);
       const { rulings } = G.sampleRulings(c, 64, 0);
       fp.push(S.pathD(rulings.map((r) => P(r.a)), !c.gap));
     }
     out.push(S.path(fp.join(''), { class: 'fp', opacity: S.f(fpA) }));
   }
+  if (tl.live) out.push(placeLayer(prep, P, tl, flat, tags));
   return S.g({ id: 'L0_grid' }, out);
+}
+
+// Orientation on the plan: a north arrow and the three latitude bands of the schematic plan
+// (see scripts/make-hk.mjs), lettered flat beyond X40 like the grid's own tick labels.
+// Where a station tag sits on top of one of these (band label or north arrow), that piece
+// fades out in proportion to how much of it is covered — continuous, so it never blinks.
+function placeLayer(prep, P, tl, flat, tags = []) {
+  const { place } = prep.data;
+  const a = G.smoothstep(0.5, 1, tl.grid);
+  if (a <= 0 || !place) return '';
+  const out = [];
+  const { nx, ny } = prep.data.grid;
+  const obs = planMarks(prep, P);
+  const vis = obs.map((o) => {
+    let cover = 0;
+    for (const t of tags) cover = Math.max(cover, t.done * overlapFrac(o, t.placed, TAG.pad));
+    return S.f(1 - G.smoothstep(0, 0.2, cover));
+  });
+  (place.bands || []).forEach((b, k) => {
+    out.push(S.text({ class: 'tk', 'font-size': 1, 'letter-spacing': 0.08, transform: flat([nx + 0.9, b.y - 0.15, 0], 0.34), opacity: vis[k] }, b.text));
+  });
+  const nb = [nx + 2.4, ny - 0.6, 0];
+  const n0 = P(nb), n1 = P([nb[0], nb[1] + 2.2, 0]), nl = P([nb[0] - 0.42, nb[1] + 1.35, 0]), nr = P([nb[0] + 0.42, nb[1] + 1.35, 0]);
+  out.push(S.g({ opacity: vis[vis.length - 1] },
+    S.path(S.pathD([n0, n1]) + S.pathD([nl, n1, nr]), { fill: 'none', stroke: C.paper, 'stroke-width': 1 }),
+    S.text({ class: 'lb', 'font-size': 1, 'text-anchor': 'middle', transform: flat([nb[0] + 0.25, nb[1] + 2.6, 0], 0.62) }, 'N')));
+  return S.g({ opacity: S.f(a) }, out);
+}
+
+// fraction of box o covered by box b grown by pad
+function overlapFrac(o, b, pad = 0) {
+  const w = Math.min(o.x1, b.x1 + pad) - Math.max(o.x0, b.x0 - pad);
+  const h = Math.min(o.y1, b.y1 + pad) - Math.max(o.y0, b.y0 - pad);
+  return w > 0 && h > 0 ? (w * h) / ((o.x1 - o.x0) * (o.y1 - o.y0)) : 0;
 }
 
 // ------------------------------------------------------------------ L1/L2: ruled walls
@@ -226,15 +345,24 @@ function wallItems(prep, P, tl) {
   const M = hatch.bands || 4;
   const thr = hatch.radialThreshold ?? 0.6;
   const items = [];
-  prep.cells.forEach((cell, ci) => {
-    const g = G.clamp((tl.t - tl.cellStart(cell)) / tl.cellDur);
+  prep.cells.forEach((cell0, ci) => {
+    const g = G.clamp((tl.t - tl.cellStart(cell0)) / tl.cellDur);
     if (g <= 0) return;
+    const cell = cellAt(cell0, tl.slot);
     const sign = Math.sign(cell.twist) || 1;
     const twist = (cell.twist * tl.twistScale + tl.breath * sign) * G.DEG;
     const { rulings, closed } = G.sampleRulings(cell, cell.N, twist);
     const n = rulings.length;
     const rot = G.rulingRotation(rulings, closed);
     const rmax = Math.max(...rot) || 1;
+    const cthr = cell.thr ?? thr; // live data: district rainfall lowers the threshold → more cyan
+    const bandK = tl.live ? 0 : 0.55; // live data: no decorative colour sweep
+    // strongest gust of this 10 min → its parallel rulings, fill and top edge turn magenta
+    // (inline style beats the class colour; radial/rain rulings stay cyan)
+    const wM = tl.live ? leadWeight(prep, ci, tl.slot) : 0;
+    const stF = wM > 0 ? `fill:${S.mix(T.wall, T.wallM, wM)};stroke:${S.mix(T.wall, T.wallM, wM)}` : undefined;
+    const stP = wM > 0 ? `stroke:${S.mix(T.par, C.magenta, wM)};stroke-width:${S.f(0.6 + 0.15 * wM)}` : undefined;
+    const stE = wM > 0 ? `stroke:${S.mix(T.edge, C.magenta, wM)};stroke-width:${S.f(0.9 + 0.5 * wM)}` : undefined;
 
     // per-ruling growth: a rising front that travels around the perimeter
     const spread = 1.1;
@@ -244,8 +372,8 @@ function wallItems(prep, P, tl) {
     const radial = rulings.map((r, j) => {
       const u = r.a[0] + r.a[1] * 0.6;
       const band = Math.exp(-((u - tl.sweep) ** 2) / 14);
-      const score = Math.pow(rot[j] / rmax, 1.4) + band * 0.55 + (G.hash01(ci * 100003 + j) - 0.5) * 0.14;
-      return score > thr;
+      const score = Math.pow(rot[j] / rmax, 1.4) + band * bandK + (G.hash01(ci * 100003 + j) - 0.5) * 0.14;
+      return score > cthr;
     });
 
     const tops = rulings.map((r, j) => P(G.vlerp(r.a, r.b, grow[j])));
@@ -292,14 +420,14 @@ function wallItems(prep, P, tl) {
             }
           } else pink.push([at(j, v0), at(j, v1)]);
         }
-        const parts = [S.path(S.pathD(poly, true), { class: 'f' })];
-        if (pink.length) parts.push(S.path(S.segmentsD(pink), { class: 'hp' }));
+        const parts = [S.path(S.pathD(poly, true), { class: 'f', style: stF })];
+        if (pink.length) parts.push(S.path(S.segmentsD(pink), { class: 'hp', style: stP }));
         if (cyan.length) parts.push(S.path(S.segmentsD(cyan), { class: 'hc' }));
-        if (b === M - 1) parts.push(S.path(S.pathD(idx.map((j) => tops[j])), { class: isCyan ? 'ec' : 'ep' }));
+        if (b === M - 1) parts.push(S.path(S.pathD(idx.map((j) => tops[j])), { class: isCyan ? 'ec' : 'ep', style: isCyan ? undefined : stE }));
         if (b === 0) parts.push(S.path(S.pathD(idx.map((j) => bots[j])), { class: 'eb' }));
         if (!closed && (iA === 0 || iB === n - 1)) {
           const e = iA === 0 ? iA : iB;
-          parts.push(S.path(S.pathD([at(e, v0), at(e, v1)]), { class: 'ep' }));
+          parts.push(S.path(S.pathD([at(e, v0), at(e, v1)]), { class: 'ep', style: stE }));
         }
         // depth of the patch: mean of its four corners
         const depth = (at(iA, v0)[2] + at(iB, v0)[2] + at(iA, v1)[2] + at(iB, v1)[2]) / 4;
@@ -307,64 +435,205 @@ function wallItems(prep, P, tl) {
       }
     }
   });
+
   return items;
 }
 
 // ------------------------------------------------------------------ L3: annotation & sheet
-function labelLayer(prep, P, tl) {
+// Type is JetBrains Mono (monospace, advance 0.6 em), so text widths are known exactly —
+// that is what the tag collision pass below relies on.
+const ADV = 0.6;
+const textW = (str, fs, ls = 0) => [...str].length * (ADV * fs + ls);
+const TAG = { head: 10.5, sub: 9, headLs: 10.5 * TRACK, subLs: 0.3, pad: 4 };
+const AB = { North: 'N', Northeast: 'NE', East: 'E', Southeast: 'SE', South: 'S', Southwest: 'SW', West: 'W', Northwest: 'NW' };
+
+// Content and natural (un-nudged) geometry of every visible station tag at one frame.
+export function tagSpecs(prep, P, tl) {
+  const slotI = Math.round(tl.slot);
+  const specs = [];
+  prep.cells.forEach((c0, i) => {
+    const done = G.smoothstep(0.85, 1.25, (tl.t - tl.cellStart(c0)) / tl.cellDur);
+    if (done <= 0) return;
+    const c = cellAt(c0, tl.slot);
+    const top = P([c.c[0], c.c[1], c.h]);
+    const len = 26 + 26 * done;
+    let head = c.id, sub = [`+${(c.h * 1.2).toFixed(1)}M  τ${Math.round(c.twist)}°`, '', ''];
+    if (c.read) {
+      const R = c.read, n = (x, w) => (x == null ? 'n/a' : String(x)).toUpperCase().padStart(w);
+      head = c.name.toUpperCase();
+      // gust · mean direction & speed · district rain — fixed-width fields (mono), so a tag
+      // keeps its width from slot to slot and the layout below doesn't twitch
+      const dir = (AB[R.dir[slotI]] ?? R.dir[slotI] ?? '–').toUpperCase();
+      sub = ['', n(R.gust[slotI], 3), ` KM/H  ${dir.padEnd(2)} ${n(R.mean[slotI], 3)}  ${n(R.rain[slotI], 2)}MM`];
+    }
+    const sx = c.callout === 'left' ? -1 : 1, tx = top[0] + 13 * sx;
+    const w = Math.max(textW(head, TAG.head, TAG.headLs), textW(sub.join(''), TAG.sub, TAG.subLs));
+    const x0 = sx > 0 ? tx - 3 : tx - w - 3;
+    const hy = top[1] - len - 8;
+    // placement rank: screen depth of the floor centre (front walls' tags are placed first,
+    // tags of walls behind them lift) — tied to the plan, so it doesn't swap as gusts change
+    const rank = P([c.c[0], c.c[1], 0])[1];
+    specs.push({ i, c, done, top, len, head, sub, sx, tx, rank, box: { x0, x1: x0 + w + 6, y0: hy - TAG.head * 0.8 - 2, y1: hy + 12 + 3 } });
+  });
+  return specs;
+}
+
+// Plan lettering a tag may cover: the flat band labels and the north arrow (same world
+// positions as placeLayer), as screen-space boxes of their projected corners. Tags don't
+// dodge these (jumping a tag over a fixed mark looks worse than it helps); placeLayer fades
+// whichever mark a tag currently sits on.
+function planMarks(prep, P) {
+  const { place } = prep.data;
+  if (!place) return [];
+  const { nx, ny } = prep.data.grid;
+  const box = (pts) => {
+    const q = pts.map((p) => P([p[0], p[1], 0]));
+    const xs = q.map((v) => v[0]), ys = q.map((v) => v[1]);
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  };
+  const out = (place.bands || []).map((b) => {
+    const x0 = nx + 0.9, y0 = b.y - 0.15, L = b.text.length * (ADV + 0.08) * 0.34;
+    return box([[x0, y0 - 0.08], [x0 + L, y0 - 0.08], [x0, y0 + 0.28], [x0 + L, y0 + 0.28]]);
+  });
+  const nb = [nx + 2.4, ny - 0.6];
+  out.push(box([[nb[0] - 0.5, nb[1]], [nb[0] + 0.6, nb[1]], [nb[0] - 0.5, nb[1] + 2.9], [nb[0] + 0.6, nb[1] + 2.9]]));
+  return out;
+}
+
+// Greedy vertical nudge: tags are placed front-to-back (nearest wall first, ties by index);
+// a tag that overlaps an already-placed one is lifted just clear of it, and its leader lengthens.
+function nudgeRaw(specs) {
+  const order = [...specs].sort((a, b) => b.rank - a.rank || a.i - b.i);
+  const placed = [], dy = new Map(), pad = TAG.pad;
+  for (const s of order) {
+    const b = s.box;
+    let d = 0;
+    for (let it = 0; it < 32; it++) {
+      let moved = false;
+      for (const p of placed)
+        if (b.x0 < p.x1 + pad && b.x1 + pad > p.x0 && b.y0 - d < p.y1 + pad && b.y1 - d + pad > p.y0) {
+          d = b.y1 - p.y0 + pad;
+          moved = true;
+        }
+      if (!moved) break;
+    }
+    dy.set(s.i, d);
+    placed.push({ x0: b.x0, x1: b.x1, y0: b.y0 - d, y1: b.y1 - d });
+  }
+  return dy;
+}
+
+// Per-frame nudges are a pure function of the frame. To keep them from flickering when an
+// overlap comes and goes between 10-min slots, each tag's lift is (1) dilated: the max over
+// ±12 frames of the raw lift, held flat for ±4 frames and tapering linearly beyond, then
+// (2) box-averaged over ±4 frames. The plateau makes the result ≥ the raw lift at every
+// frame (no overlap is left unresolved), the taper and average turn pops into ~0.3 s glides.
+const TAG_HOLD = 4, TAG_FALL = 8;
+export function tagOffsets(prep, frame, opts) {
+  const fit = framing(prep, opts.preset);
+  const raw = (f) => {
+    const key = `${f}|${opts.azimuth ?? ''}|${opts.preset}`;
+    let m = prep.tags.get(key);
+    if (!m) {
+      const tl = timeline(prep, f, opts);
+      const P = G.makeProjector({ preset: opts.preset, azimuth: tl.az * G.DEG, ...fit });
+      m = nudgeRaw(tagSpecs(prep, P, tl));
+      if (prep.tags.size > 4000) prep.tags.clear();
+      prep.tags.set(key, m);
+    }
+    return m;
+  };
+  const clampF = (f) => Math.max(0, Math.min(FRAMES - 1, f));
+  const R = TAG_HOLD + TAG_FALL;
+  const dilated = (f) => {
+    const m = new Map();
+    for (let k = -R; k <= R; k++) {
+      const w = Math.abs(k) <= TAG_HOLD ? 1 : 1 - (Math.abs(k) - TAG_HOLD) / (TAG_FALL + 1);
+      for (const [i, d] of raw(clampF(f + k))) m.set(i, Math.max(m.get(i) ?? 0, d * w));
+    }
+    return m;
+  };
+  const out = new Map(), n = 2 * TAG_HOLD + 1;
+  for (let k = -TAG_HOLD; k <= TAG_HOLD; k++)
+    for (const [i, d] of dilated(clampF(frame + k))) out.set(i, (out.get(i) ?? 0) + d / n);
+  return out;
+}
+
+// Tags for this frame with their smoothed lift applied: { ...spec, lift, placed: box }.
+function placedTags(prep, P, tl, frame, opts) {
+  const off = tagOffsets(prep, frame, opts);
+  return tagSpecs(prep, P, tl).map((s) => {
+    const lift = off.get(s.i) ?? 0;
+    return { ...s, lift, placed: { x0: s.box.x0, x1: s.box.x1, y0: s.box.y0 - lift, y1: s.box.y1 - lift } };
+  });
+}
+
+function labelLayer(prep, P, tl, tags) {
   const out = [];
   const a = tl.title;
   // sheet border
-  out.push(S.rect(26, 26, W - 52, H - 52, { fill: 'none', stroke: PALETTE.ink, 'stroke-width': 0.8, opacity: S.f(a) }));
-  out.push(S.rect(32, 32, W - 64, H - 64, { fill: 'none', stroke: PALETTE.ink, 'stroke-width': 0.35, opacity: S.f(a * 0.8) }));
+  out.push(S.rect(26, 26, W - 52, H - 52, { fill: 'none', stroke: C.storm, 'stroke-width': 0.8, opacity: S.f(a) }));
+  out.push(S.rect(32, 32, W - 64, H - 64, { fill: 'none', stroke: C.storm, 'stroke-width': 0.35, opacity: S.f(a * 0.8) }));
 
-  // cell callouts: leader from the highest point of each finished cell
-  for (const c of prep.cells) {
-    const done = G.smoothstep(0.85, 1.25, (tl.t - tl.cellStart(c)) / tl.cellDur);
-    if (done <= 0) continue;
-    const top = P([c.c[0], c.c[1], c.h]);
-    const len = 26 + 26 * done;
-    out.push(S.el('g', { opacity: S.f(done * 0.85) },
-      S.path(S.pathD([[top[0], top[1] - 6], [top[0], top[1] - len], [top[0] + 10, top[1] - len - 8]]), { fill: 'none', stroke: PALETTE.ink, 'stroke-width': 0.6 }),
-      S.el('circle', { cx: S.f(top[0]), cy: S.f(top[1] - 6), r: 1.6, fill: PALETTE.ink }),
-      S.text({ class: 'lb', x: S.f(top[0] + 13), y: S.f(top[1] - len - 8), 'font-size': 10, 'letter-spacing': 0.8 }, `${c.id}`),
-      S.text({ class: 'lb', x: S.f(top[0] + 13), y: S.f(top[1] - len + 4), 'font-size': 8.5, fill: '#666' }, `+${(c.h * 1.2).toFixed(1)}m  τ${Math.round(c.twist)}°`),
+  // station tags: leader from the highest point of each finished cell, lifted clear of
+  // neighbouring tags. Live data: the actual readings for the current 10-min slot (no smoothing);
+  // the strongest-gust station's gust reads in amber.
+  for (const s of tags) {
+    const { top, sx, tx } = s;
+    const len = s.len + s.lift;
+    const anc = sx < 0 ? 'end' : 'start';
+    const hot = tl.live && prep.lead[Math.round(tl.slot)] === s.i; // same slot as the reading shown
+    const [pre, gust, post] = s.sub;
+    const b = s.placed;
+    out.push(S.el('g', { opacity: S.f(s.done * 0.95) },
+      // night plate behind the type so it reads over dense hatching
+      S.rect(S.f(b.x0), S.f(b.y0), S.f(b.x1 - b.x0), S.f(b.y1 - b.y0), { fill: C.night, opacity: 0.72 }),
+      S.path(S.pathD([[top[0], top[1] - 6], [top[0], top[1] - len], [top[0] + 10 * sx, top[1] - len - 8]]), { fill: 'none', stroke: T.dim, 'stroke-width': 0.6 }),
+      S.el('circle', { cx: S.f(top[0]), cy: S.f(top[1] - 6), r: 1.6, fill: hot ? C.magenta : C.paper }),
+      S.text({ class: 'lb', x: S.f(tx), y: S.f(top[1] - len - 8), 'font-size': TAG.head, 'letter-spacing': S.f(TAG.headLs), 'text-anchor': anc }, s.head),
+      `<text class="dm" x="${S.f(tx)}" y="${S.f(top[1] - len + 4)}" font-size="${TAG.sub}" letter-spacing="${TAG.subLs}" text-anchor="${anc}" xml:space="preserve">` +
+        `${S.esc(pre)}<tspan class="${hot ? 'am' : 'dm'}">${S.esc(gust)}</tspan>${S.esc(post)}</text>`,
     ));
   }
 
-  // height datum at the X01/Y01 corner
+  // height datum beyond the X-max/Y01 corner. Live data: heights are gust speed (grid.gustPerUnit km/h per unit).
   const datA = G.smoothstep(1.2, 2.4, tl.t);
   if (datA > 0) {
     const base = [prep.data.grid.nx + 1.8, -1.2, 0];
     const lv = Math.ceil(prep.maxH);
     const A = P(base), B = P([base[0], base[1], lv * datA]);
-    const d = [S.path(S.pathD([A, B]), { fill: 'none', stroke: PALETTE.ink, 'stroke-width': 0.9 })];
+    const d = [S.path(S.pathD([A, B]), { fill: 'none', stroke: C.paper, 'stroke-width': 0.9 })];
     for (let z = 0; z <= lv * datA + 1e-6; z += 1) {
       const q = P([base[0], base[1], z]);
       const major = z % 2 === 0;
-      d.push(S.path(S.pathD([[q[0] + (major ? 5 : 3), q[1]], [q[0], q[1]]]), { fill: 'none', stroke: PALETTE.ink, 'stroke-width': 0.7 }));
-      if (major) d.push(S.text({ class: 'lb', x: S.f(q[0] + 6), y: S.f(q[1] + 3), 'font-size': 9 }, `+${(z * 1.2).toFixed(1)}m`));
+      d.push(S.path(S.pathD([[q[0] + (major ? 5 : 3), q[1]], [q[0], q[1]]]), { fill: 'none', stroke: C.paper, 'stroke-width': 0.7 }));
+      if (major) d.push(S.text({ class: 'dm', x: S.f(q[0] + 7), y: S.f(q[1] + 3), 'font-size': 9 }, tl.live ? `${z * prep.data.grid.gustPerUnit} KM/H` : `+${(z * 1.2).toFixed(1)}M`));
     }
+    if (tl.live) d.push(S.text({ class: 'tk', x: S.f(B[0]), y: S.f(B[1] - 12), 'font-size': 8.5, 'letter-spacing': 0.7, 'text-anchor': 'middle' }, 'HEIGHT = 10-MIN MAX GUST'));
     out.push(S.g({ opacity: S.f(datA) }, d));
   }
+  if (tl.live) out.push(readout(prep, tl, a));
 
   // axis gizmo bottom-left
-  const gx = 110, gy = H - 110;
+  const gx = 110, gy = H - (tl.live ? 150 : 110);
   const axes = [[[1, 0, 0], 'X'], [[0, 1, 0], 'Y'], [[0, 0, 1], 'Z']];
   const gz = [];
   for (const [v, name] of axes) {
     const dir = P.dir(v);
     const L = 46 / P.s;
     const e = [gx + dir[0] * L, gy + dir[1] * L];
-    gz.push(S.path(S.pathD([[gx, gy], e]), { fill: 'none', stroke: PALETTE.ink, 'stroke-width': 0.9 }));
+    gz.push(S.path(S.pathD([[gx, gy], e]), { fill: 'none', stroke: C.paper, 'stroke-width': 0.9 }));
     gz.push(S.text({ class: 'lb', x: S.f(e[0] + (e[0] - gx) * 0.25), y: S.f(e[1] + (e[1] - gy) * 0.25 + 3), 'font-size': 10, 'text-anchor': 'middle' }, name));
   }
-  gz.push(S.text({ class: 'tk', x: gx - 40, y: gy + 40, 'font-size': 9, 'letter-spacing': 0.6 }, `AZ ${tl.az.toFixed(1)}°   TW ${tl.breath >= 0 ? '+' : ''}${tl.breath.toFixed(1)}°`));
+  gz.push(S.text({ class: 'tk', x: gx - 48, y: gy + 40, 'font-size': 9, 'letter-spacing': 0.6 }, tl.live ? `AZ ${tl.az.toFixed(1)}°   ${prep.data.place.schematic}` : `AZ ${tl.az.toFixed(1)}°   TW ${tl.breath >= 0 ? '+' : ''}${tl.breath.toFixed(1)}°`));
+  // data credit: house rule — uppercase, small, paper at 70 %, bottom-left
+  if (tl.live && prep.data.credit) gz.push(S.text({ class: 'dm', x: gx - 48, y: H - 50, 'font-size': 11, 'letter-spacing': 0.3 }, prep.data.credit.toUpperCase()));
   out.push(S.g({ opacity: S.f(a) }, gz));
 
   // legend box (bottom-right) with real hatch swatches
-  const lx = W - 300, ly = H - 196;
-  const sw = (x, y, cls, fan) => {
+  const rows = tl.live ? 3 : 2;
+  const lx = W - 328, ly = H - 104 - 40 * rows - 12;
+  const sw = (x, y, cls, fan, st = {}) => {
     const segs = [];
     // parallel: evenly spaced verticals; radial: twice as dense, fanning like twisted rulings
     const n = fan ? 44 : 22, cx = x + 24.2;
@@ -372,26 +641,70 @@ function labelLayer(prep, P, tl) {
       const X = x + (i * 48.4) / n;
       segs.push([[X, y + 26], [fan ? cx + (X - cx) * 0.35 : X, y]]);
     }
-    return [S.rect(x - 1, y - 1, 50.4, 28, { fill: PALETTE.paper, stroke: cls === 'hc' ? CYAN_EDGE : PINK_EDGE, 'stroke-width': 0.6 }),
-      S.path(S.segmentsD(segs), { class: cls })];
+    return [S.rect(x - 1, y - 1, 50.4, 28, { fill: st.fill ?? T.wall, stroke: st.edge ?? (cls === 'hc' ? T.edgeC : T.edge), 'stroke-width': 0.6 }),
+      S.path(S.segmentsD(segs), { class: cls, style: st.line })];
   };
+  const row = (k, swatch, title, note) => [
+    swatch(lx + 14, ly + 12 + 40 * k),
+    S.text({ class: 'lb', x: lx + 78, y: ly + 30 + 40 * k, 'font-size': 10.5, 'letter-spacing': S.f(10.5 * TRACK) }, title),
+    tl.live && S.text({ class: 'dm', x: lx + 78, y: ly + 42 + 40 * k, 'font-size': 8.5, 'letter-spacing': 0.3 }, note),
+  ];
   out.push(S.g({ opacity: S.f(a) },
-    S.rect(lx, ly, 252, 92, { fill: PALETTE.paper, stroke: PALETTE.ink, 'stroke-width': 0.6 }),
-    sw(lx + 14, ly + 12, 'hc', true),
-    S.text({ class: 'lb', x: lx + 78, y: ly + 30, 'font-size': 11, 'letter-spacing': 0.6 }, 'Radial Arrangement'),
-    sw(lx + 14, ly + 52, 'hp', false),
-    S.text({ class: 'lb', x: lx + 78, y: ly + 70, 'font-size': 11, 'letter-spacing': 0.6 }, 'Parallel Arrangement'),
+    S.rect(lx, ly, 280, 12 + 40 * rows, { fill: C.night_lo, stroke: C.storm, 'stroke-width': 0.6 }),
+    row(0, (x, y) => sw(x, y, 'hc', true), 'RADIAL ARRANGEMENT', 'GUSTY, TWISTING AIR · HEAVY RAIN'),
+    row(1, (x, y) => sw(x, y, 'hp', false), 'PARALLEL ARRANGEMENT', 'STEADY WIND · DRY'),
+    tl.live && row(2, (x, y) => sw(x, y, 'hp', false, { fill: T.wallM, edge: C.magenta, line: `stroke:${C.magenta};stroke-width:.75` }),
+      'STRONGEST GUST NOW', 'TALLEST WALL · TOP READING IN AMBER'),
   ));
 
   // title block
   const tx = W - 48, ty = H - 70;
   const name = (prep.data.name || 'TRUSSWALL ARRANGEMENT').toUpperCase();
   out.push(S.g({ opacity: S.f(a) },
-    S.path(S.pathD([[W - 520, ty - 22], [W - 48, ty - 22]]), { fill: 'none', stroke: PALETTE.ink, 'stroke-width': 0.6 }),
-    // small caps by hand: caps at two sizes, tracked
-    `<text class="lb" x="${tx}" y="${ty}" text-anchor="end" font-size="17" letter-spacing="2.4">${name} — A<tspan font-size="13">XONOMETRIC</tspan></text>`,
-    S.text({ class: 'tk', x: tx, y: ty + 20, 'font-size': 10, 'text-anchor': 'end', 'letter-spacing': 1.6 },
-      `SUPERSTRUCTURE · CH.04 · ${prep.cells.length} CELLS · ${prep.cells.reduce((s, c) => s + c.N, 0)} RULINGS · ${prep.data.grid.nx}×${prep.data.grid.ny} BAYS`),
+    S.path(S.pathD([[W - 520, ty - 22], [W - 48, ty - 22]]), { fill: 'none', stroke: C.storm_hi, 'stroke-width': 0.6 }),
+    S.text({ class: 'lb', x: tx, y: ty, 'text-anchor': 'end', 'font-size': 17, 'letter-spacing': S.f(17 * TRACK) }, `${name} — AXONOMETRIC`),
+    S.text({ class: 'tk', x: tx, y: ty + 20, 'font-size': 10, 'text-anchor': 'end', 'letter-spacing': 0.8 },
+      tl.live
+        ? `SUPERSTRUCTURE · CH.04 · ${prep.cells.length} HKO ANEMOMETERS · ${prep.cells.reduce((s, c) => s + c.N, 0)} RULINGS · ${prep.data.grid.nx}×${prep.data.grid.ny} BAYS`
+        : `SUPERSTRUCTURE · CH.04 · ${prep.cells.length} CELLS · ${prep.cells.reduce((s, c) => s + c.N, 0)} RULINGS · ${prep.data.grid.nx}×${prep.data.grid.ny} BAYS`),
   ));
   return S.g({ id: 'L3_labels' }, out);
+}
+
+// ------------------------------------------------------------------ live-data readout
+// Clock top-left: time, an amber typhoon-signal board, HKO pressure, and a 24 h hairline
+// track (cyan = pressure, amber dot = its minimum) with a paper tick at the current slot.
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+function readout(prep, tl, a) {
+  const { clock } = prep.data;
+  const n = clock.times.length, i = Math.round(tl.slot);
+  const T0 = clock.times[i];
+  const x0 = 62, y0 = 84;
+  const sig = clock.signal[i];
+  const tw = 300, ty = y0 + 32;
+  const out = [
+    `<text class="lb" x="${x0}" y="${y0}" font-size="22" letter-spacing="${S.f(22 * TRACK)}">${T0.slice(8, 10)}:${T0.slice(10, 12)}<tspan class="dm" dx="10" font-size="11" letter-spacing="${S.f(11 * TRACK)}">HKT · ${+T0.slice(6, 8)} ${MON[+T0.slice(4, 6) - 1]} ${T0.slice(0, 4)}</tspan></text>`,
+    S.text({ class: 'tk', x: x0, y: y0 + 18, 'font-size': 9.5, 'letter-spacing': 0.8 },
+      `SUPER TYPHOON SAOLA · HKO MSLP ${clock.pressure[i].toFixed(1)} HPA`),
+  ];
+  // signal board (amber): the tropical cyclone signal in force per the latest HKO bulletin
+  const bx = x0 + tw + 28, by = y0 - 26, bw = 78, bh = 66;
+  out.push(S.rect(bx, by, bw, bh, { fill: C.night_lo, stroke: sig ? C.amber : C.storm, 'stroke-width': 1.2 }));
+  out.push(S.text({ class: sig ? 'am' : 'tk', x: bx + bw / 2, y: by + 14, 'font-size': 8.5, 'letter-spacing': 0.8, 'text-anchor': 'middle' }, 'SIGNAL'));
+  out.push(S.text({ class: sig ? 'am' : 'tk', x: bx + bw / 2, y: by + 50, 'font-size': 32, 'text-anchor': 'middle' }, sig ? `${sig}` : '–'));
+
+  const segs = [[[x0, ty], [x0 + tw, ty]]];
+  for (let h = 0; h <= 24; h += 3) segs.push([[x0 + (h / 24) * tw, ty - (h % 12 ? 2 : 4)], [x0 + (h / 24) * tw, ty + (h % 12 ? 2 : 4)]]);
+  out.push(S.path(S.segmentsD(segs), { fill: 'none', stroke: C.storm_hi, 'stroke-width': 0.6 }));
+  // pressure trace (cyan hairline, inverted: down = low) and its minimum in amber
+  const pmin = Math.min(...clock.pressure), pmax = Math.max(...clock.pressure);
+  const px = (k) => x0 + (k / (n - 1)) * tw, py = (p) => ty + 6 + ((pmax - p) / (pmax - pmin)) * 18;
+  out.push(S.path(S.pathD(clock.pressure.map((p, k) => [px(k), py(p)])), { fill: 'none', stroke: C.cyan, 'stroke-width': 0.7 }));
+  const kmin = clock.pressure.indexOf(pmin);
+  out.push(S.el('circle', { cx: S.f(px(kmin)), cy: S.f(py(pmin)), r: 2.2, fill: C.amber }));
+  out.push(S.text({ class: 'am', x: S.f(px(kmin)), y: S.f(py(pmin) + 12), 'font-size': 8, 'text-anchor': 'middle' }, `MIN ${pmin.toFixed(1)}`));
+  const xp = x0 + (tl.slot / (n - 1)) * tw;
+  out.push(S.path(`M${S.f(xp)} ${ty - 6}L${S.f(xp)} ${ty + 26}`, { fill: 'none', stroke: C.paper, 'stroke-width': 1 }));
+  out.push(S.text({ class: 'tk', x: x0, y: ty + 50, 'font-size': 8, 'letter-spacing': 0.6 }, `12:00 → 12:00 · CYAN = HKO PRESSURE ${pmin.toFixed(0)}–${pmax.toFixed(0)} HPA`));
+  return S.g({ opacity: S.f(a) }, out);
 }

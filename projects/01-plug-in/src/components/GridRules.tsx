@@ -17,7 +17,7 @@ export interface GridRulesProps {
  * Hairline construction grid + registration ticks. Each rule draws from its start edge
  * with a per-line stagger, so the grid "surveys" itself before panels land on it.
  */
-export const GridRules: React.FC<GridRulesProps> = ({ width, height, cols, rows, from, duration, color = PALETTE.gridGrey }) => {
+export const GridRules: React.FC<GridRulesProps> = ({ width, height, cols, rows, from, duration, color = PALETTE.storm }) => {
   const frame = useCurrentFrame();
   const cw = width / cols;
   const ch = height / rows;

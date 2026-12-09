@@ -8,7 +8,7 @@
     "height": 1080,
     "fps": 30,
     "duration": 40,
-    "background": "#111111"
+    "background": "#0E1A2B"
   },
   "camera": {
     "zoom": 2666.67,
@@ -20,7 +20,7 @@
     "drift": 10
   },
   "type": {
-    "font": "Arial-BoldMT",
+    "font": "JetBrainsMono-Bold",
     "titleSize": 150,
     "subSize": 44,
     "captionSize": 30,
@@ -46,7 +46,7 @@
       "transition": { "type": "fade", "duration": 0.5 },
       "title": null,
       "captions": [
-        { "text": "AN EXHIBITION OF UNBUILT WORLDS", "at": 6.2, "dur": 2.2 }
+        { "text": "544 PLANNING APPLICATIONS · CENTRAL TO THE PEAK", "at": 6.2, "dur": 2.2 }
       ],
       "accent": null
     },
@@ -60,11 +60,11 @@
       "in": 0,
       "out": 10,
       "transition": { "type": "linear-wipe", "duration": 0.8, "params": { "angle": 90, "feather": 160 } },
-      "title": { "text": "CROWD", "sub": "a city that walks on itself", "at": 1.0, "hold": 3.2, "color": "#F4F1EA", "position": [960, 500] },
+      "title": { "text": "CROWD", "sub": "Central, walking on itself", "at": 1.0, "hold": 3.2, "color": "#EDEAE2", "position": [960, 500] },
       "captions": [
-        { "text": "CHAPTER 02 : ISOMETRIC MEGASTRUCTURE", "at": 6.0, "dur": 3.0 }
+        { "text": "CH.02 · REAL FOOTBRIDGES + TRAFFIC DETECTORS · 17 NOV 2026", "at": 6.0, "dur": 3.0 }
       ],
-      "accent": { "at": 1.15, "color": "#E8546A", "width": 560 },
+      "accent": { "at": 1.15, "color": "#E2367A", "width": 560 },
       "track": true
     },
     {
@@ -77,11 +77,11 @@
       "in": 0,
       "out": 10,
       "transition": { "type": "shard", "duration": 1.0, "params": { "count": 14, "seed": 303, "throwDist": 460, "stagger": 0.5 } },
-      "title": { "text": "SHARDS", "sub": "the plan, exploded", "at": 1.2, "hold": 3.0, "color": "#F4F1EA", "position": [960, 500] },
+      "title": { "text": "SHARDS", "sub": "5,588 real buildings, lifted", "at": 1.2, "hold": 3.0, "color": "#EDEAE2", "position": [960, 500] },
       "captions": [
-        { "text": "CHAPTER 03 : DECONSTRUCTED PLANES", "at": 6.0, "dur": 3.0 }
+        { "text": "CH.03 · OCCUPATION PERMITS 1948–2026", "at": 6.0, "dur": 3.0 }
       ],
-      "accent": { "at": 1.35, "color": "#E8546A", "width": 620 }
+      "accent": { "at": 1.35, "color": "#E2367A", "width": 620 }
     },
     {
       "id": "04",
@@ -94,26 +94,26 @@
       "in": 0,
       "out": 10,
       "transition": { "type": "venetian-blinds", "duration": 0.8, "params": { "direction": 0, "width": 54 } },
-      "title": { "text": "TRUSSWALL", "sub": "ribbons that hold up the sky", "at": 1.0, "hold": 3.2, "color": "#111111", "position": [960, 500] },
+      "title": { "text": "TRUSSWALL", "sub": "Super Typhoon Saola, 1 Sep 2023", "at": 1.0, "hold": 3.2, "color": "#EDEAE2", "position": [960, 500] },
       "captions": [
-        { "text": "CHAPTER 04 : PARAMETRIC RIBBONS", "at": 6.0, "dur": 3.0 }
+        { "text": "CH.04 · 15 HKO ANEMOMETERS · SIGNAL No. 10", "at": 6.0, "dur": 3.0 }
       ],
-      "accent": { "at": 1.15, "color": "#E8546A", "width": 820 }
+      "accent": { "at": 1.15, "color": "#E2367A", "width": 820 }
     },
     {
       "id": "05",
       "chapter": "END CARD",
       "project": "05-assembly",
       "kind": "card",
-      "background": "#F4F1EA",
+      "background": "#0E1A2B",
       "in": 0,
       "out": 4.2,
       "transition": { "type": "linear-wipe", "duration": 0.6, "params": { "angle": 0, "feather": 80 } },
-      "title": { "text": "SUPERSTRUCTURE", "sub": "Cities That Never Were", "at": 0.4, "hold": 2.8, "color": "#111111", "position": [960, 500], "outDur": 0.0 },
+      "title": { "text": "SUPERSTRUCTURE", "sub": "Cities That Never Were", "at": 0.4, "hold": 2.8, "color": "#EDEAE2", "position": [960, 500], "outDur": 0.0 },
       "captions": [
-        { "text": "speculative architecture : opening 2027", "at": 1.6, "dur": 2.6 }
+        { "text": "Central to The Peak, Hong Kong · real data, imagined otherwise", "at": 1.6, "dur": 2.6 }
       ],
-      "accent": { "at": 0.55, "color": "#E8546A", "width": 1100 }
+      "accent": { "at": 0.55, "color": "#E2367A", "width": 1100 }
     }
   ]
 }

@@ -8,6 +8,8 @@ export interface PerspectiveFloorProps {
   /** Frames since the panel appeared. */
   t: number;
   color?: string;
+  /** Override the cross-line scroll (in grid lines). Default: 0.9 lines/s of `t`. */
+  scroll?: number;
 }
 
 /**
@@ -15,7 +17,7 @@ export interface PerspectiveFloorProps {
  * spaced by 1/z so they bunch at the horizon and scroll towards the camera over time.
  * A wireframe sphere hovers above the plane, its meridians rotating.
  */
-export const PerspectiveFloor: React.FC<PerspectiveFloorProps> = ({ width, height, t, color = PALETTE.paper }) => {
+export const PerspectiveFloor: React.FC<PerspectiveFloorProps> = ({ width, height, t, color = PALETTE.paper, scroll: scrollOverride }) => {
   const vx = width * 0.5;
   const hy = height * 0.36;
   const build = interpolate(t, [0, 40], [0, 1], { easing: EASE.out, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -30,7 +32,7 @@ export const PerspectiveFloor: React.FC<PerspectiveFloorProps> = ({ width, heigh
     lines.push(<line key={`r${r}`} x1={vx} y1={hy} x2={ex} y2={ey} />);
   }
   // Cross lines: depth z in [1, 24], screen y = horizon + k / z. Scroll by shifting z.
-  const scroll = (t / 30) * 0.9;
+  const scroll = scrollOverride ?? (t / 30) * 0.9;
   for (let n = 0; n < 24; n++) {
     const z = 1 + ((n - scroll) % 24 + 24) % 24;
     const y = hy + ((height - hy) * 1.1) / z;
@@ -65,7 +67,7 @@ export const PerspectiveFloor: React.FC<PerspectiveFloorProps> = ({ width, heigh
       <g
         stroke={color}
         strokeWidth={1.6}
-        fill={PALETTE.ink}
+        fill={PALETTE.night}
         opacity={sphereIn}
         transform={`translate(0 ${(1 - sphereIn) * -40})`}
       >

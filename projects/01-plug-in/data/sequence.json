@@ -1,8 +1,17 @@
 {
   "fps": 30,
-  "rules": { "from": 0, "duration": 26 },
+  "dataset": "hk-records.json",
+  "rules": {
+    "from": 0,
+    "duration": 26
+  },
+  "records": {
+    "from": 4,
+    "to": 290
+  },
+  "credit": "DATA: TOWN PLANNING BOARD, HKSAR · DATA.GOV.HK / CSDI · RETRIEVED {retrieved}",
   "bandCaption": {
-    "text": "AN EXHIBITION OF SPECULATIVE ARCHITECTURE  /  FIVE CHAPTERS  /  DRAWN, NEVER BUILT",
+    "text": "CENTRAL → THE PEAK  中環至山頂  /  {count} PLANNING APPLICATIONS  /  {first}–{last}",
     "from": 8,
     "cps": 2.4
   },
@@ -28,10 +37,22 @@
       "step": 18,
       "mode": "track",
       "items": [
-        { "no": "01", "title": "PLUG-IN" },
-        { "no": "02", "title": "CROWD" },
-        { "no": "03", "title": "SHARDS" },
-        { "no": "04", "title": "TRUSSWALL" }
+        {
+          "no": "01",
+          "title": "PLUG-IN"
+        },
+        {
+          "no": "02",
+          "title": "CROWD"
+        },
+        {
+          "no": "03",
+          "title": "SHARDS"
+        },
+        {
+          "no": "04",
+          "title": "TRUSSWALL"
+        }
       ]
     },
     "climax": {
@@ -40,7 +61,7 @@
       "duration": 66,
       "mode": "track",
       "stagger": 1,
-      "tagline": "CITIES THAT NEVER WERE  —  OPENS SOON"
+      "tagline": "{count} CASE FILES  —  {rejected} REFUSED  —  CENTRAL TO THE PEAK"
     }
   },
   "layouts": {
@@ -49,20 +70,122 @@
       "height": 1080,
       "cols": 12,
       "rows": 8,
-      "band": { "col": 0, "row": 3, "w": 12, "h": 2, "titleSize": 196, "subtitleSize": 118, "indexSize": 188 },
+      "band": {
+        "col": 0,
+        "row": 3,
+        "w": 12,
+        "h": 2,
+        "titleSize": 196,
+        "subtitleSize": 118,
+        "indexSize": 188
+      },
       "panels": [
-        { "id": "A", "col": 0, "row": 0, "w": 4, "h": 3, "kind": "dome", "tone": "dark", "dir": "down", "from": 4,
-          "caption": { "text": "fig. 01 — inflatable assembly hall\nskin study, coarse dot screen", "from": 20, "cps": 1.6 } },
-        { "id": "B", "col": 4, "row": 0, "w": 4, "h": 3, "kind": "lattice", "tone": "dark", "dir": "right", "from": 10,
-          "caption": { "text": "fig. 02 — clip-on dwelling lattice\nplug / unplug / replace", "from": 30, "cps": 1.6 } },
-        { "id": "C", "col": 8, "row": 0, "w": 4, "h": 3, "kind": "district", "tone": "dark", "dir": "left", "from": 16,
-          "caption": { "text": "fig. 03 — walking district\naerial survey, no scale", "from": 40, "cps": 1.6 } },
-        { "id": "D", "col": 0, "row": 5, "w": 5, "h": 3, "kind": "wave", "tone": "light", "dir": "up", "from": 14,
-          "caption": { "text": "fig. 04 — weather wall, phase study", "from": 50, "cps": 1.6 } },
-        { "id": "E", "col": 5, "row": 5, "w": 4, "h": 3, "kind": "floor", "tone": "dark", "dir": "up", "from": 22,
-          "caption": { "text": "fig. 05 — endless grid to the horizon", "from": 60, "cps": 1.6 } },
-        { "id": "F", "col": 9, "row": 5, "w": 3, "h": 3, "kind": "index", "tone": "dark", "dir": "left", "from": 28,
-          "caption": { "text": "chapters", "from": 70, "cps": 1 } }
+        {
+          "id": "A",
+          "col": 0,
+          "row": 0,
+          "w": 4,
+          "h": 3,
+          "kind": "density",
+          "tone": "dark",
+          "dir": "down",
+          "from": 4,
+          "caption": {
+            "text": "fig. 01 — where the paperwork lands\nhalftone = density of {count} sites",
+            "from": 20,
+            "cps": 1.6
+          }
+        },
+        {
+          "id": "B",
+          "col": 4,
+          "row": 0,
+          "w": 4,
+          "h": 3,
+          "kind": "lattice",
+          "tone": "dark",
+          "dir": "right",
+          "from": 10,
+          "caption": {
+            "text": "fig. 02 — plug / unplug / replace — case file",
+            "from": 30,
+            "cps": 1.8,
+            "cycle": {
+              "every": 44,
+              "filter": "zh",
+              "offset": 0
+            }
+          }
+        },
+        {
+          "id": "C",
+          "col": 8,
+          "row": 0,
+          "w": 4,
+          "h": 3,
+          "kind": "histogram",
+          "tone": "dark",
+          "dir": "left",
+          "from": 16,
+          "caption": {
+            "text": "fig. 03 — applications per year, {first}–{last}\nsolid = refused",
+            "from": 40,
+            "cps": 1.6
+          }
+        },
+        {
+          "id": "D",
+          "col": 0,
+          "row": 5,
+          "w": 5,
+          "h": 3,
+          "kind": "tally",
+          "tone": "light",
+          "dir": "up",
+          "from": 14,
+          "caption": {
+            "text": "fig. 04 — the tally",
+            "from": 50,
+            "cps": 1.6
+          }
+        },
+        {
+          "id": "E",
+          "col": 5,
+          "row": 5,
+          "w": 4,
+          "h": 3,
+          "kind": "floor",
+          "tone": "dark",
+          "dir": "up",
+          "from": 22,
+          "caption": {
+            "text": "fig. 05 — refused",
+            "from": 60,
+            "cps": 1.8,
+            "cycle": {
+              "every": 40,
+              "filter": "R",
+              "offset": 7
+            }
+          }
+        },
+        {
+          "id": "F",
+          "col": 9,
+          "row": 5,
+          "w": 3,
+          "h": 3,
+          "kind": "index",
+          "tone": "dark",
+          "dir": "left",
+          "from": 28,
+          "caption": {
+            "text": "chapters",
+            "from": 70,
+            "cps": 1
+          }
+        }
       ]
     },
     "portrait": {
@@ -70,20 +193,122 @@
       "height": 1350,
       "cols": 6,
       "rows": 10,
-      "band": { "col": 0, "row": 3, "w": 6, "h": 2, "titleSize": 108, "subtitleSize": 66, "indexSize": 150 },
+      "band": {
+        "col": 0,
+        "row": 3,
+        "w": 6,
+        "h": 2,
+        "titleSize": 108,
+        "subtitleSize": 66,
+        "indexSize": 150
+      },
       "panels": [
-        { "id": "A", "col": 0, "row": 0, "w": 3, "h": 3, "kind": "dome", "tone": "dark", "dir": "down", "from": 4,
-          "caption": { "text": "fig. 01 — inflatable hall", "from": 20, "cps": 1.6 } },
-        { "id": "B", "col": 3, "row": 0, "w": 3, "h": 3, "kind": "lattice", "tone": "dark", "dir": "right", "from": 10,
-          "caption": { "text": "fig. 02 — clip-on lattice", "from": 30, "cps": 1.6 } },
-        { "id": "D", "col": 0, "row": 5, "w": 4, "h": 3, "kind": "wave", "tone": "light", "dir": "up", "from": 14,
-          "caption": { "text": "fig. 04 — weather wall", "from": 50, "cps": 1.6 } },
-        { "id": "C", "col": 4, "row": 5, "w": 2, "h": 3, "kind": "district", "tone": "dark", "dir": "left", "from": 18,
-          "caption": { "text": "fig. 03 — survey", "from": 40, "cps": 1.6 } },
-        { "id": "E", "col": 0, "row": 8, "w": 4, "h": 2, "kind": "floor", "tone": "dark", "dir": "up", "from": 22,
-          "caption": { "text": "fig. 05 — endless grid", "from": 60, "cps": 1.6 } },
-        { "id": "F", "col": 4, "row": 8, "w": 2, "h": 2, "kind": "index", "tone": "dark", "dir": "left", "from": 28,
-          "caption": { "text": "chapters", "from": 70, "cps": 1 } }
+        {
+          "id": "A",
+          "col": 0,
+          "row": 0,
+          "w": 3,
+          "h": 3,
+          "kind": "density",
+          "tone": "dark",
+          "dir": "down",
+          "from": 4,
+          "caption": {
+            "text": "fig. 01 — density of {count} sites",
+            "from": 20,
+            "cps": 1.6
+          }
+        },
+        {
+          "id": "B",
+          "col": 3,
+          "row": 0,
+          "w": 3,
+          "h": 3,
+          "kind": "lattice",
+          "tone": "dark",
+          "dir": "right",
+          "from": 10,
+          "caption": {
+            "text": "fig. 02 — case file",
+            "from": 30,
+            "cps": 1.8,
+            "cycle": {
+              "every": 44,
+              "filter": "zh",
+              "offset": 0
+            }
+          }
+        },
+        {
+          "id": "D",
+          "col": 0,
+          "row": 5,
+          "w": 4,
+          "h": 3,
+          "kind": "tally",
+          "tone": "light",
+          "dir": "up",
+          "from": 14,
+          "caption": {
+            "text": "fig. 04 — the tally",
+            "from": 50,
+            "cps": 1.6
+          }
+        },
+        {
+          "id": "C",
+          "col": 4,
+          "row": 5,
+          "w": 2,
+          "h": 3,
+          "kind": "histogram",
+          "tone": "dark",
+          "dir": "left",
+          "from": 18,
+          "caption": {
+            "text": "fig. 03 — per year",
+            "from": 40,
+            "cps": 1.6
+          }
+        },
+        {
+          "id": "E",
+          "col": 0,
+          "row": 8,
+          "w": 4,
+          "h": 2,
+          "kind": "floor",
+          "tone": "dark",
+          "dir": "up",
+          "from": 22,
+          "caption": {
+            "text": "fig. 05 — refused",
+            "from": 60,
+            "cps": 1.8,
+            "cycle": {
+              "every": 40,
+              "filter": "R",
+              "offset": 7
+            }
+          }
+        },
+        {
+          "id": "F",
+          "col": 4,
+          "row": 8,
+          "w": 2,
+          "h": 2,
+          "kind": "index",
+          "tone": "dark",
+          "dir": "left",
+          "from": 28,
+          "caption": {
+            "text": "chapters",
+            "from": 70,
+            "cps": 1
+          }
+        }
       ]
     }
   }

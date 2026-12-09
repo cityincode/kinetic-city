@@ -1,11 +1,18 @@
 """Scene construction and frame rendering (numpy for maths, Pillow ImageDraw for pixels).
 
+The scene is a data portrait of Central -> The Peak:
+  * the ground is the LandsD 5 m DTM (resampled to 30 m, triangulated every 60 m)
+  * every shard is one LandsD building: plan = its footprint's oriented box, height =
+    TopHeight - BaseHeight, standing on its surveyed BaseHeight
+  * the night plane is Victoria Harbour; the cyan hairline on it is the OSM coastline
+
 Per frame:
-  1. evaluate the camera track and every element's explosion progress at time t
-  2. build world vertices for all slabs/fragments in one vectorised pass
-  3. world -> camera -> pixels (perspective divide), back-face cull, Lambert shade, haze
-  4. draw the depth planes far -> near; inside a plane, sort elements far -> near
-  5. supersampled canvas (2x) -> box-filter reduce -> grain/paper pass -> uint8
+  1. evaluate the camera track and every building's rise/lift progress at time t
+  2. build world vertices for all buildings and roof plates in one vectorised pass
+  3. world -> camera -> pixels, back-face cull, Lambert shade, haze
+  4. draw the depth planes far -> near; inside a plane, terrain facets, footprints,
+     buildings and hairlines are sorted together far -> near (painter's algorithm)
+  5. supersampled canvas (2x) -> box-filter reduce -> grain/paper pass -> captions -> uint8
 """
 from __future__ import annotations
 
@@ -14,15 +21,13 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
+from . import geo
 from . import geometry as G
-from .camera import CameraTrack, ease_out_quart
+from .camera import CameraTrack, ease_out_quart, smoothstep
 from .layers import LAYERS
 from .rng import frame_rng, make_rng
-
-WHITE = np.array([255.0, 255.0, 255.0])
-
 
 def hex_rgb(h: str) -> np.ndarray:
     h = h.lstrip("#")
@@ -34,9 +39,48 @@ def mix(a, b, t):
     return a + (b - a) * (t[..., None] if t.ndim else t)
 
 
+def ease_out_back(x, k=1.25):
+    x = np.clip(x, 0.0, 1.0)
+    return 1 + (k + 1) * (x - 1) ** 3 + k * (x - 1) ** 2
+
+
+def resolve_colour(spec, named: dict) -> str:
+    """A colour in city.json is a hex string, a house-style name ("storm", "night_hi") or a
+    mix ``[a, b, w]`` of two such colours. Returns a hex string."""
+    if isinstance(spec, (list, tuple)):
+        a, b, w = spec
+        c = mix(hex_rgb(resolve_colour(a, named)), hex_rgb(resolve_colour(b, named)), float(w))
+        return "#" + "".join(f"{int(round(v)):02X}" for v in np.clip(c, 0, 255))
+    if isinstance(spec, str) and spec.startswith("#"):
+        return spec
+    return named[spec]
+
+
 def load_config(path: str | Path) -> dict:
+    """Read city.json and the series house style (``house_style``, a path relative to this
+    file). Every house colour (palette + tints) becomes a palette entry; ``palette`` in
+    city.json only adds chapter-specific mixes, and sky / ground / haze colours may name
+    house colours instead of repeating hex."""
     with open(path, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+        cfg = json.load(fh)
+    base = Path(path).resolve().parent
+    for key in ("buildings", "terrain"):
+        with open(base / cfg["data"][key], "r", encoding="utf-8") as fh:
+            cfg["_" + key] = json.load(fh)
+    hs_path = (base / cfg["house_style"]).resolve()
+    with open(hs_path, "r", encoding="utf-8") as fh:
+        hs = json.load(fh)
+    named = {**hs["palette"], **hs["tints"]}
+    named.update({k: resolve_colour(v, named) for k, v in cfg.get("palette", {}).items()})
+    cfg["palette"] = named
+    for sec, keys in (("sky", ("zenith", "mid", "horizon", "glow")), ("ground", ("near", "far")),
+                      ("haze", ("color",))):
+        for k in keys:
+            cfg[sec][k] = resolve_colour(cfg[sec][k], named)
+    cfg["_house"] = hs
+    # the series typeface: house-style.json gives it relative to the repo root (shared/..)
+    cfg["_font_path"] = str(hs_path.parent.parent / hs["type"]["latin_file"])
+    return cfg
 
 
 # =========================================================================== painter
@@ -118,17 +162,26 @@ class Scene:
         self.pal = {k: hex_rgb(v) for k, v in cfg["palette"].items()}
         self.track = CameraTrack(cfg["camera"])
         self.light = G.normalize(np.array(cfg["light"]["dir"], float))
-        self.origin = np.array(cfg["explosion"]["origin"], float)
-        self.ridge = G.Ridge(cfg["ridge"])
-        self.mountain = G.build_mountain(self.ridge, cfg["mountain"],
-                                         make_rng(self.seed, "mountain"))
-        self._mountain_colours()
-        self._build_slabs()
-        self._build_fragments()
-        self._build_lines()
+        self.vex = float(cfg["vertical_exaggeration"])
+        self.bands = cfg["layer_bands"]
+        self.terrain = G.Terrain(cfg["_terrain"])
+        self._build_buildings()
+        self._build_terrain()
+        self._build_plates()
+        self._build_frags()
+        self._build_static_lines()
+        # own stream, so adding it leaves every other seeded draw (geometry, paint) unchanged
+        self._refl_pick = make_rng(self.seed, "reflections").random(self.B["n"])
         self._mottle = {}
+        self._fonts = {}
 
     # ------------------------------------------------------------------ helpers
+    def _layer_of(self, z):
+        """Depth plane from scene z (metres south of the origin): the waterfront is near,
+        Mid-Levels mid, the upper slopes and The Peak far."""
+        z = np.asarray(z, float)
+        return np.where(z < self.bands["near_max_z"], 3, np.where(z < self.bands["mid_max_z"], 2, 1))
+
     def _pick_colours(self, rng, n, weights):
         names = list(weights)
         p = np.array([weights[k] for k in names], float)
@@ -136,401 +189,432 @@ class Scene:
         cols = np.stack([self.pal[names[i]] for i in idx]) if n else np.zeros((0, 3))
         # small per-element tint so no two shards are exactly the same paint
         cols = cols * rng.uniform(0.94, 1.04, (n, 1)) + rng.normal(0, 4, (n, 3))
-        accent = np.isin(np.array(names)[idx], ["salmon", "signal_red"]) if n else np.zeros(0, bool)
-        return cols.clip(0, 255), accent
+        return cols.clip(0, 255), np.array(names)[idx]
 
     def _haze(self, cols, dist):
         hz = self.cfg["haze"]
         k = hz["max"] * (1.0 - np.exp(-np.asarray(dist) / hz["distance"]))
         return mix(cols, hex_rgb(hz["color"]), k)
 
-    def _sample_city(self, rng, n, zband):
-        c = self.cfg["city"]
-        prof = np.array(c["s_profile"], float)
-        xs, zs = [], []
-        got = 0
-        while got < n:
-            m = 40000
-            x = rng.uniform(*c["x_range"], m)
-            z = rng.uniform(*zband, m)
-            s = self.ridge.s(x, z)
-            dx = np.exp(-0.5 * ((x - c["x_center"]) / c["x_sigma"]) ** 2)
-            dens = np.interp(s, prof[:, 0], prof[:, 1], left=0, right=0) * (
-                c["x_floor"] + (1 - c["x_floor"]) * dx)
-            # out on the plain the city only survives in a "spill": a tongue of shards
-            # that slides diagonally toward the viewer instead of an even carpet
-            sp = c["spill"]
-            tongue = np.exp(-0.5 * ((x - (sp["x0"] + sp["dx_per_s"] * -s)) / sp["width"]) ** 2)
-            dens = np.where(s < 0, dens * (sp["floor"] + (1 - sp["floor"]) * tongue), dens)
-            k = rng.random(m) < dens
-            xs.append(x[k]); zs.append(z[k]); got += int(k.sum())
-        return np.concatenate(xs)[:n], np.concatenate(zs)[:n]
-
-    def _delays(self, rng, pos):
-        ex = self.cfg["explosion"]
-        d = np.linalg.norm(pos - self.origin, axis=1)
-        return ex["shock_spread"] * d / 400.0 + rng.uniform(0, 0.25, len(d)), d
-
     # ------------------------------------------------------------------ builders
-    def _mountain_colours(self):
-        m = self.mountain
+    def _build_buildings(self):
+        cfg, bc = self.cfg, self.cfg["buildings"]
+        data = cfg["_buildings"]
+        f = {k: i for i, k in enumerate(data["fields"])}
+        rows = data["rows"]
+        col = lambda k: [r[f[k]] for r in rows]
+        n = len(rows)
+        cx, cy = np.array(col("cx"), float), np.array(col("cy"), float)
+        L = np.maximum(np.array(col("length"), float), 1.5)
+        W = np.maximum(np.array(col("width"), float), 1.0)
+        ang = np.radians(np.array(col("angle_deg"), float))
+        base = np.array(col("base_mpd"), float)
+        h = np.maximum(np.array(col("height_m"), float), 1.0)
+        src = np.array(col("height_src"))
+        year = np.array([y or 0 for y in col("op_year")], int)
+        storeys = np.array([s or 0 for s in col("storeys")], int)
+        dco = np.array(col("dist_coast_m"), float)
+        rng = make_rng(self.seed, "buildings")
+
+        # ---- the "explosion" order (see README): first the structures with NO occupation
+        # permit on record, as a wave climbing from the waterfront; then every permitted
+        # building in the order of its OP year, 1948 -> 2026.
+        tl = cfg["timeline"]
+        undated = year == 0
+        delay = np.empty(n)
+        rank = np.argsort(np.argsort(dco[undated])) / max(undated.sum() - 1, 1)
+        delay[undated] = tl["undated"][0] + rank * (tl["undated"][1] - tl["undated"][0])
+        y0, y1 = tl["years"]
+        delay[~undated] = tl["dated"][0] + (year[~undated] - y0) / (y1 - y0) * (
+            tl["dated"][1] - tl["dated"][0])
+        delay += rng.uniform(0, tl["jitter"], n)
+
+        # ---- the lean comes from the ground: every building tips down the fall line by a
+        # fraction of the real slope under it (flat reclamation stays upright)
+        fall, slope = self.terrain.fall(cx, cy)
+        lean = np.stack([-fall[:, 0], np.zeros(n), -fall[:, 1]], -1)       # local -> scene
+        lean = G.normalize(np.where((slope > 1e-3)[:, None], lean, [[0.0, 0.0, -1.0]]))
+        ex = cfg["explosion"]
+        tilt = slope * ex["tilt_per_slope"] + rng.normal(0, math.radians(ex["tilt_noise_deg"]), n)
+        lift = ex["lift_per_height"] * h + ex["lift_base"]
+
+        # ---- shard style (a drawing convention, like vertical exaggeration -- see README):
+        # each real building keeps its footprint position, long side, orientation and permit
+        # timing, but is drawn as a blade: thinned across its short side, stretched upward
+        # (taller buildings more), tapered and sheared, and splayed in a fan away from the
+        # harbour-front origin on top of its real fall line.
+        sh = cfg.get("shard_style")
+        taper = np.ones(n)
+        shear = np.zeros(n)
+        if sh:
+            hn = (h / h.max()) ** sh["stretch_pow"]
+            h = h * (sh["stretch"][0] + (sh["stretch"][1] - sh["stretch"][0]) * hn)
+            W = np.maximum(W * rng.uniform(*sh["thin"], n), 0.8)
+            L = L * rng.uniform(*sh["long"], n)
+            taper = np.where((rng.random(n) < sh["taper_frac"]) & (h > sh["taper_min_h"]), rng.uniform(*sh["taper"], n), 1.0)
+            shear = rng.uniform(-sh["shear"], sh["shear"], n)
+            a0 = geo.local_to_scene(cx, cy, 0.0, self.vex)
+            rad = a0 - np.array([sh["origin"][0], 0.0, sh["origin"][1]])
+            rad[:, 1] = 0.0
+            lean = G.normalize(lean * sh["fall_weight"] + G.normalize(rad))
+            fan = math.radians(sh["splay_deg"]) * rng.uniform(0.35, 1.0, n)
+            tilt = tilt * sh["fall_weight"] + fan
+            lift = ex["lift_per_height"] * h + ex["lift_base"]
+
+        # ---- paint (house style "Neon and typhoon"): storm greys dealt per building by seeded
+        # dice. Two accents are taken from the data instead of the dice: the oldest
+        # occupation permits are amber (the extremes), the newest magenta (the one thing to
+        # look at, scarce: 64 of 5,588 buildings).
+        cols, _ = self._pick_colours(rng, n, cfg["palette_weights"]["slabs"])
+        old = (year > 0) & (year < bc["old_before"])
+        new = year >= bc["new_from"]
+        cols[old] = mix(cols[old], self.pal["amber"], 0.9)
+        cols[new] = mix(cols[new], self.pal["magenta"], 0.94)
+        accent = np.where(new, 2, np.where(old, 1, 0))
+        assumed = src != "landsd"
+
+        anchor = geo.local_to_scene(cx, cy, base, self.vex)
+        # footprint corners on the ground (scene), for the plan drawn under each building
+        u = np.stack([np.cos(ang), np.sin(ang)], -1)
+        v = np.stack([-np.sin(ang), np.cos(ang)], -1)
+        corners = np.stack([np.array([cx, cy]).T + (sx * L / 2)[:, None] * u + (sy * W / 2)[:, None] * v
+                            for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 1)    # (n,4,2)
+        gz = self.terrain.z(corners[..., 0].ravel(), corners[..., 1].ravel()).reshape(n, 4)
+        gz = np.maximum(gz, np.minimum(base[:, None], gz + 2.0)) + 0.4
+        fp = geo.local_to_scene(corners[..., 0], corners[..., 1], gz, self.vex)
+
+        # tallest towers get red plumb lines (roof -> footprint) once lifted
+        order = np.argsort(-h)
+        plumb = np.zeros(n, bool)
+        plumb[order[:bc["plumb_lines"]]] = True
+        self.B = dict(
+            n=n, anchor=anchor, L=L, W=W, h=h, yaw=math.pi - ang, lean=lean, tilt=tilt,
+            taper=taper, shear=shear,
+            lift=lift, delay=delay, col=cols, accent=accent, assumed=assumed, year=year, storeys=storeys,
+            layer=self._layer_of(anchor[:, 2]), fp=fp, reflect=(base < 12) & (dco < 160),
+            outline=assumed | (rng.random(n) < bc["outline_fraction"]), plumb=plumb,
+            name=np.array(col("name")), order=order)
+        self.n_dated, self.n_undated = int((~undated).sum()), int(undated.sum())
+
+    def _build_terrain(self):
+        m = G.build_terrain_mesh(self.terrain, int(self.cfg["terrain"]["decimate"]), self.vex)
+        # the faceted massif at night: Lambert night_hi -> storm -> a lit storm, a faint
+        # magenta glow cast on some facets, hairline edges on a few -- on the real DTM surface
+        rng = make_rng(self.seed, "terrain")
+        tone = rng.random(len(m["tris"]))
         lam = np.clip(-(m["normals"] @ self.light), 0, 1)
-        slate, ice, paper = self.pal["slate"], self.pal["ice"], self.pal["paper"]
-        lilac = hex_rgb(self.cfg["sky"]["zenith"])
-        shadow = mix(ice, slate, 0.8)
-        c = np.where((lam < 0.45)[:, None], mix(shadow, ice, lam / 0.45),
-                     mix(ice, paper, (lam - 0.45) / 0.55))
-        c = mix(c, lilac, 0.25 * (m["tone"] > 0.8))
-        c = c * (0.96 + 0.08 * m["tone"])[:, None]
+        dark, mid, lit = self.pal["night_hi"], self.pal["storm_dk"], self.pal["massif_lit"]
+        c = np.where((lam < 0.45)[:, None], mix(dark, mid, lam / 0.45),
+                     mix(mid, lit, (lam - 0.45) / 0.55))
+        c = mix(c, self.pal["glow_lo"], 0.3 * (tone > 0.85))
+        c = c * (0.96 + 0.08 * tone)[:, None]
         m["colour"] = c.clip(0, 255)
-        m["outline"] = m["tone"] < 0.22
+        m["outline"] = tone < 0.12
+        m["layer"] = self._layer_of(self.mesh_centres(m)[:, 2])
+        self.mesh = m
 
-    def _build_slabs(self):
-        cfg, c = self.cfg, self.cfg["city"]
-        parts = []
-        for li, name in ((1, "L1_far"), (2, "L2_mid"), (3, "L3_near")):
-            spec = cfg["layers"][name]
-            n = int(spec.get("slabs", 0))
-            if n == 0:
-                continue
-            rng = make_rng(self.seed, "slabs", name)
-            x, z = self._sample_city(rng, n, spec["z"])
-            y = np.maximum(self.ridge.height(x, z), 0.0) - 0.6
-            kind = rng.random(n)
-            is_slab = kind < c["slab_fraction"]
-            is_spike = (~is_slab) & (kind < c["slab_fraction"] + c["spike_fraction"])
-            w = np.where(is_slab, rng.uniform(8, 22, n), rng.uniform(1.2, 5.0, n))
-            d = np.where(is_slab, rng.uniform(2.5, 7, n), rng.uniform(0.4, 2.4, n))
-            h = np.where(is_slab, rng.uniform(2.5, 8, n),
-                         np.clip(np.exp(rng.normal(math.log(13), 0.5, n)), 5, 55))
-            # plain (s<0) towers a bit taller: the city "spills" in thin blades
-            s = self.ridge.s(x, z)
-            h = h * np.where(s < 0, 1.25, 1.0)
-            taper = np.where(is_spike, rng.uniform(0.0, 0.18, n), rng.uniform(0.75, 1.0, n))
-            shear = np.where(is_spike, rng.uniform(-0.3, 0.3, n), rng.normal(0, 0.05, n))
-            local = G.slab_local(w, d, h, shear, taper)
+    @staticmethod
+    def mesh_centres(m):
+        return m["verts"][m["tris"]].mean(1)
 
-            anchor = np.stack([x, y, z], -1)
-            radial = anchor - self.origin
-            radial[:, 1] = 0
-            lean = G.normalize(radial)
-            delay, dist = self._delays(rng, anchor)
-            splay = math.radians(c["splay_deg"])
-            tilt = splay * np.clip(dist / 260, 0.1, 1.0) * rng.uniform(0.5, 1.25, n) \
-                + rng.normal(0, math.radians(3), n)
-            yaw = np.arctan2(lean[:, 0], lean[:, 2]) + rng.normal(0, 0.2, n)
-            cols, accent = self._pick_colours(rng, n, cfg["palette_weights"]["slabs"])
-            parts.append(dict(
-                layer=np.full(n, li), local=local, anchor=anchor, lean=lean, tilt=tilt,
-                yaw=yaw, yaw0=yaw + rng.normal(0, 1.6, n), delay=delay, col=cols,
-                accent=accent, windows=rng.random(n) < c["window_fraction"],
-                outline=rng.random(n) < c["outline_fraction"],
-                reflect=(y < 1.0), wseed=rng.integers(2, 7, n)))
-        self.slabs = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
+    def _build_plates(self):
+        """Roof plates of the tallest towers peel off after they land and drift out over the
+        harbour, toward the lens. The tallest few are in the foreground plane (L4)."""
+        pc = self.cfg["plates"]
+        B = self.B
+        idx = B["order"][:pc["count"]]
+        rng = make_rng(self.seed, "plates")
+        n = len(idx)
+        local = np.zeros((n, 4, 3))
+        L, W = B["L"][idx], B["W"][idx]
+        for k, (sx, sy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+            local[:, k, 0] = sx * L / 2
+            local[:, k, 1] = sy * W / 2
+        k = pc["fg_count"]
+        local[:k, :, 1] *= pc.get("fg_sliver", 1.0)          # fg plates: thin blades, not slabs
+        local[:, :, 1] *= pc.get("sliver", 1.0)
+        yaw = B["yaw"][idx]
+        axis = np.stack([np.cos(yaw), np.zeros(n), -np.sin(yaw)], -1)
+        ref = np.cross([0.0, 1.0, 0.0], axis)
+        heading = G.normalize(np.stack([rng.normal(0, 0.35, n), rng.uniform(0.15, 0.45, n),
+                                        -np.ones(n)], -1))
+        vel = heading * (pc["speed"] * rng.uniform(0.8, 1.2, n))[:, None]
+        # the tallest few are thrown at the lens: aim each one at a point a few hundred metres
+        # in front of where the camera ends up, so it sweeps past in the foreground plane
+        ex, tl = self.cfg["explosion"], self.cfg["duration"]
+        end = self.track.at(tl)
+        R = end.basis
+        land = ex["start"] + B["delay"][idx] + ex["duration"] + pc["after"]
+        k = pc["fg_count"]
+        ahead = rng.uniform(*pc["fg_ahead"], k)
+        side = rng.uniform(*pc["fg_spread"], k)
+        lift = rng.uniform(-60, 120, k)
+        target = end.pos + R[:, 2] * ahead[:, None] + R[:, 0] * side[:, None] + R[:, 1] * lift[:, None]
+        roof = B["anchor"][idx[:k]] + np.array([0, 1, 0]) * (B["h"][idx[:k]] * self.vex
+                                                             + B["lift"][idx[:k]] * self.vex)[:, None]
+        vel[:k] = (target - roof) / np.maximum(tl - land[:k], 0.5)[:, None]
+        self.P = dict(idx=idx, local=local, axis=axis, ref=ref,
+                      vel=vel, spin_rate=rng.normal(0, 0.35, n),
+                      tumble=rng.uniform(0.2, 0.6, n),
+                      layer=np.where(np.arange(n) < pc["fg_count"], 4, 3),
+                      col=self._pick_colours(rng, n, self.cfg["palette_weights"]["fragments"])[0])
 
-    def _build_fragments(self):
-        cfg = self.cfg
-        parts = []
-        sizes = {1: (5, 18), 2: (3, 14), 3: (2.5, 12), 4: (10, 26)}
-        for li, name in ((1, "L1_far"), (2, "L2_mid"), (3, "L3_near"), (4, "L4_fg")):
-            spec = cfg["layers"][name]
-            n = int(spec.get("fragments", 0))
-            if n == 0:
-                continue
-            rng = make_rng(self.seed, "fragments", name)
-            z = rng.uniform(*spec["z"], n)
-            if li == 4:
-                x = rng.uniform(-120, 70, n)
-                y = rng.uniform(4, 70, n)
-            else:
-                # fan into the sky up and to the left of the burst, thinning with height
-                x = rng.uniform(-380, 240, n)
-                x = np.where(rng.random(n) < 0.55, x, rng.normal(-90, 90, n))
-                ground = np.maximum(self.ridge.height(x, z), 0.0)
-                y = ground + 6 + 135 * rng.random(n) ** 1.6
-            anchor = np.stack([x, y, z], -1)
-            radial = G.normalize(anchor - self.origin)
-            axis = G.normalize(radial + rng.normal(0, 0.35, (n, 3)))
-            local = G.fragment_local(rng, n, sizes[li], (2.0, 7.0))
-            delay, dist = self._delays(rng, anchor)
-            cols, accent = self._pick_colours(rng, n, cfg["palette_weights"]["fragments"])
-            drift = cfg["explosion"]["fragment_drift"] * rng.uniform(0.4, 1.3, n)
-            if li == 4:
-                drift *= 0.35
-            parts.append(dict(
-                layer=np.full(n, li), local=local, anchor=anchor, axis=axis,
-                ref=G.normalize(rng.normal(0, 1, (n, 3))), spin0=rng.uniform(0, 2 * np.pi, n),
-                spin_rate=rng.normal(0, 0.22, n), vel=radial * drift[:, None], delay=delay,
-                col=cols, accent=accent, outline=rng.random(n) < 0.12))
-        self.frags = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
-
-    def _build_lines(self):
-        cfg = self.cfg
-        parts = []
-        ink, red, slate = self.pal["ink"], self.pal["signal_red"], self.pal["slate"]
-        for li, name in ((2, "L2_mid"), (3, "L3_near"), (4, "L4_fg")):
-            spec = cfg["layers"][name]
-            n = int(spec.get("lines", 0))
-            if n == 0:
-                continue
-            rng = make_rng(self.seed, "lines", name)
-            z = rng.uniform(*spec["z"], n)
-            x = rng.uniform(-260, 160, n)
-            on_ground = (rng.random(n) < 0.35) & (li == 3)
-            y = np.where(on_ground, 0.08, np.maximum(self.ridge.height(x, z), 0) + rng.uniform(8, 110, n))
-            if li == 4:
-                x = rng.uniform(-100, 50, n)
-                y = rng.uniform(5, 60, n)
-            a = np.stack([x, y, z], -1)
-            dirv = G.normalize(a - self.origin + rng.normal(0, 25, (n, 3)))
-            dirv[on_ground, 1] = 0
-            dirv = G.normalize(dirv)
-            length = rng.uniform(20, 90, n) * (0.5 if li == 4 else 1.0)
-            pick = rng.random(n)
-            col = np.where((pick < 0.5)[:, None], ink, np.where((pick < 0.8)[:, None], red, slate))
-            delay, _ = self._delays(rng, a)
-            parts.append(dict(layer=np.full(n, li), a=a, b=a + dirv * length[:, None],
-                              col=col, alpha=rng.uniform(110, 220, n),
-                              width=rng.integers(1, 3, n), delay=delay,
-                              vel=dirv * cfg["explosion"]["fragment_drift"] * 0.5))
-        self.lines = {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
-
-    # ------------------------------------------------------------------ animation
-    def progress(self, t, delay):
-        """Linear flight time p in [0,1] for each element (staggered by its delay)."""
-        ex = self.cfg["explosion"]
-        return np.clip((t - ex["start"] - delay) / ex["duration"], 0.0, 1.0)
-
-    def _fly(self, final, p, dist_scale=1.0):
-        """Position on the burst path: compressed cluster at the origin -> final spot,
-        with a little ballistic arc lift mid-flight. Position follows ease_out_quart(p) --
-        a violent start that settles softly -- while the lift follows sin(pi * p), so it is
-        back to zero exactly when the element lands."""
-        ex = self.cfg["explosion"]
-        e = ease_out_quart(p)
-        c0 = ex["compress"]
-        k = c0 + (1 - c0) * e
-        dist = np.linalg.norm(final - self.origin, axis=1)
-        pos = self.origin + (final - self.origin) * k[:, None]
-        pos[:, 1] += ex["arc_height"] * dist * np.sin(np.pi * p) * dist_scale
-        return pos
-
-    def slab_world(self, t):
-        S = self.slabs
-        p = self.progress(t, S["delay"])
-        e = ease_out_quart(p)
-        anchor = self._fly(S["anchor"], p)
-        scale = self.cfg["explosion"]["start_scale"] + (1 - self.cfg["explosion"]["start_scale"]) * e
-        basis = G.lean_basis(S["lean"], S["tilt"] * e, S["yaw0"] + (S["yaw"] - S["yaw0"]) * e)
-        return G.transform(S["local"], basis, anchor, scale), e
+    def _build_frags(self):
+        """Flying fragments, as in the first batch -- but each one splinters off a real
+        building: it leaves the facade (at a random storey) when that building lifts off and
+        flies out along the building's own fall line and upward. Bigger buildings shed more
+        and larger splinters. (A drawing convention, not data: see README.)"""
+        fc, B = self.cfg["fragments"], self.B
+        rng = make_rng(self.seed, "fragments")
+        n = int(fc["count"])
+        w = B["h"] ** 1.3
+        src = rng.choice(B["n"], n, p=w / w.sum())
+        up = np.array([0.0, 1.0, 0.0])
+        dirv = G.normalize(B["lean"][src] * rng.uniform(0.3, 1.2, (n, 1))
+                           + up * rng.uniform(0.2, 1.1, (n, 1)) + rng.normal(0, 0.45, (n, 3)))
+        dist = rng.uniform(*fc["distance"], n) * (0.6 + B["h"][src] / 120.0)
+        size = np.clip(np.sqrt(B["L"][src] * B["W"][src]) * rng.uniform(0.35, 1.2, n), *fc["size"])
+        local = G.fragment_local(rng, n, (1.0, 1.0), (2.0, 7.0)) * size[:, None, None]
+        start = B["anchor"][src] + up * ((B["h"][src] * rng.uniform(0.35, 1.0, n)
+                                          + B["lift"][src]) * self.vex)[:, None]
+        final = start + dirv * dist[:, None]
+        cols, names = self._pick_colours(rng, n, self.cfg["palette_weights"]["fragments"])
+        self.Fr = dict(src=src, start=start, final=final, local=local,
+                       axis=G.normalize(dirv + rng.normal(0, 0.35, (n, 3))),
+                       ref=G.normalize(rng.normal(0, 1, (n, 3))),
+                       spin0=rng.uniform(0, 2 * np.pi, n), spin_rate=rng.normal(0, 0.25, n),
+                       vel=dirv * (fc["drift"] * rng.uniform(0.4, 1.3, n))[:, None],
+                       delay=B["delay"][src] + 0.25 + rng.uniform(0, 0.4, n),
+                       col=cols, outline=rng.random(n) < 0.12,
+                       layer=self._layer_of(final[:, 2]))
+        # long hairlines in the air (paper / cyan data lines / a few magenta), from tall roofs
+        k = int(fc["air_lines"])
+        tall = B["order"][:200]
+        a_src = rng.choice(tall, k)
+        a = B["anchor"][a_src] + up * ((B["h"][a_src] + B["lift"][a_src]) * self.vex)[:, None]
+        d = G.normalize(B["lean"][a_src] + up * rng.uniform(0.1, 0.9, (k, 1)) + rng.normal(0, 0.5, (k, 3)))
+        a = a + d * rng.uniform(10, 80, (k, 1))
+        pick = rng.random(k)
+        col = np.where((pick < 0.5)[:, None], self.pal["paper"],
+                       np.where((pick < 0.8)[:, None], self.pal["cyan"], self.pal["magenta"]))
+        self.Air = dict(a=a, d=d, length=rng.uniform(*fc["air_length"], k), col=col,
+                        alpha=rng.uniform(110, 210, k), delay=B["delay"][a_src] + 0.4,
+                        layer=self._layer_of(a[:, 2]))
 
     def frag_world(self, t):
-        F = self.frags
-        p = self.progress(t, F["delay"])
+        Fr, ex = self.Fr, self.cfg["explosion"]
+        p = np.clip((t - ex["start"] - Fr["delay"]) / ex["duration"], 0, 1)
         e = ease_out_quart(p)
-        ex = self.cfg["explosion"]
-        since = np.maximum(t - ex["start"] - F["delay"], 0.0)
-        anchor = self._fly(F["anchor"], p, 0.6) + F["vel"] * since[:, None]
-        scale = ex["start_scale"] + (1 - ex["start_scale"]) * e
-        basis = G.axis_basis(F["axis"], F["ref"], F["spin0"] + F["spin_rate"] * since)
-        return G.transform(F["local"], basis, anchor, scale), e
+        since = np.maximum(t - ex["start"] - Fr["delay"], 0.0)
+        pos = Fr["start"] + (Fr["final"] - Fr["start"]) * e[:, None] + Fr["vel"] * since[:, None]
+        scale = 0.15 + 0.85 * e
+        basis = G.axis_basis(Fr["axis"], Fr["ref"], Fr["spin0"] + Fr["spin_rate"] * since)
+        return G.transform(Fr["local"], basis, pos, scale), p
 
-    def line_world(self, t):
-        Ln = self.lines
-        p = self.progress(t, Ln["delay"])
-        e = ease_out_quart(p)
-        since = np.maximum(t - self.cfg["explosion"]["start"] - Ln["delay"], 0.0)
-        a = self._fly(Ln["a"], p, 0.0) + Ln["vel"] * since[:, None]
-        # the line "draws itself" outward as it lands
-        b = a + (Ln["b"] - Ln["a"]) * e[:, None]
-        return a, b, e
+    def _build_static_lines(self):
+        """Hairlines that are part of the ground: the OSM coastline on the water and the
+        terrain contours (every 50 m) traced by marching squares on the DTM grid."""
+        T, lc = self.terrain, self.cfg["lines"]
+        segs, cols, alph, widths = [], [], [], []
+        for line in self.cfg["_terrain"]["coastline"]:
+            p = np.array(line, float)
+            if len(p) < 2:
+                continue
+            s = geo.local_to_scene(p[:, 0], p[:, 1], 0.25, self.vex)
+            segs.append(np.stack([s[:-1], s[1:]], 1))
+            cols += [self.pal["cyan"]] * (len(p) - 1)
+            alph += [lc["coast_alpha"]] * (len(p) - 1)
+            widths += [2] * (len(p) - 1)
+        for lev in np.arange(lc["contour_every"], T.Z.max(), lc["contour_every"]):
+            cs = geo.contour_segments(T.Z, T.xs, T.ys, lev)
+            if len(cs) == 0:
+                continue
+            s = geo.local_to_scene(cs[..., 0], cs[..., 1], lev + 1.0, self.vex)
+            segs.append(s)
+            major = int(round(lev)) % 100 == 0
+            cols += [self.pal["cyan_lo"] if major else self.pal["storm"]] * len(cs)
+            alph += [lc["contour_alpha"] * (1.3 if major else 0.8)] * len(cs)
+            widths += [1] * len(cs)
+        S = np.concatenate(segs)
+        self.lines = dict(seg=S, col=np.array(cols), alpha=np.array(alph),
+                          width=np.array(widths), layer=self._layer_of(S[:, :, 2].mean(1)))
+
+    # ------------------------------------------------------------------ animation
+    def progress(self, t):
+        ex = self.cfg["explosion"]
+        return np.clip((t - ex["start"] - self.B["delay"]) / ex["duration"], 0.0, 1.0)
+
+    def building_world(self, t):
+        """Each building: extrude out of its footprint (with a little overshoot), then lift
+        off the ground and tip down the fall line -- an exploded section of the hillside."""
+        B = self.B
+        p = self.progress(t)
+        rise = ease_out_back(p / 0.55)
+        off = ease_out_quart(smoothstep(0.3, 1.0, p))
+        local = G.slab_local(B["L"], B["W"], np.maximum(B["h"] * self.vex * rise, 0.05),
+                             shear=B["shear"] * off, taper=1.0 + (B["taper"] - 1.0) * off)
+        basis = G.lean_basis(B["lean"], B["tilt"] * off, B["yaw"])
+        anchor = B["anchor"].copy()
+        anchor[:, 1] += B["lift"] * self.vex * off
+        return G.transform(local, basis, anchor), p, off
+
+    def plate_world(self, t, Vb):
+        P, B = self.P, self.B
+        ex = self.cfg["explosion"]
+        land = ex["start"] + B["delay"][P["idx"]] + ex["duration"] + self.cfg["plates"]["after"]
+        since = np.maximum(t - land, 0.0)
+        Vi = Vb[P["idx"]]
+        roof_c = Vi[:, G.TOP_VERTS].mean(1)
+        up = G.normalize(roof_c - Vi[:, G.BASE_VERTS].mean(1))
+        start = roof_c + up * 1.5
+        pos = start + P["vel"] * since[:, None]
+        spin = P["spin_rate"] * since + P["tumble"] * np.minimum(since, 2.0)
+        basis = G.axis_basis(P["axis"], P["ref"], spin)
+        V = G.transform(P["local"], basis, pos)
+        return V, since > 0
 
     # ------------------------------------------------------------------ backdrop
     def backdrop(self, cam, W, H):
-        """Sky and ground computed per pixel from the view ray, so the horizon and the
+        """Sky and harbour computed per pixel from the view ray, so the horizon and the
         gradient follow camera roll/pitch exactly. Returns (sky RGB, ground RGB, ground alpha)."""
         d = cam.ray_dirs(W, H)
         sk = self.cfg["sky"]
         el = d[..., 1]
         t = np.clip(el / 0.42, 0, 1)
         hor, midc, zen = hex_rgb(sk["horizon"]), hex_rgb(sk["mid"]), hex_rgb(sk["zenith"])
-        sky = np.where((t < 0.35)[..., None], mix(hor, midc, t / 0.35),
-                       mix(midc, zen, (t - 0.35) / 0.65))
+        sky = np.where((t < 0.3)[..., None], mix(hor, midc, t / 0.3),
+                       mix(midc, zen, (t - 0.3) / 0.7))
         az = np.arctan2(d[..., 0], d[..., 2])
-        glow = np.exp(-np.maximum(el, 0) * 7.0) * (0.5 + 0.5 * np.cos(az - math.radians(sk["glow_azimuth_deg"])))
-        sky = mix(sky, hex_rgb(sk["glow"]), 0.45 * glow)
+        glow = np.exp(-np.maximum(el, 0) * 6.0) * (0.5 + 0.5 * np.cos(az - math.radians(sk["glow_azimuth_deg"])))
+        sky = mix(sky, hex_rgb(sk["glow"]), 0.4 * glow)
 
         gd = self.cfg["ground"]
         down = np.minimum(el, -1e-4)
         dist = cam.pos[1] / -down
         k = 1.0 - np.exp(-dist / gd["falloff"])
         ground = mix(hex_rgb(gd["near"]), hex_rgb(gd["far"]), k)
-        # faint horizontal brush streaks on the plain (world-anchored, so they parallax too)
+        # faint brush streaks on the water (world-anchored, so they parallax too)
         gx = cam.pos[0] + d[..., 0] * dist
         gz = cam.pos[2] + d[..., 2] * dist
-        streak = np.sin(gz * 0.21 + 0.9 * np.sin(gx * 0.013)) * np.exp(-dist / 260.0)
-        ground = ground * (1 + 0.035 * streak)[..., None]
-        ga = np.clip(-el * 900.0, 0, 1)           # soft 1-px horizon edge
+        streak = np.sin(gz * 0.045 + 0.9 * np.sin(gx * 0.004)) * np.exp(-dist / 2500.0)
+        # ...lit from the city: a faint cyan shimmer on the crests (additive, reads on night)
+        ground = ground * (1 + 0.04 * streak)[..., None] + (
+            self.pal["cyan_lo"] * 0.05 * np.clip(streak, 0, 1)[..., None])
+        ga = np.clip(-el * 900.0, 0, 1)
         return (Image.fromarray(sky.clip(0, 255).astype(np.uint8)),
                 Image.fromarray(ground.clip(0, 255).astype(np.uint8)),
                 Image.fromarray((ga * 255).astype(np.uint8)))
 
-    # ------------------------------------------------------------------ drawing
-    def _draw_mountain(self, P: Painter, cam, CW, CH):
-        m = self.mountain
-        T = m["verts"][m["tris"]]
-        Tc = cam.to_camera(T)
-        ok = (Tc[..., 2] > cam.near).all(axis=1)
-        pts = cam.project(Tc, CW, CH)
-        depth = Tc[..., 2].mean(axis=1)
-        dist = np.linalg.norm(T.mean(axis=1) - cam.pos, axis=1)
-        cols = self._haze(m["colour"], dist)
-        edge = self._haze(mix(self.pal["slate"], self.pal["ice"], 0.2), dist)
-        on = ok & (pts[..., 0].max(1) > 0) & (pts[..., 0].min(1) < CW) & \
-            (pts[..., 1].max(1) > 0) & (pts[..., 1].min(1) < CH)
-        order = np.argsort(-depth)
-        lst = pts.tolist()
-        for i in order:
-            if not on[i]:
-                continue
-            poly = [tuple(p) for p in lst[i]]
-            P.poly(poly, cols[i])
-            if m["outline"][i]:
-                P.line(poly + [poly[0]], edge[i], 70, 1)
-
-    def _slab_frame(self, t, cam, CW, CH):
-        V, e = self.slab_world(t)
-        S = self.slabs
+    # ------------------------------------------------------------------ per-frame geometry
+    def _building_frame(self, t, cam, CW, CH):
+        V, p, off = self.building_world(t)
+        B = self.B
         Vc = cam.to_camera(V)
         pts = cam.project(Vc, CW, CH)
         n, centres = G.quad_normals(V)
         vis = np.sum(n * (centres - cam.pos), axis=-1) < 0
         lam = np.clip(-(n @ self.light), 0, 1)
-        base = S["col"][:, None, :]
-        shadow = mix(base, self.pal["slate"] * 0.72, 0.55)
-        lit = mix(base, WHITE, 0.10)
-        cols = mix(shadow, lit, 0.12 + 0.88 * lam)
-        dist = np.linalg.norm(S["anchor"] - cam.pos, axis=1)
+        base = B["col"][:, None, :]
+        # lit by the city at night: the lit face lifts toward storm_hi, the shadow faces sink
+        # toward night_hi. Accent (amber / magenta) buildings keep more of their hue in shadow.
+        acc = (B["accent"] > 0)[:, None]                               # (n, 1) -> per face
+        shadow = mix(base, self.pal["night_hi"], np.where(acc, 0.45, 0.8))
+        lit = mix(base, self.pal["storm_hi"], np.where(acc, 0.1, 0.35))
+        cols = mix(shadow, lit, np.clip(lam * 1.25, 0, 1) ** 0.8)
+        dist = np.linalg.norm(B["anchor"] - cam.pos, axis=1)
         cols = self._haze(cols, dist[:, None])
         zc = Vc[..., 2]
-        return dict(V=V, Vc=Vc, pts=pts, vis=vis, cols=cols, depth=zc.mean(1),
-                    behind=(zc < cam.near).all(1), partial=(zc < cam.near).any(1), e=e,
-                    landed=V[..., 1].min(1) < 1.5,
-                    dist=dist)
+        # sort key: mean depth of the base -> drawn after the terrain facet it stands on
+        key = Vc[:, G.BASE_VERTS, 2].mean(1)
+        return dict(V=V, Vc=Vc, pts=pts, vis=vis, cols=cols, key=key, p=p, off=off,
+                    behind=(zc < cam.near).all(1), partial=(zc < cam.near).any(1), dist=dist)
 
-    def _frag_frame(self, t, cam, CW, CH):
-        V, e = self.frag_world(t)
-        F = self.frags
-        Vc = cam.to_camera(V)
-        pts = cam.project(Vc, CW, CH)
-        nrm = G.plane_normals(V)
-        lam = np.abs(nrm @ self.light)                   # two-sided card
-        base = F["col"]
-        cols = mix(mix(base, self.pal["slate"] * 0.8, 0.45), mix(base, WHITE, 0.12),
-                   0.2 + 0.8 * lam)
-        dist = np.linalg.norm(V.mean(1) - cam.pos, axis=1)
-        cols = self._haze(cols, dist)
-        zc = Vc[..., 2]
-        return dict(V=V, Vc=Vc, pts=pts, cols=cols, depth=zc.mean(1),
-                    behind=(zc < cam.near).all(1), partial=(zc < cam.near).any(1), e=e,
-                    dist=dist)
+    # ------------------------------------------------------------------ drawing
+    def _draw_tri(self, P, pts, col, outline_col=None):
+        poly = [tuple(q) for q in pts]
+        P.poly(poly, col)
+        if outline_col is not None:
+            P.line(poly + [poly[0]], outline_col, 60, 1)
 
-    def _draw_reflections(self, P: Painter, sf, idx, cam, CW, CH):
-        """Mirror the slabs standing on the plain through y = 0 and paint the mirror image
-        as a dark translucent streak in the blue -- the long 'drips' below the city."""
-        S = self.slabs
-        sel = idx[S["reflect"][idx] & sf["landed"][idx] & ~sf["partial"][idx]]
+    def _draw_reflections(self, P: Painter, bf, cam, CW, CH):
+        """Mirror the waterfront buildings through the water surface (y = 0) and paint the
+        image as a dark translucent streak in the harbour."""
+        B = self.B
+        sel = np.nonzero(B["reflect"] & (bf["p"] > 0.05) & ~bf["partial"])[0]
         if len(sel) == 0:
             return
-        V = sf["V"][sel].copy()
+        V = bf["V"][sel].copy()
         V[..., 1] *= -1
         Vc = cam.to_camera(V)
-        if (Vc[..., 2] < cam.near).any():
-            keep = (Vc[..., 2] >= cam.near).all(1)
-            sel, V, Vc = sel[keep], V[keep], Vc[keep]
+        keep = (Vc[..., 2] >= cam.near).all(1)
+        sel, V, Vc = sel[keep], V[keep], Vc[keep]
         pts = cam.project(Vc, CW, CH)
         n, centres = G.quad_normals(V)
         vis = np.sum(n * (centres - cam.pos), axis=-1) < 0
-        dark = mix(hex_rgb(self.cfg["ground"]["near"]) * 0.55, S["col"][sel], 0.12)
+        # neon in the water: most reflections cyan, magenta under the newest permits and a
+        # seeded few others, amber under the oldest
+        tint = np.where(B["accent"][sel] == 2, 0, np.where(B["accent"][sel] == 1, 2,
+                        np.where(self._refl_pick[sel] < 0.22, 0, 1)))
+        neon = np.stack([self.pal["magenta_lo"], self.pal["cyan_lo"], self.pal["amber"] * 0.6])[tint]
+        dark = mix(hex_rgb(self.cfg["ground"]["near"]), neon, 0.55)
         order = np.argsort(-Vc[..., 2].mean(1))
         lst = pts.tolist()
         for j in order:
             for f in range(6):
                 if vis[j, f]:
-                    P.poly([tuple(lst[j][k]) for k in G.SLAB_FACES[f]], dark[j], 120)
+                    P.poly([tuple(lst[j][k]) for k in G.SLAB_FACES[f]], dark[j], 80)
 
-    def _draw_slab(self, P: Painter, sf, i, cam, CW, CH, big):
-        S = self.slabs
-        if sf["partial"][i]:
+    def _draw_building(self, P: Painter, bf, i, cam, CW, CH, big, ss):
+        B = self.B
+        if bf["partial"][i]:
             faces = []
             for f in range(6):
-                if sf["vis"][i, f]:
-                    pc = G.clip_near(sf["Vc"][i, G.SLAB_FACES[f]], cam.near)
+                if bf["vis"][i, f]:
+                    pc = G.clip_near(bf["Vc"][i, G.SLAB_FACES[f]], cam.near)
                     if len(pc) >= 3:
                         faces.append((f, cam.project(pc, CW, CH)))
         else:
-            faces = [(f, sf["pts"][i, G.SLAB_FACES[f]]) for f in range(6) if sf["vis"][i, f]]
+            faces = [(f, bf["pts"][i, G.SLAB_FACES[f]]) for f in range(6) if bf["vis"][i, f]]
+        alpha = 130 if B["assumed"][i] else 255
         for f, q in faces:
-            c = sf["cols"][i, f]
+            c = bf["cols"][i, f]
             area = G.polygon_area(q)
-            if area > big:
-                P.gradient_poly(q, (c * 1.07).clip(0, 255), c * 0.90)
+            if area > big and alpha == 255:
+                # up-lit from the street: darker at the top of a big face, brighter below
+                P.gradient_poly(q, c * 0.88, (c * 1.1).clip(0, 255))
             else:
-                P.poly([tuple(p) for p in q.tolist()], c)
-            if S["windows"][i] and f in G.SIDE_FACES and area > big * 0.04 and len(q) == 4:
-                k = int(S["wseed"][i])
-                wcol = self.pal["salmon"] if (S["accent"][i] or k == 6) else c * 0.72
-                wcol = self._haze(wcol, sf["dist"][i])
-                for s in np.linspace(0.15, 0.85, k):
-                    a = q[0] + (q[3] - q[0]) * s
-                    b = q[1] + (q[2] - q[1]) * s
-                    P.line([tuple(a), tuple(b)], wcol, 150, 1)
-            if S["outline"][i]:
+                P.poly([tuple(p) for p in q.tolist()], c, alpha)
+            # real storeys: one hairline per floor when there is room, else every k-th
+            st = int(B["storeys"][i])
+            if st >= 4 and f in G.SIDE_FACES and len(q) == 4 and area > 60 * ss * ss:
+                hpx = 0.5 * (np.hypot(*(q[3] - q[0])) + np.hypot(*(q[2] - q[1])))
+                every = max(1, int(math.ceil(3.2 * ss / max(hpx / st, 1e-6))))
+                lines = np.arange(every, st, every) / st
+                if len(lines) <= 60:
+                    lc = self._haze(mix(c, self.pal["paper"], 0.4), bf["dist"][i])
+                    for s in lines:
+                        a = q[0] + (q[3] - q[0]) * s
+                        b = q[1] + (q[2] - q[1]) * s
+                        P.line([tuple(a), tuple(b)], lc, 64, 1)
+            if B["outline"][i]:
                 poly = [tuple(p) for p in q.tolist()]
-                P.line(poly + [poly[0]], self._haze(self.pal["ink"] * 1.0 + 40, sf["dist"][i]), 90, 1)
+                P.line(poly + [poly[0]], self._haze(self.pal["paper"], bf["dist"][i]), 120, 1)
 
-    def _draw_frag(self, P: Painter, ff, i, cam, CW, CH, big):
-        F = self.frags
-        if ff["partial"][i]:
-            pc = G.clip_near(ff["Vc"][i], cam.near)
-            if len(pc) < 3:
-                return
-            q = cam.project(pc, CW, CH)
-        else:
-            q = ff["pts"][i]
-        c = ff["cols"][i]
-        area = G.polygon_area(q)
-        if area < 0.5:
+    def _draw_segment(self, P, a, b, col, alpha, width, cam, CW, CH):
+        seg = cam.to_camera(np.stack([a, b]))
+        za, zb = seg[0, 2], seg[1, 2]
+        if za < cam.near and zb < cam.near:
             return
-        if area > big:
-            P.gradient_poly(q, (c * 1.08).clip(0, 255), c * 0.86)
-        else:
-            P.poly([tuple(p) for p in q.tolist()], c)
-        if F["outline"][i]:
-            poly = [tuple(p) for p in q.tolist()]
-            P.line(poly + [poly[0]], self.pal["ink"] + 30, 110, 1)
-
-    def _draw_lines(self, P: Painter, lf, idx, cam, CW, CH, ss):
-        a, b, e = lf
-        Ln = self.lines
-        for i in idx:
-            if e[i] <= 0.02:
-                continue
-            seg = cam.to_camera(np.stack([a[i], b[i]]))
-            za, zb = seg[0, 2], seg[1, 2]
-            if za < cam.near and zb < cam.near:
-                continue
-            if za < cam.near or zb < cam.near:      # slide the hidden end onto the near plane
-                s = (cam.near - za) / (zb - za)
-                cut = seg[0] + s * (seg[1] - seg[0])
-                seg = np.stack([cut, seg[1]]) if za < cam.near else np.stack([seg[0], cut])
-            q = cam.project(seg, CW, CH)
-            P.line([tuple(q[0]), tuple(q[1])], Ln["col"][i], Ln["alpha"][i] * min(1, e[i] * 1.5),
-                   int(Ln["width"][i]) * max(1, ss // 2))
+        if za < cam.near or zb < cam.near:
+            s = (cam.near - za) / (zb - za)
+            cut = seg[0] + s * (seg[1] - seg[0])
+            seg = np.stack([cut, seg[1]]) if za < cam.near else np.stack([seg[0], cut])
+        q = cam.project(seg, CW, CH)
+        P.line([tuple(q[0]), tuple(q[1])], col, alpha, width)
 
     # ------------------------------------------------------------------ frame
     def render(self, frame: int, layers=None, scale: float = 1.0, transparent=False,
-               grain=True) -> tuple[np.ndarray, np.ndarray | None]:
+               grain=True, captions=None) -> tuple[np.ndarray, np.ndarray | None]:
         cfg = self.cfg
         t = frame / cfg["fps"]
         cam = self.track.at(t)
@@ -538,43 +622,145 @@ class Scene:
         ss = int(cfg["supersample"])
         CW, CH = W * ss, H * ss
         which = set(range(len(LAYERS))) if layers is None else set(layers)
+        if captions is None:
+            captions = layers is None
         P = Painter((CW, CH), track_alpha=transparent)
-        big = 0.004 * CW * CH
+        big = 0.0015 * CW * CH
         sky, ground, galpha = self.backdrop(cam, W, H)
         up = lambda im: im.resize((CW, CH), Image.BILINEAR)
         if 0 in which:
             P.paste(up(sky), Image.new("L", (CW, CH), 255))
         if 1 in which:
             P.paste(up(ground), up(galpha))
-            self._draw_mountain(P, cam, CW, CH)
 
-        sf = self._slab_frame(t, cam, CW, CH)
-        ff = self._frag_frame(t, cam, CW, CH)
-        lf = self.line_world(t)
-        S, F, Ln = self.slabs, self.frags, self.lines
+        bf = self._building_frame(t, cam, CW, CH)
+        B, M, Ln = self.B, self.mesh, self.lines
+
+        # terrain facets
+        T = M["verts"][M["tris"]]
+        Tc = cam.to_camera(T)
+        tri_ok = (Tc[..., 2] > cam.near).all(1)
+        tri_pts = cam.project(Tc, CW, CH)
+        tri_key = Tc[..., 2].max(1)
+        tdist = np.linalg.norm(T.mean(1) - cam.pos, axis=1)
+        tri_cols = self._haze(M["colour"], tdist)
+        tri_edge = self._haze(self.pal["storm_hi"], tdist)
+        # footprints (plans on the ground): a storm plan before the building rises, a
+        # night_lo "shadow" of the plot once it has lifted off
+        F = B["fp"]
+        Fc = cam.to_camera(F)
+        f_ok = (Fc[..., 2] > cam.near).all(1)
+        f_pts = cam.project(Fc, CW, CH)
+        f_key = Fc[..., 2].mean(1) + 0.01
+        fdist = np.linalg.norm(F.mean(1) - cam.pos, axis=1)
+        plan = self.pal["storm_dk"]
+        shade = self.pal["night_lo"]
+        f_cols = self._haze(mix(plan, shade, np.clip(bf["off"] * 1.4, 0, 1)), fdist)
+        # static hairlines
+        Sc = cam.to_camera(Ln["seg"])
+        s_key = Sc[..., 2].max(1) - 0.5
+        hw = max(1, ss // 2)
+
+        plates_V, plates_on = self.plate_world(t, bf["V"])
+        PL = self.P
+        FV, fp_ = self.frag_world(t)
+        Fr = self.Fr
+        FVc = cam.to_camera(FV)
+        fr_ok = (FVc[..., 2] > cam.near).all(1) & (fp_ > 0)
+        fr_pts = cam.project(FVc, CW, CH)
+        fr_key = FVc[..., 2].mean(1)
+        lam_f = np.abs(G.plane_normals(FV) @ self.light)
+        fr_cols = mix(mix(Fr["col"], self.pal["night_hi"], 0.5), mix(Fr["col"], self.pal["storm_hi"], 0.12),
+                      0.2 + 0.8 * lam_f)
+        fr_cols = self._haze(fr_cols, np.linalg.norm(FV.mean(1) - cam.pos, axis=1))
+        Air, exs = self.Air, self.cfg["explosion"]
+        air_e = ease_out_quart(np.clip((t - exs["start"] - Air["delay"]) / exs["duration"], 0, 1))
+
         for L in (1, 2, 3, 4):
             if L not in which:
                 continue
-            sidx = np.nonzero((S["layer"] == L) & ~sf["behind"])[0]
-            fidx = np.nonzero((F["layer"] == L) & ~ff["behind"])[0]
-            self._draw_reflections(P, sf, sidx, cam, CW, CH)
-            items = [(sf["depth"][i], 0, i) for i in sidx] + [(ff["depth"][i], 1, i) for i in fidx]
+            items = []
+            if L == 3:
+                self._draw_reflections(P, bf, cam, CW, CH)
+            ti = np.nonzero((M["layer"] == L) & tri_ok)[0]
+            items += [(tri_key[i], 0, i) for i in ti]
+            bi = np.nonzero((B["layer"] == L))[0]
+            items += [(f_key[i], 1, i) for i in bi if f_ok[i]]
+            items += [(bf["key"][i], 2, i) for i in bi
+                      if bf["p"][i] > 0 and not bf["behind"][i]]
+            si = np.nonzero(Ln["layer"] == L)[0]
+            items += [(s_key[i], 3, i) for i in si]
+            items += [(fr_key[i], 4, i) for i in np.nonzero((Fr["layer"] == L) & fr_ok)[0]]
             items.sort(key=lambda it: -it[0])
             for _, kind, i in items:
-                box = (sf if kind == 0 else ff)["pts"][i]
-                if box[:, 0].max() < 0 or box[:, 0].min() > CW or box[:, 1].max() < 0 \
-                        or box[:, 1].min() > CH:
-                    continue
                 if kind == 0:
-                    self._draw_slab(P, sf, i, cam, CW, CH, big)
+                    q = tri_pts[i]
+                    if q[:, 0].max() < 0 or q[:, 0].min() > CW or q[:, 1].max() < 0 or q[:, 1].min() > CH:
+                        continue
+                    poly = [tuple(v) for v in q.tolist()]
+                    P.poly(poly, tri_cols[i])
+                    if M["outline"][i]:
+                        P.line(poly + [poly[0]], tri_edge[i], 70, 1)
+                elif kind == 1:
+                    q = f_pts[i]
+                    if q[:, 0].max() < 0 or q[:, 0].min() > CW or q[:, 1].max() < 0 or q[:, 1].min() > CH:
+                        continue
+                    P.poly([tuple(v) for v in q.tolist()], f_cols[i], 235)
+                elif kind == 2:
+                    q = bf["pts"][i]
+                    if q[:, 0].max() < 0 or q[:, 0].min() > CW or q[:, 1].max() < 0 or q[:, 1].min() > CH:
+                        continue
+                    self._draw_building(P, bf, i, cam, CW, CH, big, ss)
+                elif kind == 4:
+                    q = fr_pts[i]
+                    if q[:, 0].max() < 0 or q[:, 0].min() > CW or q[:, 1].max() < 0 or q[:, 1].min() > CH:
+                        continue
+                    if G.polygon_area(q) < 0.5:
+                        continue
+                    poly = [tuple(v) for v in q.tolist()]
+                    if G.polygon_area(q) > big:
+                        P.gradient_poly(q, (fr_cols[i] * 1.08).clip(0, 255), fr_cols[i] * 0.86)
+                    else:
+                        P.poly(poly, fr_cols[i])
+                    if Fr["outline"][i]:
+                        P.line(poly + [poly[0]], self.pal["paper"], 90, 1)
                 else:
-                    self._draw_frag(P, ff, i, cam, CW, CH, big)
-            self._draw_lines(P, lf, np.nonzero(Ln["layer"] == L)[0], cam, CW, CH, ss)
+                    a, b = Ln["seg"][i]
+                    self._draw_segment(P, a, b, Ln["col"][i], Ln["alpha"][i],
+                                       int(Ln["width"][i]) * hw, cam, CW, CH)
+            # plumb lines: roof centre -> its footprint, for the tallest towers
+            for i in np.nonzero(B["plumb"] & (B["layer"] == L) & (bf["off"] > 0.02))[0]:
+                top = bf["V"][i, G.TOP_VERTS].mean(0)
+                foot = B["fp"][i].mean(0)
+                self._draw_segment(P, top + [0, 25, 0], foot, self.pal["cyan"],
+                                   200 * min(1.0, bf["off"][i] * 2), hw, cam, CW, CH)
+            for i in np.nonzero((Air["layer"] == L) & (air_e > 0.02))[0]:
+                a = Air["a"][i]
+                self._draw_segment(P, a, a + Air["d"][i] * Air["length"][i] * air_e[i], Air["col"][i],
+                                   Air["alpha"][i] * min(1, air_e[i] * 1.5), hw, cam, CW, CH)
+            # roof plates of this plane, far -> near
+            pi = np.nonzero((PL["layer"] == L) & plates_on)[0]
+            if len(pi):
+                Vc = cam.to_camera(plates_V[pi])
+                nrm = G.plane_normals(plates_V[pi])
+                lam = np.abs(nrm @ self.light)
+                for j in np.argsort(-Vc[..., 2].mean(1)):
+                    if (Vc[j, :, 2] < cam.near).any():
+                        continue
+                    q = cam.project(Vc[j], CW, CH)
+                    c = mix(mix(PL["col"][pi[j]], self.pal["night_hi"], 0.6), PL["col"][pi[j]], lam[j])
+                    c = self._haze(c, np.linalg.norm(plates_V[pi[j]].mean(0) - cam.pos))
+                    poly = [tuple(v) for v in q.tolist()]
+                    P.poly(poly, c)
+                    P.line(poly + [poly[0]], self.pal["paper"], 110, hw)
 
         rgb, alpha = P.finish(ss)
         if grain:
             rgb = self.post(rgb, frame, W, H, alpha)
-        return rgb.clip(0, 255).astype(np.uint8), (None if alpha is None else alpha.astype(np.uint8))
+        out = rgb.clip(0, 255).astype(np.uint8)
+        if captions:
+            out = self.captions(out, t, W, H)
+        return out, (None if alpha is None else alpha.astype(np.uint8))
 
     # ------------------------------------------------------------------ painterly pass
     def post(self, rgb, frame, W, H, alpha=None):
@@ -587,11 +773,69 @@ class Scene:
             m = np.asarray(Image.fromarray(small, "F").resize((W, H), Image.BICUBIC))
             yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
             v = ((xx / W - 0.5) ** 2 + (yy / H - 0.5) ** 2 * 0.8)
-            self._mottle[key] = (1.0 + 0.012 * m) * (1.0 - 0.22 * v)
+            self._mottle[key] = (1.0 + 0.012 * m) * (1.0 - 0.2 * v)
         out = rgb * self._mottle[key][..., None]
         g = frame_rng(self.seed, frame, "grain").normal(0, 1, (H, W)).astype(np.float32)
-        out = out + 4.0 * g[..., None]
+        out = out + 3.0 * g[..., None]
         return out
+
+    # ------------------------------------------------------------------ captions
+    def _font(self, size, weight="Regular"):
+        """JetBrains Mono (house typeface, variable font) at a named weight."""
+        key = (size, weight)
+        if key not in self._fonts:
+            f = ImageFont.truetype(self.cfg["_font_path"], size)
+            f.set_variation_by_name(weight)
+            self._fonts[key] = f
+        return self._fonts[key]
+
+    @staticmethod
+    def _tracked(d, xy, text, font, fill, tracking):
+        """Draw ``text`` letter by letter with extra tracking (em fraction). Returns width."""
+        x, y = xy
+        extra = tracking * font.size
+        for ch in text:
+            d.text((x, y), ch, font=font, fill=fill)
+            x += d.textlength(ch, font=font) + extra
+        return x - xy[0] - extra
+
+    @staticmethod
+    def _tracked_len(d, text, font, tracking):
+        return sum(d.textlength(ch, font=font) for ch in text) + tracking * font.size * (len(text) - 1)
+
+    def current_year_label(self, t):
+        ex, tl = self.cfg["explosion"], self.cfg["timeline"]
+        local = t - ex["start"]
+        if local < tl["undated"][0]:
+            return ""
+        if local < tl["dated"][0]:
+            return "NO PERMIT ON RECORD"
+        y0, y1 = tl["years"]
+        k = np.clip((local - tl["dated"][0]) / (tl["dated"][1] - tl["dated"][0]), 0, 1)
+        if k >= 1.0:
+            return f"OCCUPATION PERMITS  {y0}-{y1}"
+        return f"OCCUPATION PERMIT  {int(round(y0 + k * (y1 - y0)))}"
+
+    def captions(self, img: np.ndarray, t: float, W: int, H: int) -> np.ndarray:
+        """Small typeset captions: place, live permit year, and the data credit."""
+        cap = self.cfg["captions"]
+        s = W / 1920.0
+        im = Image.fromarray(img)
+        d = ImageDraw.Draw(im, "RGBA")
+        paper = tuple(int(v) for v in self.pal["paper"])
+        label = paper + (235,)
+        credit = paper + (178,)                     # house rule: credit in paper at 70 %
+        m = int(48 * s)
+        fade = float(smoothstep(0.2, 1.0, t))
+        a = lambda c: c[:3] + (int(c[3] * fade),)
+        lab = self.current_year_label(t)
+        if lab:
+            f = self._font(max(int(15 * s), 8), "Medium")
+            w = self._tracked_len(d, lab, f, 0.08)
+            self._tracked(d, (W - m - w, H - m - int(15 * s)), lab, f, a(label), 0.08)
+        f = self._font(max(int(12 * s), 6))
+        self._tracked(d, (m, H - m - int(13 * s)), cap["credit"], f, a(credit), 0.04)
+        return np.asarray(im)
 
 
 # =========================================================================== worker API

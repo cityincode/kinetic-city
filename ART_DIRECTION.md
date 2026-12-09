@@ -16,12 +16,12 @@ or artworks are reproduced. All titles/text are our own.
 | 04 | **TRUSSWALL** — parametric ribbons | Hatched ribbon surfaces, pink parallel / cyan radial line fields, labelled axonometric grid (X01…, Y01…) | SVG generated in Node → resvg → FFmpeg |
 | 05 | **ASSEMBLY** — After Effects pipeline | Imports code renders, builds 2.5D parallax comp + kinetic text, JSON-driven | ExtendScript (.jsx) for After Effects |
 
-## Palette (hex)
+## Palette
 
-- Paper `#F4F1EA` · Ink `#111111` · Coral `#E8546A` · Coral-light `#F28C98`
-- Teal `#7FD3D0` · Ochre `#E8C26A`
-- Ice `#D6E4EC` · Slate `#5B7A93` · Deep-blue `#2B4FB8` · Salmon `#E7836B` · Signal-red `#C8102E`
-- Truss-pink `#E7A1C3` · Truss-cyan `#6FD3F0` · Grid-grey `#B9B9B9`
+Superseded by the house style: [shared/HOUSE_STYLE.md](shared/HOUSE_STYLE.md)
+("Neon and typhoon": night `#0E1A2B`, paper `#EDEAE2`, storm `#6C7480`, magenta `#E2367A`,
+cyan `#29C4D6`, amber `#F2A03D`; JetBrains Mono). The first-batch palettes, which echoed
+each reference, are in the git history (commit fb27613).
 
 ## Output contract (every project)
 

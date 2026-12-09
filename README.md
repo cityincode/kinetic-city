@@ -13,7 +13,8 @@ Open `index.html` (served from this folder, e.g. `npx http-server`) for the show
 | 04 | [TRUSSWALL](projects/04-trusswall) — parametric ribbons | SVG · Node · resvg | vector poster, live browser preview, tests |
 | 05 | [ASSEMBLY](projects/05-assembly) — AE pipeline | ExtendScript · expressions · FFmpeg | ScriptUI panel, expression presets, animatic |
 
-See [ART_DIRECTION.md](ART_DIRECTION.md) for the brief, palette, and the layer-export
+One house style ("Neon and typhoon": night ground, magenta, cyan, amber; JetBrains Mono) runs through every chapter, see [shared/HOUSE_STYLE.md](shared/HOUSE_STYLE.md).
+See [ART_DIRECTION.md](ART_DIRECTION.md) for the brief and the layer-export
 contract that connects the code renders to After Effects.
 
 Every project README has exact render commands, a **How it works** section and

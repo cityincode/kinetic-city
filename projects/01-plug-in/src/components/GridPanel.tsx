@@ -36,7 +36,7 @@ export const GridPanel: React.FC<GridPanelProps> = ({
   from,
   dir,
   duration = 22,
-  background = PALETTE.ink,
+  background = PALETTE.night,
   rule = PALETTE.paper,
   children,
   style,

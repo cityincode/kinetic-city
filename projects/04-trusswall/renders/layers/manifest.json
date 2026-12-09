@@ -6,7 +6,7 @@
   "fps": 30,
   "frames": 150,
   "sourceFrameStart": 120,
-  "source": "cells.json",
+  "source": "cells-hk.json",
   "layers": [
     {
       "name": "L0_grid",

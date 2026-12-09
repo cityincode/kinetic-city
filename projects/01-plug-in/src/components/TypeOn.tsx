@@ -14,6 +14,8 @@ export interface TypeOnProps {
   /** Show a block cursor while typing and blink it for a moment after. Default true. */
   cursor?: boolean;
   uppercase?: boolean;
+  /** Strike through the typed characters (only the visible ones). */
+  strike?: boolean;
   style?: React.CSSProperties;
 }
 
@@ -30,6 +32,7 @@ export const TypeOn: React.FC<TypeOnProps> = ({
   color = PALETTE.paper,
   cursor = true,
   uppercase = false,
+  strike = false,
   style,
 }) => {
   const frame = useCurrentFrame();
@@ -55,7 +58,7 @@ export const TypeOn: React.FC<TypeOnProps> = ({
         ...style,
       }}
     >
-      {text.slice(0, shown)}
+      <span style={{ textDecoration: strike ? "line-through" : undefined, textDecorationThickness: "0.09em" }}>{text.slice(0, shown)}</span>
       {cursorOn && (
         <span
           style={{

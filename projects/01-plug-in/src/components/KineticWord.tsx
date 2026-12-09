@@ -34,6 +34,15 @@ export interface KineticWordProps {
   align?: "flex-start" | "center" | "flex-end";
   /** Seed for the track-mode flicker order (deterministic). */
   seed?: string;
+  /**
+   * Glyph treatment. `inline` (default): the outlined + inline double-stroke lettering.
+   * `solid`: plain `face`-coloured letters — for the condensed numeral face.
+   */
+  variant?: "inline" | "solid";
+  /** Override the display face (default DISPLAY_FONT). */
+  fontFamily?: string;
+  /** Font weight. Default 700. */
+  fontWeight?: number;
 }
 
 /**
@@ -49,10 +58,13 @@ export const KineticWord: React.FC<KineticWordProps> = ({
   exitAt,
   tracking = 0.02,
   face = PALETTE.paper,
-  line = PALETTE.ink,
+  line = PALETTE.night,
   shadow = true,
   align = "center",
   seed = "kw",
+  variant = "inline",
+  fontFamily = DISPLAY_FONT,
+  fontWeight = 700,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -74,7 +86,8 @@ export const KineticWord: React.FC<KineticWordProps> = ({
         justifyContent: align,
         alignItems: "center",
         width: "100%",
-        fontFamily: DISPLAY_FONT,
+        fontFamily,
+        fontWeight,
         fontSize,
         lineHeight: 1,
         whiteSpace: "nowrap",
@@ -116,7 +129,12 @@ export const KineticWord: React.FC<KineticWordProps> = ({
           transform = `translateY(${-ex * 0.5}em)`;
         }
 
-        const glyph = <InlineGlyph ch={ch} face={face} line={line} shadow={shadow} />;
+        const glyph =
+          variant === "solid" ? (
+            <span style={{ color: face }}>{ch}</span>
+          ) : (
+            <InlineGlyph ch={ch} face={face} line={line} shadow={shadow} />
+          );
         return mode === "mask" ? (
           <span
             key={i}

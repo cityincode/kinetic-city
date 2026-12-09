@@ -224,7 +224,7 @@
             SSKinetic.addKineticText(master, cap.text, {
                 name: "CAP " + shot.id + "." + (i + 1), start: base + num(cap.at, 0),
                 hold: Math.max(num(cap.dur, 2) - 0.9, 0.2), revealDur: 0.6, outDur: 0.3,
-                font: T.font, fontSize: num(T.captionSize, 30), color: cap.color || (ti && ti.color) || "#F4F1EA",
+                font: T.font, fontSize: num(T.captionSize, 30), color: cap.color || (ti && ti.color) || "#EDEAE2",
                 position: [120, master.height - 90], justify: "left", rise: 20, trackFrom: 80, trackTo: 40, trackOut: 40
             });
         }

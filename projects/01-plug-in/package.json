@@ -2,13 +2,15 @@
   "name": "01-plug-in",
   "version": "1.0.0",
   "private": true,
-  "description": "SUPERSTRUCTURE — Chapter 01 PLUG-IN: data-driven kinetic typography title sequence in Remotion",
+  "description": "SUPERSTRUCTURE — Chapter 01 PLUG-IN: kinetic typography driven by Town Planning Board application records, Central to The Peak (Remotion)",
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts PlugIn renders/01-plug-in.mp4 --codec=h264 --pixel-format=yuv420p",
     "render:square": "remotion render src/index.ts PlugInSquare renders/01-plug-in-square.mp4 --codec=h264 --pixel-format=yuv420p",
     "still": "remotion still src/index.ts PlugIn renders/01-plug-in-poster.png --frame=345",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "fetch-data": "node scripts/fetch-data.mjs",
+    "render:register": "remotion render src/index.ts PlugInRegister renders/01-plug-in-register.mp4 --codec=h264 --pixel-format=yuv420p"
   },
   "dependencies": {
     "@remotion/cli": "4.0.549",
