@@ -1,0 +1,23 @@
+{
+  "name": "07-yamanote",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KINETIC CITY: Tokyo, the JR Yamanote line as a spiral ramp up an isometric lattice tower, SVG generated in Node, rendered with resvg + FFmpeg, with a synthesised soundtrack, an After Effects build script and a live page",
+  "scripts": {
+    "fetch": "node scripts/fetch-data.mjs",
+    "fetch:offline": "node scripts/fetch-data.mjs --offline",
+    "fetch:odpt": "node scripts/fetch-odpt.mjs",
+    "audio": "node scripts/audio.mjs",
+    "render": "npm run audio && node scripts/render.mjs",
+    "mux": "node scripts/render.mjs --mux",
+    "poster": "node scripts/render.mjs --poster-only",
+    "stills": "node scripts/render.mjs --stills 45,84,200,310,400",
+    "ae:export": "node scripts/export-ae.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

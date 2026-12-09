@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>07 · YAMANOTE · LIVE · KINETIC CITY</title>
+<meta name="description" content="Kinetic City ch.07: the JR Yamanote loop as a spiral ramp up a lattice tower, with live ODPT train positions (your own key) or a clearly labelled headway model.">
+<!-- static files, relative paths only, so it works on GitHub Pages under /projects/07-yamanote/live/ -->
+<style>
+  /* house style "Neon and typhoon" (shared/house-style.json); type: JetBrains Mono + Noto Sans JP, both SIL OFL */
+  @font-face { font-family: 'JetBrains Mono'; src: url('../../../shared/fonts/JetBrainsMono-VF.ttf') format('truetype'); font-weight: 100 800; }
+  @font-face { font-family: 'Noto Sans JP'; src: url('../fonts/NotoSansJP-VF.ttf') format('truetype'); font-weight: 100 900; font-display: swap; unicode-range: U+3000-30FF, U+4E00-9FFF, U+FF00-FFEF; }
+  html, body { margin: 0; height: 100%; background: #08111D; color: #EDEAE2; font: 11px/1.4 'JetBrains Mono', monospace; letter-spacing: .08em; }
+  #wrap { display: flex; flex-direction: column; height: 100%; }
+  #stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  #stage svg { height: 100%; width: auto; max-width: 100%; display: block; }
+  #ui { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 10px 16px; border-top: 1px solid #6C7480; background: #0E1A2B; text-transform: uppercase; font-size: 10.5px; }
+  #ui input { font: inherit; letter-spacing: normal; text-transform: none; width: 18em; padding: 4px 6px; border: 1px solid #6C7480; background: #08111D; color: #EDEAE2; }
+  #ui select, #ui button { font: inherit; text-transform: uppercase; padding: 4px 10px; border: 1px solid #6C7480; background: #17283F; color: #EDEAE2; cursor: pointer; }
+  #ui button:hover, #ui select:hover { border-color: #29C4D6; }
+  #ui label { display: flex; gap: 8px; align-items: center; }
+  #mode { padding: 3px 8px; border: 1px solid #9B6BFF; color: #9B6BFF; }
+  #mode.live { border-color: #29C4D6; color: #29C4D6; }
+  #note { flex-basis: 100%; color: #9AA1AB; text-transform: none; letter-spacing: .02em; }
+  #note a { color: #29C4D6; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage" role="img" aria-label="Isometric drawing of the Yamanote line as a spiral ramp up a lattice tower, with trains on the loop"></div>
+  <form id="ui" autocomplete="off">
+    <span id="mode">MODELLED</span>
+    <label for="key">ODPT key <input id="key" type="password" placeholder="your own consumer key" spellcheck="false"></label>
+    <select id="endpoint" title="ODPT platform your key belongs to">
+      <option value="standard">api.odpt.org</option>
+      <option value="challenge">api-challenge.odpt.org</option>
+    </select>
+    <button id="use" type="submit">Use key</button>
+    <button id="forget" type="button">Forget key</button>
+    <label>Model speed <select id="speed"><option value="1">1x (now, JST)</option><option value="60">60x</option><option value="600">600x</option></select></label>
+    <span id="note">Without a key the trains are <b>modelled</b> from typical weekday headways, not live. Your key stays in this browser (localStorage) and is only sent to the ODPT endpoint you pick. Get one at <a href="https://developer.odpt.org/" target="_blank" rel="noopener">developer.odpt.org</a>.</span>
+  </form>
+</div>
+<noscript>This page needs JavaScript to draw the tower.</noscript>
+<script type="module" src="./live.js"></script>
+</body>
+</html>

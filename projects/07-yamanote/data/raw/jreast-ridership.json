@@ -1,0 +1,303 @@
+{
+ "source": "JR East, 各駅の乗車人員 (daily average boarding passengers per station)",
+ "url": "https://www.jreast.co.jp/company/data/passenger/",
+ "fiscalYear": 2024,
+ "note": "boardings only (乗車人員), all JR East lines at the station, alighting not included",
+ "licence": "Published by East Japan Railway Company; factual figures cited with source, not an open licence",
+ "retrieved": "2026-12-09",
+ "pages": [
+  {
+   "page": "https://www.jreast.co.jp/company/data/passenger/index.html",
+   "via": "https://www.jreast.co.jp/company/data/passenger/index.html",
+   "year": 2024,
+   "rows": 100,
+   "yamanote": 26
+  },
+  {
+   "page": "https://www.jreast.co.jp/company/data/passenger/2024_01.html",
+   "via": "https://www.jreast.co.jp/company/data/passenger/2024_01.html",
+   "year": 2024,
+   "rows": 100,
+   "yamanote": 3
+  },
+  {
+   "page": "https://www.jreast.co.jp/company/data/passenger/2024_02.html",
+   "via": "https://www.jreast.co.jp/company/data/passenger/2024_02.html",
+   "year": 2024,
+   "rows": 100,
+   "yamanote": 1
+  }
+ ],
+ "rows": [
+  {
+   "rank": 1,
+   "station": "新宿",
+   "nonCommuter": 336631,
+   "commuter": 330178,
+   "total": 666809,
+   "yoy": 102.5,
+   "page": "index.html"
+  },
+  {
+   "rank": 2,
+   "station": "池袋",
+   "nonCommuter": 229134,
+   "commuter": 269994,
+   "total": 499128,
+   "yoy": 101.9,
+   "page": "index.html"
+  },
+  {
+   "rank": 3,
+   "station": "東京",
+   "nonCommuter": 245908,
+   "commuter": 188655,
+   "total": 434564,
+   "yoy": 107.6,
+   "page": "index.html"
+  },
+  {
+   "rank": 5,
+   "station": "渋谷",
+   "nonCommuter": 173860,
+   "commuter": 150553,
+   "total": 324414,
+   "yoy": 103.3,
+   "page": "index.html"
+  },
+  {
+   "rank": 6,
+   "station": "品川",
+   "nonCommuter": 148317,
+   "commuter": 139622,
+   "total": 287939,
+   "yoy": 105,
+   "page": "index.html"
+  },
+  {
+   "rank": 8,
+   "station": "新橋",
+   "nonCommuter": 102055,
+   "commuter": 129573,
+   "total": 231628,
+   "yoy": 105.7,
+   "page": "index.html"
+  },
+  {
+   "rank": 9,
+   "station": "秋葉原",
+   "nonCommuter": 127226,
+   "commuter": 94194,
+   "total": 221421,
+   "yoy": 104.4,
+   "page": "index.html"
+  },
+  {
+   "rank": 12,
+   "station": "高田馬場",
+   "nonCommuter": 76972,
+   "commuter": 102693,
+   "total": 179666,
+   "yoy": 102.3,
+   "page": "index.html"
+  },
+  {
+   "rank": 13,
+   "station": "上野",
+   "nonCommuter": 100106,
+   "commuter": 69935,
+   "total": 170042,
+   "yoy": 104.6,
+   "page": "index.html"
+  },
+  {
+   "rank": 15,
+   "station": "大崎",
+   "nonCommuter": 60247,
+   "commuter": 84946,
+   "total": 145194,
+   "yoy": 107.9,
+   "page": "index.html"
+  },
+  {
+   "rank": 16,
+   "station": "浜松町",
+   "nonCommuter": 57611,
+   "commuter": 76291,
+   "total": 133902,
+   "yoy": 105.7,
+   "page": "index.html"
+  },
+  {
+   "rank": 21,
+   "station": "有楽町",
+   "nonCommuter": 62576,
+   "commuter": 64296,
+   "total": 126872,
+   "yoy": 101.1,
+   "page": "index.html"
+  },
+  {
+   "rank": 22,
+   "station": "恵比寿",
+   "nonCommuter": 66315,
+   "commuter": 59695,
+   "total": 126010,
+   "yoy": 104.1,
+   "page": "index.html"
+  },
+  {
+   "rank": 23,
+   "station": "田町",
+   "nonCommuter": 44942,
+   "commuter": 80913,
+   "total": 125855,
+   "yoy": 105.4,
+   "page": "index.html"
+  },
+  {
+   "rank": 27,
+   "station": "五反田",
+   "nonCommuter": 50264,
+   "commuter": 60057,
+   "total": 110321,
+   "yoy": 102.5,
+   "page": "index.html"
+  },
+  {
+   "rank": 28,
+   "station": "日暮里",
+   "nonCommuter": 51756,
+   "commuter": 55321,
+   "total": 107077,
+   "yoy": 104.8,
+   "page": "index.html"
+  },
+  {
+   "rank": 36,
+   "station": "目黒",
+   "nonCommuter": 46134,
+   "commuter": 47249,
+   "total": 93384,
+   "yoy": 103.1,
+   "page": "index.html"
+  },
+  {
+   "rank": 40,
+   "station": "神田",
+   "nonCommuter": 41353,
+   "commuter": 49174,
+   "total": 90528,
+   "yoy": 103,
+   "page": "index.html"
+  },
+  {
+   "rank": 42,
+   "station": "西日暮里",
+   "nonCommuter": 37672,
+   "commuter": 51934,
+   "total": 89606,
+   "yoy": 101.7,
+   "page": "index.html"
+  },
+  {
+   "rank": 63,
+   "station": "原宿",
+   "nonCommuter": 49265,
+   "commuter": 18141,
+   "total": 67407,
+   "yoy": 103.7,
+   "page": "index.html"
+  },
+  {
+   "rank": 64,
+   "station": "巣鴨",
+   "nonCommuter": 28727,
+   "commuter": 38433,
+   "total": 67160,
+   "yoy": 102.1,
+   "page": "index.html"
+  },
+  {
+   "rank": 66,
+   "station": "御徒町",
+   "nonCommuter": 32403,
+   "commuter": 30581,
+   "total": 62984,
+   "yoy": 103.5,
+   "page": "index.html"
+  },
+  {
+   "rank": 73,
+   "station": "代々木",
+   "nonCommuter": 30901,
+   "commuter": 25681,
+   "total": 56582,
+   "yoy": 103.4,
+   "page": "index.html"
+  },
+  {
+   "rank": 82,
+   "station": "大塚",
+   "nonCommuter": 26718,
+   "commuter": 27633,
+   "total": 54351,
+   "yoy": 104,
+   "page": "index.html"
+  },
+  {
+   "rank": 93,
+   "station": "新大久保",
+   "nonCommuter": 32485,
+   "commuter": 16760,
+   "total": 49246,
+   "yoy": 105.4,
+   "page": "index.html"
+  },
+  {
+   "rank": 98,
+   "station": "駒込",
+   "nonCommuter": 19227,
+   "commuter": 24312,
+   "total": 43540,
+   "yoy": 101.9,
+   "page": "index.html"
+  },
+  {
+   "rank": null,
+   "station": "田端",
+   "nonCommuter": 18173,
+   "commuter": 22306,
+   "total": 40479,
+   "yoy": null,
+   "page": "2024_01.html"
+  },
+  {
+   "rank": null,
+   "station": "目白",
+   "nonCommuter": 12978,
+   "commuter": 20562,
+   "total": 33541,
+   "yoy": null,
+   "page": "2024_01.html"
+  },
+  {
+   "rank": null,
+   "station": "鶯谷",
+   "nonCommuter": 14507,
+   "commuter": 9952,
+   "total": 24460,
+   "yoy": null,
+   "page": "2024_01.html"
+  },
+  {
+   "rank": null,
+   "station": "高輪ゲートウェイ",
+   "nonCommuter": 4917,
+   "commuter": 9291,
+   "total": 14209,
+   "yoy": null,
+   "page": "2024_02.html"
+  }
+ ]
+}

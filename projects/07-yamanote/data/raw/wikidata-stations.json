@@ -1,0 +1,394 @@
+{
+ "source": "Wikidata Query Service, https://query.wikidata.org/",
+ "licence": "CC0 1.0 (Wikidata structured data)",
+ "retrieved": "2026-12-09",
+ "query": "SELECT ?item ?ja ?en ?coord (GROUP_CONCAT(DISTINCT ?code; separator=\"|\") AS ?codes) WHERE {\n    VALUES ?item { wd:Q124211552 wd:Q124504885 wd:Q124504879 wd:Q801296 wd:Q124340272 wd:Q801546 wd:Q124799406 wd:Q124806799 wd:Q801503 wd:Q801032 wd:Q126097290 wd:Q801696 wd:Q124260233 wd:Q375154 wd:Q126285522 wd:Q589599 wd:Q124265682 wd:Q590162 wd:Q800894 wd:Q124291063 wd:Q124643078 wd:Q124645700 wd:Q126416742 wd:Q801695 wd:Q124653770 wd:Q38278207 wd:Q801510 wd:Q800873 wd:Q124605626 wd:Q124605617 }\n    OPTIONAL { ?item wdt:P625 ?coord }\n    OPTIONAL { ?item wdt:P296 ?code }\n    OPTIONAL { ?item rdfs:label ?ja FILTER(lang(?ja) = \"ja\") }\n    OPTIONAL { ?item rdfs:label ?en FILTER(lang(?en) = \"en\") }\n  } GROUP BY ?item ?ja ?en ?coord",
+ "rows": [
+  {
+   "qid": "Q375154",
+   "ja": "目白駅",
+   "en": "Mejiro Station",
+   "lon": 139.706880555,
+   "lat": 35.720994444,
+   "codes": [
+    "JY 14",
+    "メシ"
+   ]
+  },
+  {
+   "qid": "Q589599",
+   "ja": "新大久保駅",
+   "en": "Shin-Ōkubo Station",
+   "lon": 139.700227777,
+   "lat": 35.701063888,
+   "codes": [
+    "シオ",
+    "JY 16"
+   ]
+  },
+  {
+   "qid": "Q590162",
+   "ja": "代々木駅",
+   "en": "Yoyogi Station",
+   "lon": 139.702319444,
+   "lat": 35.683827777,
+   "codes": [
+    "JB11",
+    "JY18",
+    "ヨヨ"
+   ]
+  },
+  {
+   "qid": "Q800873",
+   "ja": "浜松町駅",
+   "en": "Hamamatsuchō Station",
+   "lon": 139.757627777,
+   "lat": 35.655230555,
+   "codes": [
+    "HMC",
+    "ハテ",
+    "JK 28",
+    "JY 23"
+   ]
+  },
+  {
+   "qid": "Q800894",
+   "ja": "原宿駅",
+   "en": "Harajuku Station",
+   "lon": 139.702680555,
+   "lat": 35.670233333,
+   "codes": [
+    "JY 19",
+    "ラシ"
+   ]
+  },
+  {
+   "qid": "Q801032",
+   "ja": "駒込駅",
+   "en": "Komagome Station",
+   "lon": 139.747258,
+   "lat": 35.736615,
+   "codes": [
+    "コメ",
+    "JY 10"
+   ]
+  },
+  {
+   "qid": "Q801296",
+   "ja": "御徒町駅",
+   "en": "Okachimachi Station",
+   "lon": 139.774847222,
+   "lat": 35.707327777,
+   "codes": [
+    "オチ",
+    "JK29",
+    "JY04"
+   ]
+  },
+  {
+   "qid": "Q801503",
+   "ja": "田端駅",
+   "en": "Tabata Station",
+   "lon": 139.761254,
+   "lat": 35.7379,
+   "codes": [
+    "ハタ",
+    "JK34",
+    "JY09"
+   ]
+  },
+  {
+   "qid": "Q801510",
+   "ja": "田町駅",
+   "en": "Tamachi Station",
+   "lon": 139.748,
+   "lat": 35.6456,
+   "codes": [
+    "チタ",
+    "JK 22",
+    "JY 27"
+   ]
+  },
+  {
+   "qid": "Q801546",
+   "ja": "鶯谷駅",
+   "en": "Uguisudani Station",
+   "lon": 139.7783,
+   "lat": 35.721299833,
+   "codes": [
+    "ウス",
+    "JY06",
+    "JK31"
+   ]
+  },
+  {
+   "qid": "Q124806799",
+   "ja": "JR東日本西日暮里駅",
+   "en": "JR East Nishi‐Nippori Station",
+   "lon": 139.766715,
+   "lat": 35.732175,
+   "codes": [
+    "JK33",
+    "JY08",
+    "ニリ"
+   ]
+  },
+  {
+   "qid": "Q126097290",
+   "ja": "JR東日本巣鴨駅",
+   "en": "JR East Sugamo Station",
+   "lon": 139.74035,
+   "lat": 35.73372,
+   "codes": [
+    "JY 11",
+    "スモ"
+   ]
+  },
+  {
+   "qid": "Q126285522",
+   "ja": "JR東日本高田馬場駅",
+   "en": "JR East Takadanobaba Station",
+   "lon": 139.703965,
+   "lat": 35.7133125,
+   "codes": [
+    "ハハ",
+    "JY 15"
+   ]
+  },
+  {
+   "qid": "Q126416742",
+   "ja": "JR東日本五反田駅",
+   "en": "JR East Gotanda Station",
+   "lon": 139.723696,
+   "lat": 35.62606,
+   "codes": [
+    "タン",
+    "JY23"
+   ]
+  },
+  {
+   "qid": "Q801695",
+   "ja": "大崎駅",
+   "en": "Ōsaki Station",
+   "lon": 139.72855,
+   "lat": 35.6197,
+   "codes": [
+    "OSK",
+    "JA08",
+    "R08",
+    "オサ",
+    "JY24",
+    "JS17"
+   ]
+  },
+  {
+   "qid": "Q801696",
+   "ja": "大塚駅",
+   "en": "Ōtsuka Station",
+   "lon": 139.728691666,
+   "lat": 35.731438888,
+   "codes": [
+    "オツ",
+    "JY 12"
+   ]
+  },
+  {
+   "qid": "Q38278207",
+   "ja": "高輪ゲートウェイ駅",
+   "en": "Takanawa Gateway Station",
+   "lon": 139.7407,
+   "lat": 35.6355,
+   "codes": [
+    "タケ",
+    "JY26",
+    "JK21"
+   ]
+  },
+  {
+   "qid": "Q124211552",
+   "ja": "JR東日本東京駅",
+   "en": "JR East Tokyo Station",
+   "lon": 139.767125,
+   "lat": 35.681236,
+   "codes": [
+    "トウ",
+    "JC01",
+    "JE01",
+    "JK26",
+    "JO19",
+    "JT01",
+    "JU01",
+    "JY01",
+    "TYO"
+   ]
+  },
+  {
+   "qid": "Q124260233",
+   "ja": "JR東日本池袋駅",
+   "en": "JR East Ikebukuro Station",
+   "lon": 139.71116,
+   "lat": 35.7302,
+   "codes": [
+    "JA12",
+    "IKB",
+    "イケ",
+    "JS21",
+    "JY13"
+   ]
+  },
+  {
+   "qid": "Q124265682",
+   "ja": "JR東日本新宿駅",
+   "en": "JR East Shinjuku Station",
+   "lon": 139.700277777,
+   "lat": 35.690833333,
+   "codes": [
+    "シク",
+    "SJK",
+    "JB10",
+    "JA11",
+    "JC05",
+    "JS20",
+    "JY17"
+   ]
+  },
+  {
+   "qid": "Q124291063",
+   "ja": "JR東日本渋谷駅",
+   "en": "JR East Shibuya Station",
+   "lon": 139.701742,
+   "lat": 35.657954,
+   "codes": [
+    "SBY",
+    "シフ",
+    "JA10",
+    "JS19",
+    "JY20"
+   ]
+  },
+  {
+   "qid": "Q124340272",
+   "ja": "JR東日本上野駅",
+   "en": "JR East Ueno Station",
+   "lon": 139.775855,
+   "lat": 35.71322,
+   "codes": [
+    "UEN",
+    "ウエ",
+    "JJ01",
+    "JK30",
+    "JU02",
+    "JY05"
+   ]
+  },
+  {
+   "qid": "Q124504879",
+   "ja": "JR東日本秋葉原駅",
+   "en": "JR East Akihabara Station",
+   "lon": 139.773045,
+   "lat": 35.698535,
+   "codes": [
+    "AKB",
+    "アキ",
+    "JB19",
+    "JK28",
+    "JY03"
+   ]
+  },
+  {
+   "qid": "Q124504885",
+   "ja": "JR東日本神田駅",
+   "en": "JR East Kanda Station",
+   "lon": 139.770875,
+   "lat": 35.69177,
+   "codes": [
+    "KND",
+    "カタ",
+    "JC02",
+    "JK27",
+    "JY02"
+   ]
+  },
+  {
+   "qid": "Q124605617",
+   "ja": "JR東日本有楽町駅",
+   "en": "JR East Yūrakuchō Station",
+   "lon": 139.76326,
+   "lat": 35.67504,
+   "codes": [
+    "ラク",
+    "JK 25",
+    "JY 30"
+   ]
+  },
+  {
+   "qid": "Q124605626",
+   "ja": "JR東日本新橋駅",
+   "en": "JR East Shimbashi Station",
+   "lon": 139.7582,
+   "lat": 35.66639,
+   "codes": [
+    "SMB",
+    "JY29",
+    "シン",
+    "JK24",
+    "JO18",
+    "JT02"
+   ]
+  },
+  {
+   "qid": "Q124643078",
+   "ja": "JR東日本恵比寿駅",
+   "en": "JR East Ebisu Station",
+   "lon": 139.710125,
+   "lat": 35.64668,
+   "codes": [
+    "EBS",
+    "JA09",
+    "エヒ",
+    "JS18",
+    "JY21"
+   ]
+  },
+  {
+   "qid": "Q124645700",
+   "ja": "JR東日本目黒駅",
+   "en": "JR East Meguro Station",
+   "lon": 139.715727142,
+   "lat": 35.633405714,
+   "codes": [
+    "JY22",
+    "メク"
+   ]
+  },
+  {
+   "qid": "Q124653770",
+   "ja": "JR東日本品川駅",
+   "en": "JR East Shinagawa Station",
+   "lon": 139.738535,
+   "lat": 35.628135,
+   "codes": [
+    "シナ",
+    "JK20",
+    "JO17",
+    "JT03",
+    "JY25",
+    "SGW"
+   ]
+  },
+  {
+   "qid": "Q124799406",
+   "ja": "JR東日本日暮里駅",
+   "en": "JR East Nippori Station",
+   "lon": 139.77119,
+   "lat": 35.727986666,
+   "codes": [
+    "NPR",
+    "JJ02",
+    "ニツ",
+    "JK32",
+    "JY07"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+node_modules/
+renders/.frames/
+# full HTML pages from jreast.co.jp are a local cache only (JR East copyright);
+# the extracted numbers are committed in data/raw/*.json
+data/raw/html/
+# JR East's timetable is not openly licensed: the reconstructed per-train runs stay local.
+# Rebuild them with `npm run fetch` (about 600 requests, spaced politely).
+data/raw/jreast-timetable.json
+data/yamanote.json
+# temporary file while re-muxing audio into the MP4
+renders/*.mux.mp4
+# the print sheet draws every JR East run as a line (the timetable in picture form): local only
+renders/07-yamanote-print.svg
+# the soundtrack ships inside the MP4; the separate WAV is a local build product
+renders/*.wav
