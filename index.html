@@ -93,6 +93,16 @@ const chapters = [
             "Kinetic text animators, transitions and expression presets as a library",
             "Next: hand-finished in AE with motion tracking, grade, sound and keyframe polish"],
     video:"renders/05-animatic.mp4", label:"Code-only animatic · the After Effects cut is in progress" },
+  { n:"06", slug:"06-minibus", title:"MINIBUS", sub:"Green minibus route 1, Central to The Peak, on live arrivals",
+    tags:["Lottie","SVG","Puppeteer","FFmpeg","Live data"], live:true,
+    points:["Transport Department GMB open data: 7 stops, 96 weekday departures, 418 m of climb",
+            "Stops placed by scheduled minutes across and Lands Department DTM ground height up",
+            "A kawaii Lottie minibus of our own design; the live page follows today's real ETAs"] },
+  { n:"07", slug:"07-yamanote", title:"YAMANOTE", sub:"KINETIC CITY: Tokyo, the Yamanote line wound up one tower",
+    tags:["SVG","Node","resvg","FFmpeg","Sound","Live data"], live:true, vertical:true,
+    points:["All 522 weekday runs from JR East's published timetable, placed minute by minute on a 30-station spiral",
+            "Station rooms sized by FY2024 daily boardings; every departure is a tone in the soundtrack",
+            "Live page reads ODPT train positions with your own key, or a labelled headway model without one"] },
 ];
 
 const REPO = "https://github.com/cityincode/kinetic-city";
@@ -105,7 +115,7 @@ for (const c of chapters) {
   el.className = "chapter";
   el.innerHTML = `
     <div class="media">
-      <video src="${vid}" poster="${poster}" muted loop playsinline controls preload="metadata"></video>
+      <video src="${vid}" poster="${poster}"${c.vertical ? ` style="aspect-ratio:9/16;max-height:80vh;margin:auto;object-fit:contain"` : ""} muted loop playsinline controls preload="metadata"></video>
       ${c.label ? `<div class="label">${c.label}</div>` : ""}
     </div>
     <div class="info">

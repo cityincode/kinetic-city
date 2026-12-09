@@ -6,7 +6,8 @@ Two chapters also run live on today's data, refreshed every 10 minutes.
 
 - Showcase: https://cityincode.github.io/kinetic-city/
 - Live: [CROWD](https://cityincode.github.io/kinetic-city/projects/02-crowd/live/) ·
-  [TRUSSWALL](https://cityincode.github.io/kinetic-city/projects/04-trusswall/live/)
+  [TRUSSWALL](https://cityincode.github.io/kinetic-city/projects/04-trusswall/live/) ·
+  [MINIBUS](https://cityincode.github.io/kinetic-city/projects/06-minibus/live/)
 - Live data: `shared/live/collect.mjs`, run by `.github/workflows/live-data.yml`, published
   to the `live-data` branch.
 
@@ -17,6 +18,8 @@ Two chapters also run live on today's data, refreshed every 10 minutes.
 | 03 | [SHARDS](projects/03-shards): exploded city | 5,588 Lands Dept buildings with heights and occupation permits | Python · NumPy · Pillow · FFmpeg | 2.5D parallax, RGBA depth layers, tests |
 | 04 | [TRUSSWALL](projects/04-trusswall): ruled-surface ribbons | 15 HKO anemometers through Super Typhoon Saola | SVG · Node · resvg | video, vector poster, tests, [live page](https://cityincode.github.io/kinetic-city/projects/04-trusswall/live/) |
 | 05 | [ASSEMBLY](projects/05-assembly): After Effects pipeline | the four chapters' renders and layer manifests | ExtendScript · expressions · FFmpeg | ScriptUI panel, expression presets, animatic |
+| 06 | [MINIBUS](projects/06-minibus): kawaii green minibus | Transport Dept GMB open data (route HKI 1, 7 stops, live ETAs), Lands Dept DTM | Lottie · SVG · Puppeteer · FFmpeg | video, social cut, poster, tests, [live page](https://cityincode.github.io/kinetic-city/projects/06-minibus/live/) |
+| 07 | [YAMANOTE](projects/07-yamanote): KINETIC CITY: Tokyo, 9:16 tower | JR East weekday timetable (522 runs) and FY2024 boardings, Wikidata stations | SVG · Node · resvg · FFmpeg | vertical video with sound, poster, AE export, tests, [live page](https://cityincode.github.io/kinetic-city/projects/07-yamanote/live/) |
 
 One house style ("Neon and typhoon": night ground, magenta, cyan, violet; JetBrains Mono) runs through every chapter, see [shared/HOUSE_STYLE.md](shared/HOUSE_STYLE.md).
 See [ART_DIRECTION.md](ART_DIRECTION.md) for the brief and the layer-export
