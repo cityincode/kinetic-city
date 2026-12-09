@@ -1,0 +1,17 @@
+// WIGGLE WITH SEED  -- apply to: Position (2D or 3D), Rotation, Scale...
+// ---------------------------------------------------------------------------
+// wiggle(freq, amp) adds smooth noise: `freq` wiggles per second, each up to
+// +/- `amp` units. AE seeds the noise from the layer index, so duplicated
+// layers wiggle in sync unless you reseed. seedRandom(seed, true) fixes the
+// seed (true = "timeless": the seed itself doesn't change over time; wiggle
+// still evolves because it samples noise at `time`). A per-layer seed of
+// index * 17 + offset keeps copies independent AND deterministic between
+// renders. posterizeTime(fps) optionally steps it for a "stop-motion" feel.
+// ---------------------------------------------------------------------------
+var freq   = 1.2;     // wiggles per second
+var amp    = 14;      // px (or degrees / %)
+var seed   = 7;       // change to get a different but repeatable motion
+var stepFps = 0;      // 0 = smooth, e.g. 8 = choppy 8 fps wiggle
+if (stepFps > 0) posterizeTime(stepFps);
+seedRandom(seed + index * 17, true);
+wiggle(freq, amp);

@@ -1,0 +1,90 @@
+{
+  "fps": 30,
+  "rules": { "from": 0, "duration": 26 },
+  "bandCaption": {
+    "text": "AN EXHIBITION OF SPECULATIVE ARCHITECTURE  /  FIVE CHAPTERS  /  DRAWN, NEVER BUILT",
+    "from": 8,
+    "cps": 2.4
+  },
+  "segments": {
+    "title": {
+      "text": "SUPERSTRUCTURE",
+      "from": 28,
+      "duration": 122,
+      "mode": "rise",
+      "stagger": 2,
+      "exit": 104
+    },
+    "subtitle": {
+      "text": "CITIES THAT NEVER WERE",
+      "from": 148,
+      "duration": 76,
+      "mode": "mask",
+      "stagger": 1,
+      "exit": 62
+    },
+    "index": {
+      "from": 222,
+      "step": 18,
+      "mode": "track",
+      "items": [
+        { "no": "01", "title": "PLUG-IN" },
+        { "no": "02", "title": "CROWD" },
+        { "no": "03", "title": "SHARDS" },
+        { "no": "04", "title": "TRUSSWALL" }
+      ]
+    },
+    "climax": {
+      "text": "SUPERSTRUCTURE",
+      "from": 294,
+      "duration": 66,
+      "mode": "track",
+      "stagger": 1,
+      "tagline": "CITIES THAT NEVER WERE  —  OPENS SOON"
+    }
+  },
+  "layouts": {
+    "landscape": {
+      "width": 1920,
+      "height": 1080,
+      "cols": 12,
+      "rows": 8,
+      "band": { "col": 0, "row": 3, "w": 12, "h": 2, "titleSize": 196, "subtitleSize": 118, "indexSize": 188 },
+      "panels": [
+        { "id": "A", "col": 0, "row": 0, "w": 4, "h": 3, "kind": "dome", "tone": "dark", "dir": "down", "from": 4,
+          "caption": { "text": "fig. 01 — inflatable assembly hall\nskin study, coarse dot screen", "from": 20, "cps": 1.6 } },
+        { "id": "B", "col": 4, "row": 0, "w": 4, "h": 3, "kind": "lattice", "tone": "dark", "dir": "right", "from": 10,
+          "caption": { "text": "fig. 02 — clip-on dwelling lattice\nplug / unplug / replace", "from": 30, "cps": 1.6 } },
+        { "id": "C", "col": 8, "row": 0, "w": 4, "h": 3, "kind": "district", "tone": "dark", "dir": "left", "from": 16,
+          "caption": { "text": "fig. 03 — walking district\naerial survey, no scale", "from": 40, "cps": 1.6 } },
+        { "id": "D", "col": 0, "row": 5, "w": 5, "h": 3, "kind": "wave", "tone": "light", "dir": "up", "from": 14,
+          "caption": { "text": "fig. 04 — weather wall, phase study", "from": 50, "cps": 1.6 } },
+        { "id": "E", "col": 5, "row": 5, "w": 4, "h": 3, "kind": "floor", "tone": "dark", "dir": "up", "from": 22,
+          "caption": { "text": "fig. 05 — endless grid to the horizon", "from": 60, "cps": 1.6 } },
+        { "id": "F", "col": 9, "row": 5, "w": 3, "h": 3, "kind": "index", "tone": "dark", "dir": "left", "from": 28,
+          "caption": { "text": "chapters", "from": 70, "cps": 1 } }
+      ]
+    },
+    "portrait": {
+      "width": 1080,
+      "height": 1350,
+      "cols": 6,
+      "rows": 10,
+      "band": { "col": 0, "row": 3, "w": 6, "h": 2, "titleSize": 108, "subtitleSize": 66, "indexSize": 150 },
+      "panels": [
+        { "id": "A", "col": 0, "row": 0, "w": 3, "h": 3, "kind": "dome", "tone": "dark", "dir": "down", "from": 4,
+          "caption": { "text": "fig. 01 — inflatable hall", "from": 20, "cps": 1.6 } },
+        { "id": "B", "col": 3, "row": 0, "w": 3, "h": 3, "kind": "lattice", "tone": "dark", "dir": "right", "from": 10,
+          "caption": { "text": "fig. 02 — clip-on lattice", "from": 30, "cps": 1.6 } },
+        { "id": "D", "col": 0, "row": 5, "w": 4, "h": 3, "kind": "wave", "tone": "light", "dir": "up", "from": 14,
+          "caption": { "text": "fig. 04 — weather wall", "from": 50, "cps": 1.6 } },
+        { "id": "C", "col": 4, "row": 5, "w": 2, "h": 3, "kind": "district", "tone": "dark", "dir": "left", "from": 18,
+          "caption": { "text": "fig. 03 — survey", "from": 40, "cps": 1.6 } },
+        { "id": "E", "col": 0, "row": 8, "w": 4, "h": 2, "kind": "floor", "tone": "dark", "dir": "up", "from": 22,
+          "caption": { "text": "fig. 05 — endless grid", "from": 60, "cps": 1.6 } },
+        { "id": "F", "col": 4, "row": 8, "w": 2, "h": 2, "kind": "index", "tone": "dark", "dir": "left", "from": 28,
+          "caption": { "text": "chapters", "from": 70, "cps": 1 } }
+      ]
+    }
+  }
+}

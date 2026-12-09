@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+__pycache__/
+**/tmp_frames/
+**/.frames/
+out/
+*.log
+
+# depth-layer PNG sequences are large and reproducible; keep manifests only
+projects/*/renders/layers/*/
+.claude/

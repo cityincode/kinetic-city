@@ -1,0 +1,32 @@
+{
+  "project": "04-trusswall",
+  "width": 960,
+  "height": 540,
+  "scale": 0.5,
+  "fps": 30,
+  "frames": 150,
+  "sourceFrameStart": 120,
+  "source": "cells.json",
+  "layers": [
+    {
+      "name": "L0_grid",
+      "depth": 0,
+      "dir": "L0_grid"
+    },
+    {
+      "name": "L1_walls_back",
+      "depth": 0.35,
+      "dir": "L1_walls_back"
+    },
+    {
+      "name": "L2_walls_front",
+      "depth": 0.7,
+      "dir": "L2_walls_front"
+    },
+    {
+      "name": "L3_labels",
+      "depth": 1,
+      "dir": "L3_labels"
+    }
+  ]
+}

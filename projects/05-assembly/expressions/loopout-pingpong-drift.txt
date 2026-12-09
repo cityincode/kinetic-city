@@ -1,0 +1,21 @@
+// LOOPOUT PING-PONG DRIFT  -- apply to Position / Rotation with 2+ keyframes
+// ---------------------------------------------------------------------------
+// Set two keys (e.g. x = 940 at 0 s, x = 980 at 4 s, both Easy Eased).
+// loopOut("pingpong") then plays key1 -> key2 -> key1 -> ... forever, so a
+// 4-second hand-made move becomes an endless, perfectly smooth drift.
+// Easy Ease on both keys means velocity is zero at each turn -> no visible
+// "bounce" at the reversal, which is what makes it read as floating.
+//
+// The extra term adds a tiny slow sine on top so successive cycles are not
+// pixel-identical (period = 2*PI/0.7 ~ 9 s, not a multiple of the 8 s
+// ping-pong cycle, so the combined motion only repeats after a long time).
+// ---------------------------------------------------------------------------
+var extra = 4;   // px of secondary drift, 0 to disable
+var base = loopOut("pingpong");
+if (base.length) {
+  var d = [Math.sin(time * 0.7) * extra, Math.cos(time * 0.53) * extra * 0.5];
+  while (d.length < base.length) d.push(0);
+  base + d;
+} else {
+  base + Math.sin(time * 0.7) * extra;
+}

@@ -1,0 +1,38 @@
+{
+  "project": "03-shards",
+  "width": 960,
+  "height": 540,
+  "fps": 30,
+  "frames": 360,
+  "scale": 0.5,
+  "layers": [
+    {
+      "name": "L0_sky",
+      "depth": 0.0,
+      "dir": "L0_sky"
+    },
+    {
+      "name": "L1_far",
+      "depth": 0.25,
+      "dir": "L1_far"
+    },
+    {
+      "name": "L2_mid",
+      "depth": 0.5,
+      "dir": "L2_mid"
+    },
+    {
+      "name": "L3_near",
+      "depth": 0.75,
+      "dir": "L3_near"
+    },
+    {
+      "name": "L4_fg",
+      "depth": 1.0,
+      "dir": "L4_fg"
+    }
+  ],
+  "camera": "baked",
+  "grain": false,
+  "note": "Camera move and parallax are baked into every plane; frames are straight (un-premultiplied) RGBA. Pre-multiply / stack L0 -> L4 to rebuild the full render."
+}

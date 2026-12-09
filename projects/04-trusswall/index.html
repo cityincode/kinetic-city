@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>04 · TRUSSWALL — live preview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #e9e5dc; font: 12px/1.4 Arial, Helvetica, sans-serif; color: #111; }
+  #wrap { display: flex; flex-direction: column; height: 100%; }
+  #stage { flex: 1; width: 100%; min-height: 0; display: block; }
+  #ui { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 10px 16px; border-top: 1px solid #b9b9b9; background: #f4f1ea; letter-spacing: .04em; }
+  #ui label { display: flex; gap: 6px; align-items: center; text-transform: uppercase; font-size: 10.5px; }
+  #ui input[type=range] { width: 150px; accent-color: #e7a1c3; }
+  #ui output { width: 44px; font-variant-numeric: tabular-nums; }
+  #ui button { font: inherit; text-transform: uppercase; font-size: 10.5px; padding: 4px 10px; border: 1px solid #111; background: #f4f1ea; cursor: pointer; }
+  #stats { margin-left: auto; color: #777; font-size: 10.5px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <svg id="stage" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="ui">
+    <button id="play">Pause</button>
+    <label>Frame <input id="frame" type="range" min="0" max="359" value="0"><output id="frameV"></output></label>
+    <label><input id="autoAz" type="checkbox" checked> auto orbit</label>
+    <label>Azimuth <input id="az" type="range" min="-10" max="70" step="0.5" value="24"><output id="azV"></output></label>
+    <label>Twist × <input id="tw" type="range" min="0" max="2.5" step="0.05" value="1"><output id="twV"></output></label>
+    <label>Breath <input id="br" type="range" min="0" max="30" step="0.5" value="9"><output id="brV"></output></label>
+    <label>Data <select id="ds"><option value="data/cells.json">cells</option><option value="data/cells-dense.json">cells-dense</option></select></label>
+    <label><input id="full" type="checkbox"> full density</label>
+    <span id="stats"></span>
+  </div>
+</div>
+<script type="module">
+  // The SAME modules the Node renderer uses — no bundler, no browser-specific fork.
+  import { prepare, buildFrame, FRAMES, PALETTE } from './src/scene.js';
+
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage');
+  let prep = null, raw = null, playing = true, frame = 0, last = 0;
+
+  async function load() {
+    raw = await (await fetch($('ds').value)).json();
+    rebuild();
+  }
+  function rebuild() {
+    const data = structuredClone(raw);
+    if (!$('full').checked) {           // live preview: half the rulings, fewer bands
+      data.hatch.density *= 0.5;
+      data.hatch.bands = 3;
+    }
+    prep = prepare(data);
+    $('az').value = data.view.azimuth;
+    $('br').value = data.hatch.breath;
+    draw();
+  }
+  function draw() {
+    const t0 = performance.now();
+    const opts = { twistScale: +$('tw').value, breath: +$('br').value };
+    if (!$('autoAz').checked) opts.azimuth = +$('az').value;
+    const { inner } = buildFrame(prep, frame, opts);
+    stage.innerHTML = `<rect width="1920" height="1080" fill="${PALETTE.paper}"/>` + inner;
+    $('frame').value = frame;
+    $('frameV').value = frame;
+    $('azV').value = (+$('az').value).toFixed(1) + '°';
+    $('twV').value = (+$('tw').value).toFixed(2);
+    $('brV').value = (+$('br').value).toFixed(1) + '°';
+    $('stats').textContent = `${prep.cells.length} cells · ${prep.cells.reduce((s, c) => s + c.N, 0)} rulings · ${(performance.now() - t0).toFixed(0)} ms/frame`;
+  }
+  function tick(now) {
+    if (playing && now - last > 1000 / 30) {
+      last = now;
+      frame = (frame + 1) % FRAMES;
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+  $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+  $('frame').oninput = (e) => { frame = +e.target.value; draw(); };
+  for (const id of ['az', 'tw', 'br']) $(id).oninput = () => { if (id === 'az') $('autoAz').checked = false; draw(); };
+  $('autoAz').onchange = draw;
+  $('ds').onchange = load;
+  $('full').onchange = rebuild;
+  await load();
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

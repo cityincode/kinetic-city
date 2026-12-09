@@ -1,0 +1,29 @@
+// INERTIAL BOUNCE (overshoot)  -- apply to any keyframed property
+// ---------------------------------------------------------------------------
+// After the last keyframe the property keeps the velocity it arrived with and
+// oscillates around the final value like a damped spring:
+//
+//     offset(t) = v * sin(freq * 2*PI * t) / exp(decay * t) / (freq * 2*PI)
+//
+//   v      = velocity just before the key (velocityAtTime)
+//   sin()  = the oscillation (freq cycles per second)
+//   exp()  = exponential damping: amplitude falls to 1/e every 1/decay seconds
+//   divide by (freq*2*PI) so the slope at t=0 equals v -> no velocity jump,
+//   i.e. the overshoot continues the incoming motion seamlessly.
+// Only kicks in after the most recent key, so earlier animation is untouched.
+// ---------------------------------------------------------------------------
+var freq  = 2.5;   // oscillations per second
+var decay = 6.0;   // higher = settles faster
+var n = 0;
+if (numKeys > 0) {
+  n = nearestKey(time).index;
+  if (key(n).time > time) n--;
+}
+if (n > 0 && time > key(n).time) {
+  var t = time - key(n).time;
+  var v = velocityAtTime(key(n).time - thisComp.frameDuration / 10);
+  var w = freq * Math.PI * 2;
+  value + v * (Math.sin(w * t) / Math.exp(decay * t) / w);
+} else {
+  value;
+}

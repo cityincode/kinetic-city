@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "title": "SUPERSTRUCTURE - Cities That Never Were",
+  "notes": "Times in seconds. Shot start = previous start + previous length - this shot's transition.duration (transitions overlap). in/out are source times. tail = freeze|loop|pingpong: what AE does when a source is shorter than the shot (default freeze).",
+  "comp": {
+    "name": "SS_Master",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 40,
+    "background": "#111111"
+  },
+  "camera": {
+    "zoom": 2666.67,
+    "zFar": 2400,
+    "zNear": -600,
+    "overscan": 1.08,
+    "dolly": 420,
+    "sway": 14,
+    "drift": 10
+  },
+  "type": {
+    "font": "Arial-BoldMT",
+    "titleSize": 150,
+    "subSize": 44,
+    "captionSize": 30,
+    "trackFrom": 240,
+    "trackTo": 30,
+    "trackOut": 160
+  },
+  "render": {
+    "queue": false,
+    "renderSettingsTemplate": "Best Settings",
+    "outputModuleTemplate": "H.264 - Match Render Settings - 15 Mbps",
+    "output": "projects/05-assembly/renders/05-assembly.mp4"
+  },
+  "shots": [
+    {
+      "id": "01",
+      "chapter": "PLUG-IN",
+      "project": "01-plug-in",
+      "kind": "footage",
+      "footage": "projects/01-plug-in/renders/01-plug-in.mp4",
+      "in": 0,
+      "out": 9,
+      "transition": { "type": "fade", "duration": 0.5 },
+      "title": null,
+      "captions": [
+        { "text": "AN EXHIBITION OF UNBUILT WORLDS", "at": 6.2, "dur": 2.2 }
+      ],
+      "accent": null
+    },
+    {
+      "id": "02",
+      "chapter": "CROWD",
+      "project": "02-crowd",
+      "kind": "layers",
+      "layers": "projects/02-crowd/renders/layers/manifest.json",
+      "footage": "projects/02-crowd/renders/02-crowd.mp4",
+      "in": 0,
+      "out": 10,
+      "transition": { "type": "linear-wipe", "duration": 0.8, "params": { "angle": 90, "feather": 160 } },
+      "title": { "text": "CROWD", "sub": "a city that walks on itself", "at": 1.0, "hold": 3.2, "color": "#F4F1EA", "position": [960, 500] },
+      "captions": [
+        { "text": "CHAPTER 02 : ISOMETRIC MEGASTRUCTURE", "at": 6.0, "dur": 3.0 }
+      ],
+      "accent": { "at": 1.15, "color": "#E8546A", "width": 560 },
+      "track": true
+    },
+    {
+      "id": "03",
+      "chapter": "SHARDS",
+      "project": "03-shards",
+      "kind": "layers",
+      "layers": "projects/03-shards/renders/layers/manifest.json",
+      "footage": "projects/03-shards/renders/03-shards.mp4",
+      "in": 0,
+      "out": 10,
+      "transition": { "type": "shard", "duration": 1.0, "params": { "count": 14, "seed": 303, "throwDist": 460, "stagger": 0.5 } },
+      "title": { "text": "SHARDS", "sub": "the plan, exploded", "at": 1.2, "hold": 3.0, "color": "#F4F1EA", "position": [960, 500] },
+      "captions": [
+        { "text": "CHAPTER 03 : DECONSTRUCTED PLANES", "at": 6.0, "dur": 3.0 }
+      ],
+      "accent": { "at": 1.35, "color": "#E8546A", "width": 620 }
+    },
+    {
+      "id": "04",
+      "chapter": "TRUSSWALL",
+      "project": "04-trusswall",
+      "kind": "layers",
+      "layers": "projects/04-trusswall/renders/layers/manifest.json",
+      "tail": "pingpong",
+      "footage": "projects/04-trusswall/renders/04-trusswall.mp4",
+      "in": 0,
+      "out": 10,
+      "transition": { "type": "venetian-blinds", "duration": 0.8, "params": { "direction": 0, "width": 54 } },
+      "title": { "text": "TRUSSWALL", "sub": "ribbons that hold up the sky", "at": 1.0, "hold": 3.2, "color": "#111111", "position": [960, 500] },
+      "captions": [
+        { "text": "CHAPTER 04 : PARAMETRIC RIBBONS", "at": 6.0, "dur": 3.0 }
+      ],
+      "accent": { "at": 1.15, "color": "#E8546A", "width": 820 }
+    },
+    {
+      "id": "05",
+      "chapter": "END CARD",
+      "project": "05-assembly",
+      "kind": "card",
+      "background": "#F4F1EA",
+      "in": 0,
+      "out": 4.2,
+      "transition": { "type": "linear-wipe", "duration": 0.6, "params": { "angle": 0, "feather": 80 } },
+      "title": { "text": "SUPERSTRUCTURE", "sub": "Cities That Never Were", "at": 0.4, "hold": 2.8, "color": "#111111", "position": [960, 500], "outDur": 0.0 },
+      "captions": [
+        { "text": "speculative architecture : opening 2027", "at": 1.6, "dur": 2.6 }
+      ],
+      "accent": { "at": 0.55, "color": "#E8546A", "width": 1100 }
+    }
+  ]
+}

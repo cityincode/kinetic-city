@@ -1,0 +1,240 @@
+{
+ "project": "03-shards",
+ "seed": 1984,
+ "width": 1920,
+ "height": 1080,
+ "fps": 30,
+ "duration": 12.0,
+ "supersample": 2,
+ "poster_time": 8.0,
+ "palette": {
+  "paper": "#F4F1EA",
+  "ink": "#111111",
+  "ice": "#D6E4EC",
+  "slate": "#5B7A93",
+  "deep_blue": "#2B4FB8",
+  "salmon": "#E7836B",
+  "signal_red": "#C8102E"
+ },
+ "palette_weights": {
+  "slabs": {
+   "ice": 0.4,
+   "paper": 0.22,
+   "slate": 0.24,
+   "deep_blue": 0.025,
+   "salmon": 0.06,
+   "signal_red": 0.025
+  },
+  "fragments": {
+   "ice": 0.44,
+   "paper": 0.18,
+   "slate": 0.24,
+   "deep_blue": 0.06,
+   "salmon": 0.04,
+   "signal_red": 0.04
+  }
+ },
+ "sky": {
+  "zenith": "#BFB3DA",
+  "mid": "#D9D3EA",
+  "horizon": "#E9F0F2",
+  "glow": "#F3CFC4",
+  "glow_azimuth_deg": -35
+ },
+ "ground": {
+  "near": "#2242A8",
+  "far": "#6680CC",
+  "falloff": 900
+ },
+ "haze": {
+  "color": "#DCE2EE",
+  "max": 0.5,
+  "distance": 700
+ },
+ "light": {
+  "dir": [
+   0.85,
+   -0.35,
+   0.4
+  ]
+ },
+ "ridge": {
+  "foot": [
+   178,
+   0.1,
+   0.0003
+  ],
+  "crest": [
+   330,
+   0.18,
+   -8e-05
+  ],
+  "peak": [
+   82,
+   0.16,
+   14,
+   55,
+   9,
+   23
+  ]
+ },
+ "mountain": {
+  "x": [
+   -900,
+   900
+  ],
+  "z": [
+   110,
+   2200
+  ],
+  "nx": 52,
+  "nz": 34,
+  "jitter": 0.12,
+  "z_power": 1.9
+ },
+ "city": {
+  "x_range": [
+   -280,
+   230
+  ],
+  "x_center": 30,
+  "x_sigma": 85,
+  "x_floor": 0.035,
+  "s_profile": [
+   [
+    -0.9,
+    0
+   ],
+   [
+    -0.5,
+    0.15
+   ],
+   [
+    -0.15,
+    0.5
+   ],
+   [
+    0.05,
+    1
+   ],
+   [
+    0.3,
+    0.8
+   ],
+   [
+    0.55,
+    0.3
+   ],
+   [
+    0.8,
+    0.07
+   ],
+   [
+    1.1,
+    0
+   ]
+  ],
+  "slab_fraction": 0.22,
+  "spike_fraction": 0.18,
+  "window_fraction": 0.35,
+  "outline_fraction": 0.12,
+  "splay_deg": 11,
+  "spill": {
+   "x0": 60,
+   "dx_per_s": 130,
+   "width": 28,
+   "floor": 0.05
+  }
+ },
+ "explosion": {
+  "origin": [
+   -10,
+   14,
+   205
+  ],
+  "start": 0.35,
+  "duration": 3.3,
+  "shock_spread": 1.0,
+  "compress": 0.02,
+  "start_scale": 0.15,
+  "arc_height": 0.22,
+  "fragment_drift": 2.6
+ },
+ "layers": {
+  "L1_far": {
+   "slabs": 900,
+   "fragments": 140,
+   "lines": 0,
+   "z": [
+    235,
+    470
+   ]
+  },
+  "L2_mid": {
+   "slabs": 1400,
+   "fragments": 260,
+   "lines": 10,
+   "z": [
+    182,
+    235
+   ]
+  },
+  "L3_near": {
+   "slabs": 320,
+   "fragments": 340,
+   "lines": 24,
+   "z": [
+    60,
+    182
+   ]
+  },
+  "L4_fg": {
+   "slabs": 0,
+   "fragments": 22,
+   "lines": 8,
+   "z": [
+    28,
+    60
+   ]
+  }
+ },
+ "camera": {
+  "hfov": 62,
+  "near": 0.5,
+  "keys": [
+   {
+    "t": 0.0,
+    "pos": [
+     -95,
+     78,
+     -105
+    ],
+    "yaw": 8.0,
+    "pitch": 12.0,
+    "roll": -12.0
+   },
+   {
+    "t": 4.5,
+    "pos": [
+     -88,
+     84,
+     -94
+    ],
+    "yaw": 9.0,
+    "pitch": 13.0,
+    "roll": -13.0
+   },
+   {
+    "t": 12.0,
+    "pos": [
+     -52,
+     124,
+     -78
+    ],
+    "yaw": 12.5,
+    "pitch": 18.5,
+    "roll": -16.5
+   }
+  ]
+ }
+}

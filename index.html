@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUPERSTRUCTURE — Motion + Code Portfolio</title>
+<style>
+  :root { --paper:#F4F1EA; --ink:#111; --coral:#E8546A; --grey:#B9B9B9; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--paper); color:var(--ink); font:16px/1.5 "Jost","Helvetica Neue",Arial,sans-serif; }
+  header { border-bottom:2px solid var(--ink); padding:48px 6vw 32px; display:grid; grid-template-columns:1fr auto; gap:24px; align-items:end; }
+  h1 { font-size:clamp(48px,9vw,140px); line-height:.9; letter-spacing:-.02em; font-weight:800;
+       -webkit-text-stroke:2px var(--ink); color:transparent; }
+  header p { max-width:36ch; font-size:15px; }
+  .band { background:var(--coral); padding:10px 6vw; font-size:13px; letter-spacing:.18em; text-transform:uppercase; display:flex; justify-content:space-between; }
+  section.chapter { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); border-bottom:1px solid var(--ink); }
+  .media { background:var(--ink); border-right:1px solid var(--ink); }
+  .media video, .media img { width:100%; display:block; aspect-ratio:16/9; object-fit:cover; }
+  .media .missing { aspect-ratio:16/9; display:grid; place-items:center; color:var(--grey); font-size:14px; letter-spacing:.1em; }
+  .info { padding:32px; display:flex; flex-direction:column; gap:16px; }
+  .num { font-size:13px; letter-spacing:.2em; }
+  h2 { font-size:44px; line-height:1; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .tags span { border:1px solid var(--ink); padding:2px 8px; font-size:12px; letter-spacing:.06em; }
+  .info ul { padding-left:18px; font-size:14px; }
+  .links a { color:var(--ink); font-weight:600; margin-right:16px; }
+  footer { padding:32px 6vw 64px; font-size:13px; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:24px; }
+  footer h3 { font-size:13px; letter-spacing:.18em; text-transform:uppercase; margin-bottom:8px; }
+  @media (max-width:900px){ section.chapter{grid-template-columns:1fr} .media{border-right:0} header{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <h1>SUPER<br>STRUCTURE</h1>
+  <p>An original promo for a fictional exhibition of speculative architecture, made end to end:
+     art direction, code-driven motion in four stacks, and After Effects assembly.
+     Every chapter is rendered from source in this repository.</p>
+</header>
+<div class="band"><span>Cities that never were</span><span>Motion design × creative code</span></div>
+
+<main id="chapters"></main>
+
+<footer>
+  <div><h3>Pipeline</h3>Code (Remotion / Three.js / Python / SVG) → deterministic frame renders + depth-layer PNG sequences → After Effects ExtendScript assembly → final cut. FFmpeg animatic as a no-AE fallback.</div>
+  <div><h3>Reproducible</h3>Seeded RNG, frame-indexed timelines, data files in <code>data/</code>. Each project README has exact render commands.</div>
+  <div><h3>Direction</h3>See <a href="ART_DIRECTION.md">ART_DIRECTION.md</a> for palette, chapter brief and the layer-export contract.</div>
+</footer>
+
+<script>
+const chapters = [
+  { n:"01", slug:"01-plug-in", title:"PLUG-IN", sub:"Kinetic typography title sequence",
+    tags:["Remotion","React","TypeScript","Kinetic type"],
+    points:["Reusable components: KineticWord, GridPanel, Halftone, TypeOn, Wipe",
+            "Whole sequence driven by data/sequence.json via calculateMetadata",
+            "Same components re-used for a 1080×1350 social cut"] },
+  { n:"02", slug:"02-crowd", title:"CROWD", sub:"Isometric megastructure, data-driven crowd",
+    tags:["Three.js","InstancedMesh","Puppeteer","FFmpeg","CSV data"],
+    points:["Seeded procedural decks, tubes, lattice towers, triangulated roofs",
+            "Crowd density per zone interpolated from 24h footfall CSV",
+            "Deterministic renderFrame(n) captured headless → FFmpeg; depth layers for AE"] },
+  { n:"03", slug:"03-shards", title:"SHARDS", sub:"Exploded city, 2.5D parallax",
+    tags:["Python","NumPy","Pillow","FFmpeg pipe","Parallax"],
+    points:["Own perspective projection + eased camera keyframes",
+            "Supersampled Pillow rendering piped raw to FFmpeg",
+            "Exports per-depth RGBA layers for After Effects parallax"] },
+  { n:"04", slug:"04-trusswall", title:"TRUSSWALL", sub:"Parametric ruled-surface ribbons",
+    tags:["SVG","Node","resvg","worker_threads","node:test"],
+    points:["Ruled surfaces, axonometric projection and painter's sort written from scratch",
+            "Same geometry modules run in Node (video) and the browser (live preview)",
+            "Vector poster export + unit tests"] },
+  { n:"05", slug:"05-assembly", title:"ASSEMBLY", sub:"After Effects automation + final cut",
+    tags:["After Effects","ExtendScript","Expressions","ScriptUI","FFmpeg"],
+    points:["ScriptUI panel builds 3D parallax precomps from layer manifests",
+            "Kinetic text animators, transitions and expression presets as a library",
+            "Hand-finished in AE: motion tracking, grade, sound, keyframe polish"],
+    video:"renders/05-final.mp4", fallback:"renders/05-animatic.mp4" },
+];
+
+const root = document.getElementById("chapters");
+for (const c of chapters) {
+  const base = `projects/${c.slug}/`;
+  const vid = base + (c.video || `renders/${c.slug}.mp4`);
+  const poster = base + `renders/${c.slug}-poster.png`;
+  const el = document.createElement("section");
+  el.className = "chapter";
+  el.innerHTML = `
+    <div class="media">
+      <video src="${vid}" poster="${poster}" muted loop playsinline controls preload="metadata"></video>
+    </div>
+    <div class="info">
+      <div class="num">CH. ${c.n}</div>
+      <h2>${c.title}</h2>
+      <div>${c.sub}</div>
+      <div class="tags">${c.tags.map(t => `<span>${t}</span>`).join("")}</div>
+      <ul>${c.points.map(p => `<li>${p}</li>`).join("")}</ul>
+      <div class="links"><a href="${base}README.md">README / how it works</a><a href="${base}">Source</a></div>
+    </div>`;
+  const v = el.querySelector("video");
+  // Fall back to the animatic, then to a placeholder, if a render is missing.
+  v.addEventListener("error", () => {
+    if (c.fallback && !v.dataset.fb) { v.dataset.fb = 1; v.src = base + c.fallback; return; }
+    // Video unavailable: show the poster still instead (placeholder only if that's missing too).
+    const media = el.querySelector(".media");
+    media.innerHTML = `<img src="${poster}" alt="${c.title} poster">`;
+    media.querySelector("img").onerror = () =>
+      media.innerHTML = `<div class="missing">RENDER PENDING — see ${base}README.md</div>`;
+  }, true);
+  // Autoplay only while visible.
+  new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(()=>{}) : v.pause(), { threshold:.4 }).observe(v);
+  root.appendChild(el);
+}
+</script>
+</body>
+</html>

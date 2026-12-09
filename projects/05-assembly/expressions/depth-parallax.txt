@@ -1,0 +1,27 @@
+// DEPTH-BASED PARALLAX (2D, no camera)  -- apply to Position of each layer
+// ---------------------------------------------------------------------------
+// Requires a null named "Camera Rig" with a Slider Control "Depth" on EACH
+// layer (0 = far background ... 1 = nearest) -- or replace `depth` below
+// with a constant. Moving the rig null is like panning a camera: every layer
+// follows the rig's offset from its starting position, scaled by depth.
+//
+// Why depth^2: in a real perspective camera the on-screen shift of a point is
+// proportional to 1/distance. With layers spaced roughly evenly in 1/distance
+// a linear `depth` would already work, but squaring exaggerates the gap
+// between far and near planes, which reads better on flat paper-art layers.
+// `strength` is how far (in multiples of the rig move) the nearest layer goes.
+//
+// For TRUE 3D parallax use the camera rig built by the assembly script instead;
+// this is the light-weight 2D version for comps without a camera.
+// ---------------------------------------------------------------------------
+var rig = thisComp.layer("Camera Rig");
+var depth;
+try { depth = effect("Depth")("Slider"); } catch (err) { depth = 0.5; }
+var strength = 1.6;
+var rigStart = rig.transform.position.valueAtTime(0);
+var rigNow   = rig.transform.position;
+var delta = sub(rigNow, rigStart);                    // how far the "camera" panned
+var k = (depth * depth) * strength;                // far ~0, near ~strength
+var shift = [delta[0] * k, delta[1] * k];
+while (shift.length < value.length) shift.push(0);
+sub(value, shift);                                   // layers move opposite to the camera pan

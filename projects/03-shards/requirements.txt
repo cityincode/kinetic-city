@@ -1,0 +1,5 @@
+numpy>=1.26
+Pillow>=10.1
+# optional, only to run the tests with pytest (plain `python tests/test_geometry.py` also works)
+# pytest>=7
+# ffmpeg (>= 5) must be on PATH -- it is a binary, not a pip package

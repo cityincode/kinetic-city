@@ -1,0 +1,19 @@
+// TEXT TRACKING FROM SLIDER  -- apply to: Text > Animator > Tracking Amount
+// ---------------------------------------------------------------------------
+// Add an Effect > Expression Controls > Slider Control named "Tracking" to the
+// text layer, then put this on the animator's Tracking Amount property.
+// The slider becomes the single place to keyframe letter-spacing (it is
+// visible in the Effect Controls panel and can be eased in the Graph Editor),
+// while `minT` clamps it so negative values never make letters overlap.
+//
+// Optional "breathing": a slow sine adds +/- `breath` units so held titles
+// never look frozen. Tracking is in 1/1000 em, so 20 units = 2 % of the font
+// size -- subtle on screen.
+//
+// This is exactly what the assembly script's "SS Tracking" animator uses
+// (without the breathing term).
+// ---------------------------------------------------------------------------
+var minT   = -40;
+var breath = 6;     // set 0 to disable
+var s = effect("Tracking")("Slider");
+Math.max(minT, s + Math.sin(time * 1.3) * breath);

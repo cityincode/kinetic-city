@@ -1,0 +1,6 @@
+# depth-plane PNG sequences are large and fully reproducible (python -m shards.cli --layers);
+# keep only the manifest in git
+renders/layers/L*/
+renders/still_*.png
+__pycache__/
+.venv/

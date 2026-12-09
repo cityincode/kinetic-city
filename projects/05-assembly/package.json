@@ -1,0 +1,17 @@
+{
+  "name": "superstructure-05-assembly",
+  "private": true,
+  "type": "module",
+  "description": "After Effects assembly for SUPERSTRUCTURE + node helpers (validate, ES3 lint, ffmpeg animatic)",
+  "scripts": {
+    "validate": "node tools/validate.mjs",
+    "mock": "node tools/mock-layers.mjs --with-video",
+    "es3": "node tools/es3-check.mjs",
+    "sim": "node tools/jsx-sim.mjs",
+    "animatic": "node tools/ffmpeg-preview.mjs",
+    "check": "node tools/es3-check.mjs && node tools/validate.mjs && node tools/jsx-sim.mjs"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.0"
+  }
+}
