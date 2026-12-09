@@ -1,12 +1,12 @@
-# 02 — CROWD · isometric megastructure · Central → Mid-Levels
+# 02: CROWD · isometric megastructure · Central → Mid-Levels
 
-Chapter 02 of **SUPERSTRUCTURE**. The same flat isometric line drawing as the first
-version — stacked decks with railings, triangulated roofs and canopies, geodesic domes, lattice
-towers, banded conveyor tubes, thousands of tiny figures — now in the series' **"Neon and
+Chapter 02 of **KINETIC CITY**. The same flat isometric line drawing as the first
+version, stacked decks with railings, triangulated roofs and canopies, geodesic domes, lattice
+towers, banded conveyor tubes, thousands of tiny figures, now in the series' **"Neon and
 typhoon"** house style (`shared/HOUSE_STYLE.md`): night `#0E1A2B` ground, dark `night_hi` deck
 and roof fills with paper `#EDEAE2` edge lines, storm-grey columns and furniture, a magenta
 escalator and a few magenta tower roofs/domes, cyan for detector-driven things (covered-bridge
-tubes, the odd highlighted figure, HUD curves), amber for "now" and each detector's daily peak.
+tubes, the odd highlighted figure, HUD curves), violet for "now" and each detector's daily peak.
 Colours are imported from `shared/house-style.json` (`src/materials.js › PAL`); the HUD and
 credit are set in JetBrains Mono (`shared/fonts/`). But the
 megastructure is no longer invented: it is laid over the **real ground of Central, Hong Kong**.
@@ -15,19 +15,56 @@ tall; the walkway decks (magenta_lo fascia) are Central's real elevated footbrid
 real covered footbridges and the Central–Mid-Levels Escalator; the ground steps up in terraces
 following the Lands Department terrain model, from the harbour wall to Mid-Levels. Over 12 s the
 camera climbs the escalator while one real day (Tue 17 Nov 2026) passes; the crowd swells and
-thins with the **vehicle counts** of four Transport Department road detectors (a labelled proxy —
+thins with the **vehicle counts** of four Transport Department road detectors (a labelled proxy:
 there is no open hourly pedestrian count for Central).
 
 ![poster](renders/02-crowd-poster.png)
+
+## Live
+
+**https://cityincode.github.io/kinetic-city/projects/02-crowd/live/** is the same city running in
+real time. Instead of a 12 s fast-forward day:
+
+- the clock is the current time in Hong Kong (HKT) and the escalator follows its real timetable;
+- each zone's crowd follows the **latest reading** of its Transport Department detector, fetched
+  from `https://raw.githubusercontent.com/cityincode/kinetic-city/live-data/hk-traffic.json`
+  (plus `now.json` and `hk-weather.json`), which the `live-data` GitHub Action
+  (`shared/live/collect.mjs`) refreshes every 10 minutes. The page refetches every 10 minutes
+  without a reload and the figures ease toward each new value over a few seconds;
+- **REPLAY LAST 24 H** scrubs the 10-minute readings of the rolling window in 30 s.
+
+Honesty rules (`src/live-data.js › resolve()`): a value is shown as `LIVE hh:mm` when it is in the
+latest reading, `LAST LIVE hh:mm` when that detector had no valid value in the latest reading but
+did in the last 24 h, and `ARCHIVE TUE 17 NOV` (violet) when there is no live value at all; then
+the archived day in `data/hk-traffic.json` is used at the current hour. If no detector has live
+data (feed down, or collection has not started), the HUD says **ARCHIVE DAY · LIVE FEED
+UNAVAILABLE**. Gaps stay gaps in the sparklines (cyan = live readings, dotted = archived day).
+The numbers are still vehicles per hour, a proxy for the rhythm of the street, not a count of people.
+
+Weather is read, not invented: HKO warnings in force are listed in violet; when HKO's last hourly
+rainfall for Central & Western is above 0 mm a faint cyan rain hatch crosses the city (stronger
+with more rain); when HKO reports lightning over Hong Kong and Kowloon there is a faint flash every
+20-40 s (only the on/off is data, the timing is decorative).
+
+Build (output is committed, Pages serves it as plain files; all paths are relative):
+
+```bash
+npm run build:live    # live-src/index.html + src/live.js -> live/   (vite.live.config.js)
+npm run dev:live      # dev server, opens http://localhost:5173/live-src/
+#   live/?offline     # skip the fetch: shows the archive fallback
+```
+
+The live page does not use `src/main.js`, `src/hud.js` or `vite.config.js`, and `npm run render` is
+unchanged: the offline render stays deterministic.
 
 ## Data
 
 | What | Source | Licence / terms | Used for |
 |---|---|---|---|
-| Buildings (footprint, `height`, `building:levels`, `building`), highways (incl. `bridge`, `layer`, `covered`, `conveying`), coastline, piers, parks | **© OpenStreetMap contributors**, via Overpass API (`overpass-api.de`) for the `shared/place.json` bbox | ODbL 1.0 — attribution required | podium decks + their height, footbridge decks, covered-bridge tubes, the escalator tube, flyovers, harbour edge, parks |
-| 5 m Digital Terrain Model (`Whole_HK_DTM_5m.zip`, ESRI ASCII grid, HK1980 Grid) | **Lands Department, HKSAR** — DATA.GOV.HK dataset `hk-landsd-openmap-5m-grid-dtm` | DATA.GOV.HK Terms and Conditions (free use with attribution) | the terraces (ground level of every cell) and the slope of the escalator tube |
-| Traffic Speed, Volume and Road Occupancy, raw 30-s data (`rawSpeedVol-all.xml`) + detector locations (`traffic_speed_volume_occ_info.csv`) | **Transport Department, HKSAR** — dataset `hk-td-sm_4-traffic-data-strategic-major-roads`, past versions via the DATA.GOV.HK **historical archive API** | DATA.GOV.HK Terms and Conditions | hourly vehicles/hr → `data/footfall.csv` → crowd density, tube speed, HUD |
-| Escalator timetable (downhill 06:00–10:00, uphill 10:00–24:00, closed 00:00–06:00) | Transport Department published operating hours | — | direction the escalator tube's bands scroll |
+| Buildings (footprint, `height`, `building:levels`, `building`), highways (incl. `bridge`, `layer`, `covered`, `conveying`), coastline, piers, parks | **© OpenStreetMap contributors**, via Overpass API (`overpass-api.de`) for the `shared/place.json` bbox | ODbL 1.0, attribution required | podium decks + their height, footbridge decks, covered-bridge tubes, the escalator tube, flyovers, harbour edge, parks |
+| 5 m Digital Terrain Model (`Whole_HK_DTM_5m.zip`, ESRI ASCII grid, HK1980 Grid) | **Lands Department, HKSAR**, DATA.GOV.HK dataset `hk-landsd-openmap-5m-grid-dtm` | DATA.GOV.HK Terms and Conditions (free use with attribution) | the terraces (ground level of every cell) and the slope of the escalator tube |
+| Traffic Speed, Volume and Road Occupancy, raw 30-s data (`rawSpeedVol-all.xml`) + detector locations (`traffic_speed_volume_occ_info.csv`) | **Transport Department, HKSAR**, dataset `hk-td-sm_4-traffic-data-strategic-major-roads`, past versions via the DATA.GOV.HK **historical archive API** | DATA.GOV.HK Terms and Conditions | hourly vehicles/hr → `data/footfall.csv` → crowd density, tube speed, HUD |
+| Escalator timetable (downhill 06:00–10:00, uphill 10:00–24:00, closed 00:00–06:00) | Transport Department published operating hours |, | direction the escalator tube's bands scroll |
 
 Retrieved 2026-12-08 (OSM snapshot timestamp is stored in `data/hk-central.json`).
 
@@ -67,7 +104,7 @@ shows those four catchments.
   escalator become banded tubes, flyovers become bare decks, parks become storm-grey hex groves.
 - The building type (`apartments`, `commercial`, `school`…) only biases the deck colour and the
   furniture mix on top (more pavilions on residential decks, more canopies/stalls on commercial,
-  domes on civic). The furniture itself is still seeded and invented — it is the drawing, not data.
+  domes on civic). The furniture itself is still seeded and invented, it is the drawing, not data.
 
 Refresh / reproduce:
 
@@ -102,7 +139,7 @@ npm run render:layers             # renders/layers/<layer>/frame_00000.png + man
 node scripts/render.mjs --layers --layer-scale 1 --layer-frames 150   # full-res, fewer frames
 ```
 
-Output: `renders/02-crowd.mp4` — 1920×1080, 30 fps, 360 frames (12.0 s), H.264 High, yuv420p, CRF 19 (`--crf N` to change).
+Output: `renders/02-crowd.mp4`, 1920×1080, 30 fps, 360 frames (12.0 s), H.264 High, yuv420p, CRF 19 (`--crf N` to change).
 
 ### Layers (for 05-ASSEMBLY)
 
@@ -114,7 +151,7 @@ Output: `renders/02-crowd.mp4` — 1920×1080, 30 fps, 360 frames (12.0 s), H.26
 | `L3_tubes_roofs` | 0.8 | roofs, canopies, domes, lattice towers, escalator + covered-bridge tubes |
 | `L4_hud` | 1.0 | clock / vehicles-per-hour card, data credit line |
 
-Exported as transparent PNGs, **every frame (360) at 960×540** — `manifest.json` records
+Exported as transparent PNGs, **every frame (360) at 960×540**, `manifest.json` records
 `"scale": 0.5` (scale ×2 in AE). Each layer is rendered with all *other* layers drawn as
 invisible depth-only occluders, so a layer only contains the pixels that are really visible
 in the final frame: stacking L0→L4 with normal blending reproduces the full image, and
@@ -128,7 +165,7 @@ night; covered-bridge tubes scroll at a speed proportional to their zone's densi
 
 **1. Isometric camera.** An `OrthographicCamera` sits on the `(1,1,1)` diagonal of its target
 and looks back down it. That gives a 45° azimuth and an elevation of `atan(1/√2) = 35.264°`,
-the "true isometric" angle where the X, Y and Z axes are foreshortened equally — parallel lines
+the "true isometric" angle where the X, Y and Z axes are foreshortened equally, parallel lines
 stay parallel and nothing shrinks with distance. With that camera a world point projects to
 screen right `u = (x − z)/√2` and screen up `v = (−x + 2y − z)/√6`. `world.js` uses exactly
 these two formulas to skip generating anything the camera will never see. The camera target
@@ -170,7 +207,7 @@ the depth test. Smooth tubes get an inverted hull (back faces pushed out along t
 drawn paper), and the small seat/stall boxes an instanced scaled night_lo copy.
 
 **4. Instancing.** Every figure (2 legs + capsule + head, ~300 triangles) is one instance of a
-single `InstancedMesh` — ~16,000 agents, one draw call. Each frame we write a 4×4 matrix per
+single `InstancedMesh`, ~16,000 agents, one draw call. Each frame we write a 4×4 matrix per
 visible agent straight into `instanceMatrix.array` (position, facing, scale, walking bob), pack
 visible agents to the front and set `mesh.count`. Agents are generated on free cells: *walkers*
 get a lane (extend from a cell along X or Z until something blocks it) and ping-pong along it;
@@ -178,12 +215,12 @@ get a lane (extend from a cell along X or Z until something blocks it) and ping-
 
 **5. CSV → density.** `data/footfall.csv` has 24 hourly rows of real vehicle counts for zones
 A–D (one TD detector each; a cell belongs to its nearest detector, see the HUD minimap). Frame `n` maps to the hour
-`(5 + 24·n/360) mod 24` — the day starts at 05:00. Values between hours come from a cyclic
+`(5 + 24·n/360) mod 24`, the day starts at 05:00. Values between hours come from a cyclic
 Catmull-Rom spline (smooth, passes through every data point) and are divided by the global
 maximum so zones stay comparable. Every agent has a fixed random threshold in 0..0.85; it is
 on screen when its zone's density exceeds the threshold (with a 0.05 soft fade that scales it
 in/out). So density 0.5 shows roughly the half of the zone's agents with the lowest
-thresholds, and the same agents keep their places as the day goes on — no popping or
+thresholds, and the same agents keep their places as the day goes on, no popping or
 re-shuffling. The HUD (Canvas2D → `CanvasTexture` on a quad, drawn in a second pixel-space
 scene inside the same WebGL canvas, so captures include it) plots each zone's 24-h curve
 with a playhead.
@@ -201,13 +238,13 @@ CSV ⇒ identical frames, in any order.
 
 ## Reusable bits
 
-- `src/materials.js` — posterised toon shader (instancing aware, optional floor grid / bands),
+- `src/materials.js`, posterised toon shader (instancing aware, optional floor grid / bands),
   inverted-hull material, pixel-width line materials.
-- `world.js › surface()` — triangulated parametric roof/canopy generator.
-- `src/footfall.js` — CSV → cyclic spline sampler.
-- `scripts/fetch-data.mjs` — Overpass + LandsD DTM crop (streamed from the zip) + DATA.GOV.HK historical-archive sampler; WGS84→HK1980 grid helper.
-- `world.js › rects()` — greedy rectangle cover of a cell mask (how real footprints become decks).
-- `scripts/render.mjs` — generic "Vite page → Puppeteer → FFmpeg" capture with a depth-masked
+- `world.js › surface()`, triangulated parametric roof/canopy generator.
+- `src/footfall.js`, CSV → cyclic spline sampler.
+- `scripts/fetch-data.mjs`, Overpass + LandsD DTM crop (streamed from the zip) + DATA.GOV.HK historical-archive sampler; WGS84→HK1980 grid helper.
+- `world.js › rects()`, greedy rectangle cover of a cell mask (how real footprints become decks).
+- `scripts/render.mjs`, generic "Vite page → Puppeteer → FFmpeg" capture with a depth-masked
   layer exporter; any page that exposes `captureFrame(n)` / `captureLayer(n, name)` works.
 
 ## Things to try

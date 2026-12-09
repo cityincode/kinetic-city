@@ -1,11 +1,13 @@
 {
   "name": "02-crowd",
   "version": "1.0.0",
-  "description": "SUPERSTRUCTURE 02 CROWD - generative isometric megastructure with data-driven crowd (three.js)",
+  "description": "KINETIC CITY 02 CROWD - generative isometric megastructure with data-driven crowd (three.js)",
   "main": "index.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "dev:live": "vite --open /live-src/",
+    "build:live": "vite build --config vite.live.config.js",
     "render": "node scripts/render.mjs",
     "render:layers": "node scripts/render.mjs --layers",
     "render:poster": "node scripts/render.mjs --poster-only",
