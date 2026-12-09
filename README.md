@@ -7,7 +7,8 @@ Two chapters also run live on today's data, refreshed every 10 minutes.
 - Showcase: https://cityincode.github.io/kinetic-city/
 - Live: [CROWD](https://cityincode.github.io/kinetic-city/projects/02-crowd/live/) ·
   [TRUSSWALL](https://cityincode.github.io/kinetic-city/projects/04-trusswall/live/) ·
-  [MINIBUS](https://cityincode.github.io/kinetic-city/projects/06-minibus/live/)
+  [MINIBUS](https://cityincode.github.io/kinetic-city/projects/06-minibus/live/) ·
+  [CIRCLE LINE](https://cityincode.github.io/kinetic-city/projects/10-london-circle/live/)
 - Live data: `shared/live/collect.mjs`, run by `.github/workflows/live-data.yml`, published
   to the `live-data` branch.
 
@@ -20,6 +21,11 @@ Two chapters also run live on today's data, refreshed every 10 minutes.
 | 05 | [ASSEMBLY](projects/05-assembly): After Effects pipeline | the four chapters' renders and layer manifests | ExtendScript · expressions · FFmpeg | ScriptUI panel, expression presets, animatic |
 | 06 | [MINIBUS](projects/06-minibus): kawaii green minibus | Transport Dept GMB open data (route HKI 1, 7 stops, live ETAs), Lands Dept DTM | Lottie · SVG · Puppeteer · FFmpeg | video, social cut, poster, tests, [live page](https://cityincode.github.io/kinetic-city/projects/06-minibus/live/) |
 | 07 | [YAMANOTE](projects/07-yamanote): KINETIC CITY: Tokyo, 9:16 tower | JR East weekday timetable (522 runs) and FY2024 boardings, Wikidata stations | SVG · Node · resvg · FFmpeg | vertical video with sound, poster, AE export, tests, [live page](https://cityincode.github.io/kinetic-city/projects/07-yamanote/live/) |
+| 09 | [SEOUL LINE 2](projects/09-seoul-line2): KINETIC CITY: Seoul, 9:16 slab split by the Han | Seoul Metro weekday timetable (data.go.kr), 2025 boardings, Wikidata stations | SVG · Node · resvg · FFmpeg | vertical video with sound, poster, stills, tests |
+| 10 | [CIRCLE LINE](projects/10-london-circle): KINETIC CITY: London, the tea cup on a brick viaduct | TfL weekday timetable (8,413 departures), annual entries and exits, live arrivals; Powered by TfL Open Data | SVG · Node · resvg · FFmpeg | vertical video with sound, poster, stills, tests, [live page](https://cityincode.github.io/kinetic-city/projects/10-london-circle/live/) |
+| 11 | [CIRCLE LINE SG](projects/11-singapore-ccl): KINETIC CITY: Singapore, Stage 6 closes the loop | LTA first and last trains and headways (trains modelled), Wikidata and data.gov.sg stations | SVG · Node · resvg · FFmpeg | vertical video with sound, poster, stills, tests |
+
+Chapters 07, 09, 10 and 11 form the "loop lines of the world" series: Tokyo, Seoul, London and Singapore.
 
 One house style ("Neon and typhoon": night ground, magenta, cyan, violet; JetBrains Mono) runs through every chapter, see [shared/HOUSE_STYLE.md](shared/HOUSE_STYLE.md).
 See [ART_DIRECTION.md](ART_DIRECTION.md) for the brief and the layer-export
