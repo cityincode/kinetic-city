@@ -1,0 +1,53 @@
+# Every 10 minutes: collect Hong Kong's open feeds into a rolling 24 h window and publish it
+# to the `live-data` branch (one force-pushed commit, so main's history never grows).
+# Pages read it from raw.githubusercontent.com, which browsers are allowed to fetch.
+name: live-data
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore the previous window
+        run: |
+          mkdir -p prev
+          if git fetch --depth=1 origin live-data; then
+            git --work-tree=prev checkout origin/live-data -- . || true
+          fi
+          ls -la prev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Collect
+        run: node shared/live/collect.mjs --prev prev --out out
+
+      - name: Publish to live-data
+        run: |
+          cd out
+          cat > README.md <<'EOF'
+          Rolling 24 h of Hong Kong open data, refreshed every 10 minutes by
+          `.github/workflows/live-data.yml` on `main`. Sources: Hong Kong Observatory and
+          Transport Department, HKSAR, via DATA.GOV.HK. This branch is overwritten on every run.
+          EOF
+          git init -q -b live-data
+          git config user.name "live-data bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "live data $(jq -r .stamp now.json)"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" live-data
