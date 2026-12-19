@@ -1,0 +1,59 @@
+{
+ "fetchedUTC": "2026-12-19T12:48:31.910Z",
+ "stamp": "202612192040",
+ "signal": null,
+ "warnings": [
+  {
+   "code": "WCOLD",
+   "name": "Cold Weather Warning",
+   "type": null,
+   "issued": "2026-12-19T11:45:00+08:00"
+  },
+  {
+   "code": "WMSGNL",
+   "name": "Strong Monsoon Signal",
+   "type": null,
+   "issued": "2026-12-19T16:30:00+08:00"
+  }
+ ],
+ "temperatureHKO": 14,
+ "humidity": 77,
+ "lightning": [],
+ "traffic": {
+  "t": "202612192043",
+  "vph": {
+   "AID03103": 1260,
+   "AID04105": 1860,
+   "AID04218": 2520,
+   "TDSIEC10001": 2340
+  }
+ },
+ "feeds": [
+  {
+   "feed": "pressure",
+   "ok": true,
+   "bytes": 444
+  },
+  {
+   "feed": "wind",
+   "ok": true,
+   "bytes": 1280
+  },
+  {
+   "feed": "current",
+   "ok": true,
+   "bytes": 3220
+  },
+  {
+   "feed": "warnings",
+   "ok": true,
+   "bytes": 320
+  },
+  {
+   "feed": "traffic",
+   "ok": true,
+   "bytes": 713052
+  }
+ ],
+ "credit": "DATA: HONG KONG OBSERVATORY · TRANSPORT DEPARTMENT, HKSAR · DATA.GOV.HK"
+}
