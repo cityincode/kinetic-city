@@ -1,0 +1,53 @@
+{
+ "fetchedUTC": "2027-01-02T10:02:01.537Z",
+ "stamp": "202701021750",
+ "signal": null,
+ "warnings": [
+  {
+   "code": "WFIRER",
+   "name": "Fire Danger Warning",
+   "type": "Red",
+   "issued": "2027-01-01T06:00:00+08:00"
+  }
+ ],
+ "temperatureHKO": 17,
+ "humidity": 46,
+ "lightning": [],
+ "traffic": {
+  "t": "202701021756",
+  "vph": {
+   "AID03103": 1680,
+   "AID04105": 1800,
+   "AID04218": 3060,
+   "TDSIEC10001": 2700
+  }
+ },
+ "feeds": [
+  {
+   "feed": "pressure",
+   "ok": true,
+   "bytes": 444
+  },
+  {
+   "feed": "wind",
+   "ok": true,
+   "bytes": 1277
+  },
+  {
+   "feed": "current",
+   "ok": true,
+   "bytes": 3044
+  },
+  {
+   "feed": "warnings",
+   "ok": true,
+   "bytes": 171
+  },
+  {
+   "feed": "traffic",
+   "ok": true,
+   "bytes": 710860
+  }
+ ],
+ "credit": "DATA: HONG KONG OBSERVATORY · TRANSPORT DEPARTMENT, HKSAR · DATA.GOV.HK"
+}
